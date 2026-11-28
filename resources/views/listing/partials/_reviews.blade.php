@@ -152,7 +152,7 @@
     <div class="space-y-5">
         @forelse($listing->approvedReviews as $review)
             <div class="flex gap-4 {{ !$loop->last ? 'pb-5 border-b border-slate-100' : '' }}">
-                <img src="{{ $review->user->getAvatarUrl() }}" alt="{{ $review->user->name }}"
+                <img src="{{ $review->user->getAvatarUrl() }}" alt="{{ $review->user->name }}" loading="lazy" decoding="async"
                      class="w-11 h-11 rounded-full object-cover flex-shrink-0 border-2 border-white shadow">
                 <div class="flex-1 min-w-0">
                     <div class="flex items-center justify-between mb-1 gap-2">
@@ -208,7 +208,7 @@
                                     <span class="material-symbols-outlined text-[28px]">chevron_right</span>
                                 </button>
 
-                                <img :src="photos[currentIndex].url" alt="" class="max-w-full max-h-[88vh] object-contain rounded-xl shadow-2xl">
+                                <img :src="photos[currentIndex].url" :alt="{{ \Illuminate\Support\Js::from('Guest photo of ' . $listing->title . ' — ') }} + (currentIndex + 1) + ' of ' + photos.length" class="max-w-full max-h-[88vh] object-contain rounded-xl shadow-2xl">
 
                                 <p x-show="photos.length > 1" class="absolute bottom-6 left-1/2 -translate-x-1/2 text-white/80 text-sm font-medium bg-black/40 px-3 py-1 rounded-full">
                                     <span x-text="currentIndex + 1"></span> / <span x-text="photos.length"></span>
@@ -227,7 +227,7 @@
                             </span>
                             <div class="flex items-start gap-3 mt-1">
                                 <img src="{{ $listing->creator?->getAvatarUrl() }}"
-                                     alt="{{ $listing->creator?->name }}"
+                                     alt="{{ $listing->creator?->name }}" loading="lazy" decoding="async"
                                      class="w-10 h-10 rounded-full border-2 border-white shadow-sm flex-shrink-0 mt-0.5 object-cover">
                                 <div class="flex-1 min-w-0">
                                     <div class="flex items-baseline gap-2 flex-wrap mb-1.5">

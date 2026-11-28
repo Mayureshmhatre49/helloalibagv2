@@ -2,7 +2,7 @@
 @section('title', 'Premium Local Marketplace — Stays, Dining & Real Estate')
 @section('meta_desc', 'Discover curated stays, premium real estate, dining, events and local experiences in Alibaug. Hello Alibaug is your gateway to coastal luxury.')
 
-@section('meta_description', 'Hello Alibaug is Alibaug\'s local marketplace — discover villas & stays, restaurants, experiences, events and real estate. Browse verified listings, book, and plan your trip.')
+@section('meta_description', 'Alibaug\'s local marketplace for villas & stays, restaurants, experiences, events and real estate. Browse verified listings and plan your Alibaug trip.')
 
 @section('jsonld')
 @include('partials.schema.website')

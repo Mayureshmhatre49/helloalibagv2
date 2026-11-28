@@ -420,12 +420,14 @@
                             <div class="flex-shrink-0 w-48 snap-start rounded-xl overflow-hidden border border-slate-100 aspect-[3/4] bg-slate-100 cursor-zoom-in"
                                  x-data="{ open: false }" @click="open = true">
                                 <img src="{{ $photo->url }}" alt="{{ $listing->title }} menu"
+                                     loading="lazy" decoding="async"
                                      class="w-full h-full object-cover hover:scale-105 transition-transform duration-300">
                                 {{-- Fullscreen lightbox --}}
                                 <div x-show="open" x-cloak @click.stop="open = false"
                                      class="fixed inset-0 z-[70] bg-black/85 flex items-center justify-center p-4"
                                      x-transition:enter="transition ease-out duration-200" x-transition:enter-start="opacity-0" x-transition:enter-end="opacity-100">
                                     <img src="{{ $photo->url }}" alt="{{ $listing->title }} menu"
+                                         loading="lazy" decoding="async"
                                          class="max-w-full max-h-full object-contain rounded-2xl shadow-2xl">
                                     <button @click.stop="open = false" class="absolute top-4 right-4 w-10 h-10 rounded-full bg-white/20 text-white flex items-center justify-center hover:bg-white/30 transition-colors">
                                         <span class="material-symbols-outlined">close</span>
@@ -712,7 +714,7 @@
                 <div class="bg-white rounded-2xl border border-slate-100 shadow-sm p-5">
                     <p class="text-xs font-semibold text-slate-500 uppercase tracking-wide mb-3">Listed by</p>
                     <div class="flex items-center gap-3">
-                        <img src="{{ $listing->creator->getAvatarUrl() }}" alt="{{ $listing->creator->name }}"
+                        <img src="{{ $listing->creator->getAvatarUrl() }}" alt="{{ $listing->creator->name }}" loading="lazy" decoding="async"
                              class="w-12 h-12 rounded-full object-cover border-2 border-white shadow">
                         <div class="flex-1 min-w-0">
                             <p class="font-bold text-slate-900 text-sm truncate">{{ $listing->creator->name }}</p>

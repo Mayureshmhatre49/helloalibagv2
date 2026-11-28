@@ -15,6 +15,17 @@
     $areaCentroids = collect($areas ?? [])
         ->filter(fn ($a) => $a->latitude !== null && $a->longitude !== null)
         ->mapWithKeys(fn ($a) => [$a->id => [(float) $a->latitude, (float) $a->longitude]]);
+
+    // When the admin has enabled the Google Maps integration, the picker shows a
+    // Google map — Google's terms don't allow Places search results (which the
+    // search box returns in that mode) to be shown on a non-Google map. Leaflet
+    // + OpenStreetMap stays as the default and as the fallback if Google fails.
+    $mapApi = app(\App\Services\MapApiService::class);
+    $useGoogleMap = $mapApi->isEnabled();
+    if ($useGoogleMap) {
+        // One Maps JS initialization per render, same as the /map page.
+        $mapApi->recordHit(\App\Models\MapApiUsageLog::TYPE_MAP_LOAD);
+    }
 @endphp
 
 @once
@@ -24,7 +35,8 @@
     @endpush
 @endonce
 
-<div class="location-picker" data-picker="{{ $pickerId }}" data-areas="{{ json_encode($areaCentroids) }}">
+<div class="location-picker" data-picker="{{ $pickerId }}" data-areas="{{ json_encode($areaCentroids) }}"
+     data-provider="{{ $useGoogleMap ? 'google' : 'leaflet' }}">
 
     {{-- Google Business Profile — sits above the map because it's the other
          half of "where is this business", and many owners already have one. --}}
@@ -54,13 +66,19 @@
             <span class="material-symbols-outlined text-[16px]">my_location</span> Use my location
         </button>
     </div>
-    <p class="text-xs text-slate-500 mb-2">Search for your address, or drag the pin to mark exactly where your business is. This is what shows on the public map.</p>
+    <p class="text-xs text-slate-500 mb-2">
+        @if($useGoogleMap)
+            Search for your business name as it appears on Google Maps, or drag the pin to mark exactly where you are. This is what shows on the public map.
+        @else
+            Search for your address, or drag the pin to mark exactly where your business is. This is what shows on the public map.
+        @endif
+    </p>
 
     {{-- Address search — jumps the pin straight to a matched address. --}}
     <div class="relative mb-2" data-search-wrap>
         <span class="material-symbols-outlined absolute left-3 top-1/2 -translate-y-1/2 text-slate-400 text-[20px] pointer-events-none">search</span>
         <input type="text" data-search autocomplete="off"
-               placeholder="Search address or landmark — e.g. Nagaon Beach Road"
+               placeholder="{{ $useGoogleMap ? 'Search your business or address — e.g. Kihim Beach Cafe' : 'Search address or landmark — e.g. Nagaon Beach Road' }}"
                class="w-full pl-10 pr-9 py-2.5 rounded-xl border border-slate-200 text-sm focus:border-primary focus:ring-primary">
         <span class="absolute right-3 top-1/2 -translate-y-1/2 text-slate-500 hidden" data-search-spinner>
             <span class="material-symbols-outlined text-[18px] animate-spin">progress_activity</span>
@@ -106,10 +124,112 @@
         <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"
                 integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>
         <script>
-        window.initLocationPicker = function (rootEl) {
-            if (!window.L || rootEl.dataset.inited) return;
-            rootEl.dataset.inited = '1';
+        // ── Map adapters ──────────────────────────────────────────────────
+        // The picker logic below only talks to this small interface, so the
+        // same code drives either a Leaflet/OpenStreetMap map or a Google map.
+        //   setView(lat, lng, zoom) · setMarker(lat, lng) · setMarkerOpacity(o)
+        //   getMarker() → {lat, lng} · onClick(cb) · onDragEnd(cb) · refresh()
+        function leafletAdapter(container, start, zoom, hasPin) {
+            var map = L.map(container, { scrollWheelZoom: false }).setView(start, zoom);
+            L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+                attribution: '&copy; OpenStreetMap', maxZoom: 19
+            }).addTo(map);
+            var marker = L.marker(start, { draggable: true, opacity: hasPin ? 1 : 0.35 }).addTo(map);
+            return {
+                setView: function (lat, lng, z) { map.setView([lat, lng], z); },
+                setMarker: function (lat, lng) { marker.setLatLng([lat, lng]); },
+                setMarkerOpacity: function (o) { marker.setOpacity(o); },
+                getMarker: function () { var ll = marker.getLatLng(); return { lat: ll.lat, lng: ll.lng }; },
+                onClick: function (cb) { map.on('click', function (e) { cb(e.latlng.lat, e.latlng.lng); }); },
+                onDragEnd: function (cb) { marker.on('dragend', function () { var ll = marker.getLatLng(); cb(ll.lat, ll.lng); }); },
+                // Leaflet renders grey tiles if built inside a hidden container
+                // (wizard steps / tabs), so it needs a size recalculation on reveal.
+                refresh: function () { map.invalidateSize(); },
+                raw: map,
+            };
+        }
 
+        function googleAdapter(container, start, zoom, hasPin) {
+            var center = { lat: start[0], lng: start[1] };
+            var map = new google.maps.Map(container, {
+                center: center, zoom: zoom,
+                gestureHandling: 'cooperative',
+                mapTypeControl: false, streetViewControl: false, fullscreenControl: false,
+                clickableIcons: false,
+            });
+            var marker = new google.maps.Marker({ position: center, map: map, draggable: true, opacity: hasPin ? 1 : 0.35 });
+            return {
+                setView: function (lat, lng, z) { map.setCenter({ lat: lat, lng: lng }); if (z) map.setZoom(z); },
+                setMarker: function (lat, lng) { marker.setPosition({ lat: lat, lng: lng }); },
+                setMarkerOpacity: function (o) { marker.setOpacity(o); },
+                getMarker: function () { var p = marker.getPosition(); return { lat: p.lat(), lng: p.lng() }; },
+                onClick: function (cb) { map.addListener('click', function (e) { cb(e.latLng.lat(), e.latLng.lng()); }); },
+                onDragEnd: function (cb) { marker.addListener('dragend', function () { var p = marker.getPosition(); cb(p.lat(), p.lng()); }); },
+                refresh: function () {}, // Google maps resize themselves
+                raw: map,
+            };
+        }
+
+        // Loads the Maps JS API once; resolves false if it can't (bad key,
+        // network, blocked script), so the picker can fall back to Leaflet.
+        var googleMapsReady = null;
+        function loadGoogleMaps() {
+            if (googleMapsReady) return googleMapsReady;
+            var key = @json($useGoogleMap ? $mapApi->apiKey() : null);
+            if (!key) return (googleMapsReady = Promise.resolve(false));
+            googleMapsReady = new Promise(function (resolve) {
+                var settled = false;
+                function done(ok) { if (!settled) { settled = true; resolve(ok); } }
+                // Google calls this global when the key is rejected.
+                window.gm_authFailure = function () {
+                    document.querySelectorAll('.location-picker[data-provider="google"]').forEach(function (el) {
+                        if (el._fallbackToLeaflet) el._fallbackToLeaflet();
+                    });
+                    done(false);
+                };
+                window.__locpickGoogleReady = function () { done(!!(window.google && google.maps && google.maps.Map)); };
+                var s = document.createElement('script');
+                s.src = 'https://maps.googleapis.com/maps/api/js?key=' + encodeURIComponent(key)
+                      + '&v=weekly&loading=async&callback=__locpickGoogleReady';
+                s.async = true;
+                s.onerror = function () { done(false); };
+                document.head.appendChild(s);
+                setTimeout(function () { done(false); }, 10000);
+            });
+            return googleMapsReady;
+        }
+
+        window.initLocationPicker = function (rootEl) {
+            if (rootEl.dataset.inited) return;
+            rootEl.dataset.inited = '1';
+            var container = rootEl.querySelector('div[id^="locpick_"]');
+
+            function startLeaflet() {
+                if (!window.L) return;
+                if (rootEl._picker) return;
+                rootEl.dataset.provider = 'leaflet';
+                setupPicker(rootEl, function (start, zoom, hasPin) { return leafletAdapter(container, start, zoom, hasPin); });
+            }
+
+            if (rootEl.dataset.provider !== 'google') { startLeaflet(); return; }
+
+            // If Google rejects the key after the map was drawn, swap in Leaflet
+            // so the owner is never left with an unusable "can't load" map.
+            rootEl._fallbackToLeaflet = function () {
+                if (rootEl.dataset.provider === 'leaflet') return;
+                container.innerHTML = '';
+                container.removeAttribute('style');
+                rootEl._picker = null;
+                startLeaflet();
+            };
+
+            loadGoogleMaps().then(function (ok) {
+                if (!ok || rootEl.dataset.provider !== 'google') { startLeaflet(); return; }
+                setupPicker(rootEl, function (start, zoom, hasPin) { return googleAdapter(container, start, zoom, hasPin); });
+            });
+        };
+
+        function setupPicker(rootEl, makeMap) {
             var ALIBAUG   = [18.6414, 72.8722];
             var container = rootEl.querySelector('div[id^="locpick_"]');
             var latInput  = rootEl.querySelector('[data-lat]');
@@ -122,28 +242,30 @@
             var hasPin = !!(latInput.value && lngInput.value);
             var start  = hasPin ? [parseFloat(latInput.value), parseFloat(lngInput.value)] : ALIBAUG;
 
-            var map = L.map(container, { scrollWheelZoom: false }).setView(start, hasPin ? 15 : 12);
-            L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
-                attribution: '&copy; OpenStreetMap', maxZoom: 19
-            }).addTo(map);
+            var map = makeMap(start, hasPin ? 15 : 12, hasPin);
+            rootEl._picker = map;
 
-            var marker = L.marker(start, { draggable: true, opacity: hasPin ? 1 : 0.35 }).addTo(map);
-
-            function setPin(latlng, zoom) {
-                marker.setLatLng(latlng).setOpacity(1);
-                latInput.value = latlng.lat.toFixed(7);
-                lngInput.value = latlng.lng.toFixed(7);
-                coordsEl.textContent = 'Pinned at ' + latlng.lat.toFixed(5) + ', ' + latlng.lng.toFixed(5);
+            function setPin(lat, lng, zoom) {
+                map.setMarker(lat, lng);
+                map.setMarkerOpacity(1);
+                latInput.value = lat.toFixed(7);
+                lngInput.value = lng.toFixed(7);
+                coordsEl.textContent = 'Pinned at ' + lat.toFixed(5) + ', ' + lng.toFixed(5);
                 clearBtn.classList.remove('hidden');
-                if (zoom) map.setView(latlng, zoom);
+                if (zoom) map.setView(lat, lng, zoom);
             }
 
-            marker.on('dragend', function () { setPin(marker.getLatLng()); });
-            map.on('click', function (e) { setPin(e.latlng); });
+            rootEl._setPin = setPin;
+            map.onDragEnd(function (lat, lng) { setPin(lat, lng); });
+            map.onClick(function (lat, lng) { setPin(lat, lng); });
 
-            clearBtn.addEventListener('click', function () {
+            // Guarded: the picker may be rebuilt (Google → Leaflet fallback), and
+            // the DOM controls must only be wired up once.
+            var wireControls = !rootEl._controlsWired;
+            rootEl._controlsWired = true;
+            if (wireControls) clearBtn.addEventListener('click', function () {
                 latInput.value = ''; lngInput.value = '';
-                marker.setOpacity(0.35);
+                rootEl._picker.setMarkerOpacity(0.35);
                 coordsEl.textContent = 'No exact pin set — the area centre will be used until you drop one.';
                 clearBtn.classList.add('hidden');
             });
@@ -157,13 +279,13 @@
                     coordsEl.textContent = 'Those coordinates aren’t valid — latitude is -90 to 90, longitude -180 to 180.';
                     return;
                 }
-                var ll = L.latLng(lat, lng);
-                marker.setLatLng(ll).setOpacity(1);
+                rootEl._picker.setMarker(lat, lng);
+                rootEl._picker.setMarkerOpacity(1);
                 coordsEl.textContent = 'Pinned at ' + lat.toFixed(5) + ', ' + lng.toFixed(5);
                 clearBtn.classList.remove('hidden');
-                map.setView(ll, 16);
+                rootEl._picker.setView(lat, lng, 16);
             }
-            [latInput, lngInput].forEach(function (input) {
+            if (wireControls) [latInput, lngInput].forEach(function (input) {
                 input.addEventListener('change', applyTypedCoords);
                 input.addEventListener('keydown', function (e) {
                     if (e.key === 'Enter') { e.preventDefault(); applyTypedCoords(); }
@@ -176,7 +298,7 @@
             var spinnerEl   = rootEl.querySelector('[data-search-spinner]');
             var searchWrap  = rootEl.querySelector('[data-search-wrap]');
 
-            if (searchInput && resultsEl) {
+            if (wireControls && searchInput && resultsEl) {
                 var searchTimer = null;
                 var lastQuery = '';
                 var activeController = null;
@@ -205,7 +327,7 @@
                             btn.appendChild(sub);
                         }
                         btn.addEventListener('click', function () {
-                            setPin(L.latLng(item.lat, item.lon), 17);
+                            rootEl._setPin(item.lat, item.lon, 17);
                             searchInput.value = item.label;
                             hideResults();
                         });
@@ -256,7 +378,7 @@
                 });
             }
 
-            if (locateBtn) {
+            if (wireControls && locateBtn) {
                 // Locating on a phone is progressive, not instant: the browser
                 // permission prompt (and on Android the "improve location
                 // accuracy" dialog) can sit on screen for many seconds, and a
@@ -314,7 +436,7 @@
                         // so it doesn't jitter between readings.
                         if (accuracy < bestAccuracy) {
                             bestAccuracy = accuracy;
-                            setPin(L.latLng(pos.coords.latitude, pos.coords.longitude), accuracy <= 50 ? 17 : 15);
+                            rootEl._setPin(pos.coords.latitude, pos.coords.longitude, accuracy <= 50 ? 17 : 15);
                             coordsEl.textContent = 'Pinned at ' + pos.coords.latitude.toFixed(5) + ', ' + pos.coords.longitude.toFixed(5)
                                 + ' (±' + accuracy + ' m)'
                                 + (accuracy > GOOD_ENOUGH_M ? ' — still improving, or drag the pin yourself.' : '');
@@ -354,29 +476,32 @@
             // Recentre on area change (only while the user hasn't dropped a pin yet).
             var areaSelect = document.querySelector('select[name="area_id"]');
             if (areaSelect) {
-                areaSelect.addEventListener('change', function () {
+                if (wireControls) areaSelect.addEventListener('change', function () {
                     var c = areaCentroids[areaSelect.value];
-                    if (c && !latInput.value) { map.setView(c, 14); }
+                    if (c && !latInput.value) { rootEl._picker.setView(c[0], c[1], 14); }
                 });
                 if (!hasPin && areaCentroids[areaSelect.value]) {
-                    map.setView(areaCentroids[areaSelect.value], 13);
+                    var c0 = areaCentroids[areaSelect.value];
+                    map.setView(c0[0], c0[1], 13);
                 }
             }
 
-            // Leaflet renders grey tiles if built inside a hidden container (wizard
-            // steps / tabs). Recalculate size on first reveal and on window resize.
-            setTimeout(function () { map.invalidateSize(); }, 200);
-            window.addEventListener('resize', function () { map.invalidateSize(); });
-            if ('IntersectionObserver' in window) {
-                var io = new IntersectionObserver(function (entries) {
-                    entries.forEach(function (e) {
-                        if (e.isIntersecting) { map.invalidateSize(); }
-                    });
-                }, { threshold: 0.1 });
-                io.observe(container);
+            // Recalculate size on first reveal and on window resize (Leaflet only
+            // needs this; it's a no-op for Google).
+            setTimeout(function () { map.refresh(); }, 200);
+            if (wireControls) {
+                window.addEventListener('resize', function () { rootEl._picker && rootEl._picker.refresh(); });
+                if ('IntersectionObserver' in window) {
+                    var io = new IntersectionObserver(function (entries) {
+                        entries.forEach(function (e) {
+                            if (e.isIntersecting && rootEl._picker) { rootEl._picker.refresh(); }
+                        });
+                    }, { threshold: 0.1 });
+                    io.observe(container);
+                }
             }
-            rootEl._leafletMap = map;
-        };
+            if (map.raw && window.L && map.raw instanceof L.Map) rootEl._leafletMap = map.raw;
+        }
 
         document.addEventListener('DOMContentLoaded', function () {
             document.querySelectorAll('.location-picker').forEach(window.initLocationPicker);

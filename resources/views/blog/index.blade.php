@@ -4,6 +4,38 @@
 @section('meta_description', 'Explore Alibaug through our curated travel guides, villa reviews, food recommendations, and local insights. Plan your perfect coastal getaway.')
 @section('canonical', route('blog.index'))
 
+{{-- Blog schema: tells Google this is the site's blog and which posts it lists. --}}
+@section('jsonld')
+@php
+    $schemaPosts = collect([$featuredPost])->filter()->merge($posts->items());
+@endphp
+<script type="application/ld+json">
+{!! json_encode([
+    '@context' => 'https://schema.org',
+    '@type' => 'Blog',
+    'name' => 'Hello Alibaug Blog',
+    'description' => 'Alibaug travel guides, villa reviews, food recommendations and local insights.',
+    'url' => route('blog.index'),
+    'inLanguage' => 'en-IN',
+    'publisher' => [
+        '@type' => 'Organization',
+        'name' => config('app.name'),
+        'url' => url('/'),
+        'logo' => ['@type' => 'ImageObject', 'url' => asset('images/helloalibaug-logo.png')],
+    ],
+    'blogPost' => $schemaPosts->map(fn ($p) => array_filter([
+        '@type' => 'BlogPosting',
+        'headline' => $p->title,
+        'url' => route('blog.show', $p->slug),
+        'datePublished' => $p->published_at?->toIso8601String(),
+        'dateModified' => $p->updated_at?->toIso8601String(),
+        'image' => $p->featured_image ?: null,
+        'description' => $p->excerpt ?: null,
+    ]))->values(),
+], JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE) !!}
+</script>
+@endsection
+
 @section('content')
 <main class="min-h-screen bg-white">
 
@@ -71,7 +103,7 @@
                         {{ $featuredPost->excerpt ?? Str::limit(strip_tags($featuredPost->content), 180) }}
                     </p>
                     <div class="flex items-center gap-3">
-                        <img src="{{ $featuredPost->author->getAvatarUrl() }}" alt="{{ $featuredPost->author->name }}" class="w-8 h-8 rounded-full">
+                        <img src="{{ $featuredPost->author->getAvatarUrl() }}" alt="{{ $featuredPost->author->name }}" loading="lazy" decoding="async" class="w-8 h-8 rounded-full">
                         <span class="text-sm font-semibold text-charcoal">{{ $featuredPost->author->name }}</span>
                         <span class="text-slate-300">·</span>
                         <span class="text-sm text-slate-500">{{ $featuredPost->published_at->format('M d, Y') }}</span>
@@ -93,6 +125,7 @@
                         <div class="relative rounded-xl overflow-hidden aspect-[16/10] mb-5">
                             <img src="{{ $post->getFeaturedImageUrl() }}"
                                  alt="{{ $post->featured_image_alt ?: $post->title }}"
+                                 loading="lazy" decoding="async"
                                  class="w-full h-full object-cover group-hover:scale-[1.03] transition-transform duration-500">
                             @if($post->category)
                                 <span class="absolute top-3 left-3 bg-white/90 backdrop-blur-sm text-charcoal text-[10px] font-bold uppercase tracking-widest px-2.5 py-1 rounded">{{ $post->category->name }}</span>

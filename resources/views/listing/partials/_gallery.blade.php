@@ -4,6 +4,14 @@
     $mainImage   = $images->first();
     $gridImages  = $images->skip(1)->take(4)->values();
     $extraCount  = max(0, $totalImages - 5);
+
+    // One descriptive alt text per photo, used everywhere that photo appears
+    // (grid, lightbox, thumbnail strip) — good for Google Images and screen readers.
+    $areaName = $listing->area->name ?? null;
+    $altFor = fn ($image, int $i) => $image->caption
+        ?? $image->alt_text
+        ?? ($listing->title . ' — photo ' . ($i + 1) . ' of ' . $totalImages
+            . ($areaName && $areaName !== 'Alibaug' ? ', ' . $areaName : '') . ', Alibaug');
 @endphp
 
 <div class="mb-6" x-data="{ current: 0, open: false }"
@@ -18,7 +26,7 @@
         </div>
     @elseif($totalImages === 1)
         <div class="aspect-[4/3] rounded-2xl overflow-hidden cursor-zoom-in" @click="open = true; current = 0">
-            <img src="{{ $mainImage->url }}" alt="{{ $listing->title }}" class="w-full h-full object-cover hover:scale-105 transition-transform duration-500">
+            <img src="{{ $mainImage->url }}" alt="{{ $altFor($mainImage, 0) }}" fetchpriority="high" decoding="async" class="w-full h-full object-cover hover:scale-105 transition-transform duration-500">
         </div>
     @else
         @php
@@ -30,11 +38,14 @@
             @foreach($visibleImages as $i => $image)
                 @php 
                     $isLast = ($i === $visibleImages->count() - 1);
-                    $imgAlt = $image->caption ?? ($image->alt_text ?? ($listing->title . ' — photo ' . ($i + 1) . ' of ' . $totalImages . ', ' . ($listing->area->name ?? 'Alibaug') . ', Alibaug'));
+                    $imgAlt = $altFor($image, $i);
                 @endphp
                 <div class="relative cursor-zoom-in overflow-hidden group rounded-xl aspect-square"
                      @click="open = true; current = {{ $i }}">
+                    {{-- First photo is the page's main image: load it first. The
+                         rest of the grid is lazy so it never competes with it. --}}
                     <img src="{{ $image->url }}" alt="{{ $imgAlt }}"
+                         @if($i === 0) fetchpriority="high" @else loading="lazy" @endif decoding="async"
                          class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500">
                     @if($isLast && $extraCount > 0)
                         <div class="absolute inset-0 bg-black/55 flex flex-col items-center justify-center text-white backdrop-blur-[1px]">
@@ -82,7 +93,7 @@
             <div class="flex items-center gap-3">
                 <div class="w-8 h-8 rounded-lg overflow-hidden border border-white/20 flex-shrink-0">
                     @if($images->first())
-                        <img src="{{ $images->first()->url }}" alt="" class="w-full h-full object-cover opacity-70">
+                        <img src="{{ $images->first()->url }}" alt="" loading="lazy" decoding="async" class="w-full h-full object-cover opacity-70">
                     @endif
                 </div>
                 <div>
@@ -102,8 +113,10 @@
 
         <div class="relative z-10 flex-1 flex items-center justify-center min-h-0 px-16 py-4" @click.self="open = false">
             @foreach($images as $idx => $image)
+                {{-- Lazy: the lightbox is hidden until opened, so none of these
+                     full-size photos should download with the page. --}}
                 <img x-show="current === {{ $idx }}"
-                     src="{{ $image->url }}" alt="{{ $image->alt_text ?? $listing->title }}"
+                     src="{{ $image->url }}" alt="{{ $altFor($image, $idx) }}" loading="lazy" decoding="async"
                      class="max-w-full max-h-full object-contain select-none"
                      style="border-radius: 12px; box-shadow: 0 32px 80px rgba(0,0,0,0.7), 0 0 0 1px rgba(255,255,255,0.06);"
                      x-transition:enter="transition ease-out duration-300" x-transition:enter-start="opacity-0 scale-[0.96]" x-transition:enter-end="opacity-100 scale-100">
@@ -127,7 +140,7 @@
                     <button @click="current = {{ $idx }}"
                         class="flex-shrink-0 w-16 h-11 rounded-lg overflow-hidden transition-all duration-200"
                         :class="current === {{ $idx }} ? 'ring-2 ring-white opacity-100 scale-105' : 'ring-1 ring-white/20 opacity-40 hover:opacity-75'">
-                        <img src="{{ $image->url }}" alt="" class="w-full h-full object-cover">
+                        <img src="{{ $image->url }}" alt="{{ $altFor($image, $idx) }}" loading="lazy" decoding="async" class="w-full h-full object-cover">
                     </button>
                 @endforeach
             </div>

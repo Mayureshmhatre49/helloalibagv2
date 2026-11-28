@@ -23,9 +23,9 @@
     <div class="relative aspect-[4/3] overflow-hidden flex-shrink-0 bg-slate-100">
         @if($listing->getPrimaryImageUrl())
             <img src="{{ $listing->getPrimaryImageUrl() }}"
-                 alt="{{ $listing->title }}"
+                 alt="{{ $listing->title }}{{ $listing->area?->name ? ' — ' . $listing->area->name . ', Alibaug' : ', Alibaug' }}"
                  class="absolute inset-0 w-full h-full object-cover group-hover:scale-105 transition-transform duration-700"
-                 loading="lazy">
+                 loading="lazy" decoding="async">
         @else
             <div class="absolute inset-0 flex flex-col items-center justify-center gap-2 bg-slate-50">
                 <span class="material-symbols-outlined text-4xl text-slate-300" aria-hidden="true">image</span>

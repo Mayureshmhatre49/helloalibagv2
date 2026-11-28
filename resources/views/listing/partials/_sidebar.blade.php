@@ -190,7 +190,7 @@
         <div class="bg-white rounded-2xl border border-slate-100 shadow-sm p-5">
             <p class="text-xs font-semibold text-slate-500 uppercase tracking-wide mb-3">Listed by</p>
             <div class="flex items-center gap-3">
-                <img src="{{ $listing->creator->getAvatarUrl() }}" alt="{{ $listing->creator->name }}"
+                <img src="{{ $listing->creator->getAvatarUrl() }}" alt="{{ $listing->creator->name }}" loading="lazy" decoding="async"
                      class="w-12 h-12 rounded-full object-cover border-2 border-white shadow">
                 <div class="flex-1 min-w-0">
                     <p class="font-bold text-slate-900 text-sm truncate">{{ $listing->creator->name }}</p>

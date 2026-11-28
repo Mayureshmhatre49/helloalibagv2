@@ -14,17 +14,14 @@ use App\Models\User;
 use Illuminate\Database\Seeder;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Schema;
 
 class DatabaseSeeder extends Seeder
 {
     public function run(): void
     {
         // Disable foreign key checks for clean seeding
-        if (DB::getDriverName() === 'sqlite') {
-            DB::statement('PRAGMA foreign_keys = OFF');
-        } else {
-            DB::statement('SET FOREIGN_KEY_CHECKS=0');
-        }
+        Schema::disableForeignKeyConstraints();
 
         Review::truncate();
         ListingImage::truncate();
@@ -42,11 +39,7 @@ class DatabaseSeeder extends Seeder
         DB::table('blog_post_tags')->truncate();
         DB::table('blog_listing_relations')->truncate();
 
-        if (DB::getDriverName() === 'sqlite') {
-            DB::statement('PRAGMA foreign_keys = ON');
-        } else {
-            DB::statement('SET FOREIGN_KEY_CHECKS=1');
-        }
+        Schema::enableForeignKeyConstraints();
 
         // Roles
         $admin = Role::create(['name' => 'Admin', 'slug' => 'admin']);

@@ -57,11 +57,23 @@ class MapApiService
      */
     public function recordHit(string $type): void
     {
-        DB::statement(
-            'INSERT INTO map_api_usage_logs (usage_date, usage_type, hits, created_at, updated_at)
-             VALUES (?, ?, 1, NOW(), NOW())
-             ON DUPLICATE KEY UPDATE hits = hits + 1, updated_at = NOW()',
-            [now()->toDateString(), $type]
+        // Atomic insert-or-increment via the query builder's upsert, so it
+        // compiles correctly on MySQL (ON DUPLICATE KEY) and Postgres/SQLite
+        // (ON CONFLICT) alike.
+        $now = now();
+        DB::table('map_api_usage_logs')->upsert(
+            [[
+                'usage_date' => $now->toDateString(),
+                'usage_type' => $type,
+                'hits' => 1,
+                'created_at' => $now,
+                'updated_at' => $now,
+            ]],
+            ['usage_date', 'usage_type'],
+            [
+                'hits' => DB::raw('map_api_usage_logs.hits + 1'),
+                'updated_at' => $now,
+            ]
         );
 
         $this->autoDisableIfOverThreshold();

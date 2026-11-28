@@ -1,6 +1,6 @@
 @extends('layouts.app')
 @section('title', 'Alibaug Beaches Guide — Which Beach to Visit & Where to Swim')
-@section('meta_description', 'A guide to every beach around Alibaug — Alibaug, Varsoli, Kihim, Awas, Sasawane, Nagaon, Akshi, Kashid, Mandwa, Revdanda and Korlai. Which are best for water sports, which are quiet, and where swimming is safe.')
+@section('meta_description', 'Every beach around Alibaug — Kihim, Varsoli, Nagaon, Awas, Kashid, Mandwa and more: which suit water sports, which are quiet, and where it\'s safe to swim.')
 
 @section('jsonld')
 @include('partials.schema.itemlist', ['beaches' => [

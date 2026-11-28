@@ -24,12 +24,18 @@ class SecurityHeaders
             'Content-Security-Policy',
             implode('; ', [
                 "default-src 'self'",
-                "script-src 'self' 'unsafe-inline' 'unsafe-eval' https://cdn.jsdelivr.net https://unpkg.com",
+                // maps.googleapis.com / maps.gstatic.com: Google Maps JS API, used by
+                // the /map page and the listing location picker when the admin
+                // enables the Google Maps integration.
+                "script-src 'self' 'unsafe-inline' 'unsafe-eval' https://cdn.jsdelivr.net https://unpkg.com https://maps.googleapis.com https://maps.gstatic.com",
                 "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com https://cdn.jsdelivr.net https://unpkg.com",
                 "font-src 'self' https://fonts.gstatic.com https://cdn.jsdelivr.net",
                 "img-src 'self' data: https: blob:",
-                "connect-src 'self'",
-                "frame-src 'none'",
+                "connect-src 'self' https://maps.googleapis.com https://*.googleapis.com https://*.gstatic.com",
+                "worker-src 'self' blob:",
+                // Google Maps embeds only: the "Location" map on listing pages and
+                // the route map on /how-to-reach. Every other frame stays blocked.
+                "frame-src https://www.google.com https://maps.google.com",
                 "object-src 'none'",
                 "base-uri 'self'",
                 "form-action 'self'",

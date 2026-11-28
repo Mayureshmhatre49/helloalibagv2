@@ -16,10 +16,37 @@ class SeoService
 
         $brand = ' | Hello Alibaug';
         if (!$withBrand || mb_strlen($pageTitle) > 40) {
-            return mb_substr($pageTitle, 0, 60);
+            return self::truncateAtWord($pageTitle, 60);
         }
 
-        return mb_substr($pageTitle . $brand, 0, 60);
+        return self::truncateAtWord($pageTitle . $brand, 60);
+    }
+
+    /**
+     * Shorten to at most $limit characters without cutting a word in half or
+     * ending on a dangling connector ("… Villa with", "… Lawn &", "… |").
+     */
+    public static function truncateAtWord(string $text, int $limit): string
+    {
+        $text = trim($text);
+        if (mb_strlen($text) <= $limit) {
+            return $text;
+        }
+
+        $cut = mb_substr($text, 0, $limit + 1);
+        $lastSpace = mb_strrpos($cut, ' ');
+        $cut = $lastSpace !== false ? mb_substr($cut, 0, $lastSpace) : mb_substr($text, 0, $limit);
+
+        // Drop trailing separators/connectors left behind by the cut, repeatedly
+        // ("… Pool Villa with &" → "… Pool Villa").
+        $dangling = '/(\s+(with|and|or|for|in|at|of|the|a|an|to|near|by|&|\||—|–|-|,|:))+\s*$/iu';
+        do {
+            $before = $cut;
+            $cut = preg_replace($dangling, '', $cut);
+            $cut = rtrim($cut, " \t,;:|—–-&");
+        } while ($cut !== $before && $cut !== '');
+
+        return $cut !== '' ? $cut : mb_substr($text, 0, $limit);
     }
 
     public function getForModel(Model $model): array

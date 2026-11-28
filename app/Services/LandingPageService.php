@@ -235,10 +235,16 @@ class LandingPageService
 
         $faqs = [];
 
+        $total = $listings->total();
+        // "There is 1 verified restaurant" / "There are 3 verified restaurants".
+        $countSentence = $total === 1
+            ? "There is 1 verified " . strtolower($ctx['noun_singular'])
+            : "There are {$total} verified " . strtolower($noun);
+
         $faqs[] = [
             'q' => "How many {$noun} are there in {$areaName}?",
-            'a' => $listings->total() > 0
-                ? "There are " . $listings->total() . " verified " . strtolower($noun) . " in {$areaName} on Hello Alibaug. New listings are added regularly — check back or sign up to be notified."
+            'a' => $total > 0
+                ? "{$countSentence} in {$areaName} on Hello Alibaug. New listings are added regularly — check back or sign up to be notified."
                 : "We're actively curating {$noun} in {$areaName}. In the meantime, browse listings in nearby areas or send us a message about what you're looking for.",
         ];
 

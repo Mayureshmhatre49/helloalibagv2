@@ -9,10 +9,23 @@
     RewriteCond %{HTTP:Authorization} .
     RewriteRule .* - [E=HTTP_AUTHORIZATION:%{HTTP:Authorization}]
 
+    # SEO: one canonical address per page. Production serves the app through a
+    # root .htaccess that rewrites into public/, so %{REQUEST_URI} there carries
+    # a "/public" prefix — the rules below build redirect targets from the
+    # per-directory path ($1) or the original request line instead, so that
+    # prefix never leaks into a redirect URL.
+
+    # www.helloalibaug.com → helloalibaug.com
+    RewriteCond %{HTTP_HOST} ^www\.(.+)$ [NC]
+    RewriteRule ^(.*)$ https://%1/$1 [L,R=301]
+
+    # A request that literally names /public/... → the same path without it.
+    RewriteCond %{THE_REQUEST} \s/+public/([^\s?]*) [NC]
+    RewriteRule ^ /%1 [L,R=301]
+
     # Redirect Trailing Slashes If Not A Folder...
     RewriteCond %{REQUEST_FILENAME} !-d
-    RewriteCond %{REQUEST_URI} (.+)/$
-    RewriteRule ^ %1 [L,R=301]
+    RewriteRule ^(.+)/$ /$1 [L,R=301]
 
     # Send Requests To Front Controller...
     RewriteCond %{REQUEST_FILENAME} !-d

@@ -6,6 +6,7 @@ use App\Models\Area;
 use App\Models\Category;
 use App\Models\Guide;
 use App\Models\Listing;
+use App\Services\LandingPageService;
 use App\Services\MapApiService;
 use Illuminate\Console\Command;
 use Spatie\Sitemap\Sitemap;
@@ -27,8 +28,16 @@ class GenerateSitemap extends Command
             ->setPriority(1.0)
             ->setChangeFrequency(Url::CHANGE_FREQUENCY_DAILY));
 
+        // Every rule below mirrors the page's own robots decision: a page that
+        // renders `noindex` while it has nothing to show (empty category, area,
+        // landing page or guides index) is left out of the sitemap, so Google
+        // never gets "please crawl this" and "don't index this" for one URL.
+
         // Evergreen utility pages
-        $evergreenPages = ['weather.index', 'page.how-to-reach', 'page.ferry-schedule', 'page.beaches', 'page.local-markets', 'page.emergency', 'guides.index'];
+        $evergreenPages = ['weather.index', 'page.how-to-reach', 'page.ferry-schedule', 'page.beaches', 'page.local-markets', 'page.emergency'];
+        if (Guide::published()->exists()) {
+            $evergreenPages[] = 'guides.index';
+        }
         if (app(MapApiService::class)->isEnabled()) {
             $evergreenPages[] = 'map.index';
         }
@@ -38,16 +47,20 @@ class GenerateSitemap extends Command
                 ->setChangeFrequency(Url::CHANGE_FREQUENCY_WEEKLY));
         }
 
-        // Categories
-        Category::where('is_active', true)->get()->each(function ($category) use ($sitemap) {
+        // Categories (only those with at least one approved listing)
+        Category::where('is_active', true)
+            ->whereHas('listings', fn ($q) => $q->approved())
+            ->get()->each(function ($category) use ($sitemap) {
             $sitemap->add(Url::create(route('category.show', $category))
                 ->setPriority(0.8)
                 ->setChangeFrequency(Url::CHANGE_FREQUENCY_WEEKLY)
                 ->setLastModificationDate($category->updated_at));
         });
 
-        // Areas
-        Area::where('is_active', true)->get()->each(function ($area) use ($sitemap) {
+        // Areas (only those with at least one approved listing)
+        Area::where('is_active', true)
+            ->whereHas('listings', fn ($q) => $q->approved())
+            ->get()->each(function ($area) use ($sitemap) {
             $sitemap->add(Url::create(route('area.show', $area))
                 ->setPriority(0.7)
                 ->setChangeFrequency(Url::CHANGE_FREQUENCY_WEEKLY)
@@ -85,34 +98,33 @@ class GenerateSitemap extends Command
     {
         $categories = Category::where('is_active', true)->get();
         $areas = Area::where('is_active', true)->get();
+        $landing = app(LandingPageService::class);
+
+        // Uses the landing page's own resolver + listing query, so the sitemap
+        // includes exactly the landing pages that render as indexable.
+        $addIfIndexable = function (string $slug, float $priority) use ($sitemap, $landing) {
+            $ctx = $landing->resolve($slug);
+            if (! $ctx || $landing->listings($ctx, 1)->total() === 0) {
+                return;
+            }
+            $sitemap->add(Url::create(url('/' . $slug))
+                ->setPriority($priority)
+                ->setChangeFrequency(Url::CHANGE_FREQUENCY_WEEKLY));
+        };
 
         foreach ($categories as $cat) {
             // Alibaug-wide
-            $sitemap->add(Url::create(url('/' . $cat->slug . '-in-alibaug'))
-                ->setPriority(0.7)
-                ->setChangeFrequency(Url::CHANGE_FREQUENCY_WEEKLY));
+            $addIfIndexable($cat->slug . '-in-alibaug', 0.7);
 
             foreach ($areas as $area) {
-                $hasListing = Listing::approved()
-                    ->where('category_id', $cat->id)
-                    ->where('area_id', $area->id)
-                    ->exists();
-                if (!$hasListing) {
-                    continue;
-                }
-                $sitemap->add(Url::create(url('/' . $cat->slug . '-in-' . $area->slug))
-                    ->setPriority(0.6)
-                    ->setChangeFrequency(Url::CHANGE_FREQUENCY_WEEKLY));
+                $addIfIndexable($cat->slug . '-in-' . $area->slug, 0.6);
             }
         }
 
         // Price-bucket variants only for "stay" (the highest-intent category).
-        $stay = $categories->firstWhere('slug', 'stay');
-        if ($stay) {
+        if ($categories->firstWhere('slug', 'stay')) {
             foreach (['budget', 'luxury', 'mid-range'] as $bucket) {
-                $sitemap->add(Url::create(url('/' . $bucket . '-villas-in-alibaug'))
-                    ->setPriority(0.65)
-                    ->setChangeFrequency(Url::CHANGE_FREQUENCY_WEEKLY));
+                $addIfIndexable($bucket . '-villas-in-alibaug', 0.65);
             }
         }
     }

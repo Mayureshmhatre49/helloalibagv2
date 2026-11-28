@@ -1,6 +1,6 @@
 @extends('layouts.app')
 @section('title', 'Mumbai to Alibaug Ferry Timings 2026 — Full Mandwa Schedule')
-@section('meta_description', 'Complete Mumbai to Alibaug ferry timetable — every sailing from Gateway of India to Mandwa Jetty and back, for M2M RoRo, PNP, Ajanta, Maldar and Apollo. Booking links, fares guidance and monsoon advisory.')
+@section('meta_description', 'Mumbai to Alibaug ferry timings — every Gateway of India ↔ Mandwa sailing for M2M RoRo, PNP, Ajanta, Maldar and Apollo, plus booking links and fares.')
 
 @section('jsonld')
 @include('partials.schema.howto')
