@@ -1,5 +1,5 @@
 @extends('layouts.app')
-@section('title', 'Premium Local Marketplace — Stays, Dining & Real Estate')
+@section('title', 'Alibaug Villas, Restaurants, Ferry Timings & Things to Do')
 @section('meta_desc', 'Discover curated stays, premium real estate, dining, events and local experiences in Alibaug. Hello Alibaug is your gateway to coastal luxury.')
 
 @section('meta_description', 'Alibaug\'s local marketplace for villas & stays, restaurants, experiences, events and real estate. Browse verified listings and plan your Alibaug trip.')
@@ -16,9 +16,16 @@
 <section class="relative w-full h-[88vh] min-h-[520px] max-h-[760px]">
     {{-- Background image --}}
     <div class="absolute inset-0">
-        <img src="{{ asset('images/hello-alibaug-banner.png') }}"
-             alt="Hello Alibaug — Coastal Luxury"
-             class="w-full h-full object-cover object-center">
+        <picture>
+            <source type="image/webp"
+                    srcset="{{ asset('images/hello-alibaug-banner-800.webp') }} 800w, {{ asset('images/hello-alibaug-banner-1600.webp') }} 1600w"
+                    sizes="100vw">
+            <img src="{{ asset('images/hello-alibaug-banner.png') }}"
+                 alt="Hello Alibaug — Coastal Luxury"
+                 width="1600" height="678"
+                 fetchpriority="high"
+                 class="w-full h-full object-cover object-center">
+        </picture>
         <div class="absolute inset-0 bg-gradient-to-b from-black/55 via-black/25 to-black/75"></div>
     </div>
 
@@ -68,15 +75,15 @@
                 <input type="hidden" name="category_id" x-bind:value="activeTab">
                 <div class="flex flex-col sm:flex-row gap-2.5">
                     <div class="flex-grow relative border border-slate-200 rounded-xl bg-slate-50 hover:bg-white focus-within:bg-white focus-within:border-primary/40 focus-within:ring-2 focus-within:ring-primary/15 transition-all">
-                        <span class="material-symbols-outlined absolute left-3.5 top-1/2 -translate-y-1/2 text-primary/70 text-[22px]">search</span>
-                        <label class="block text-[10px] font-bold text-slate-500 uppercase tracking-wider absolute top-2 left-12">Search</label>
-                        <input type="text" name="q"
+                        <span class="material-symbols-outlined absolute left-3.5 top-1/2 -translate-y-1/2 text-primary/70 text-[22px]" aria-hidden="true">search</span>
+                        <label for="home-search-q" class="block text-[10px] font-bold text-slate-500 uppercase tracking-wider absolute top-2 left-12">Search</label>
+                        <input type="text" name="q" id="home-search-q"
                                class="w-full pl-12 pr-4 pt-6 pb-2 bg-transparent border-none text-slate-900 placeholder-slate-400 text-sm sm:text-base font-medium focus:ring-0"
                                placeholder="Villas, restaurants, activities…">
                     </div>
                     <button type="submit"
                             class="sm:w-auto bg-primary hover:bg-primary/90 active:scale-95 text-white rounded-xl px-8 py-3.5 font-bold text-sm shadow-lg shadow-primary/30 flex items-center justify-center gap-2 transition-all">
-                        <span class="material-symbols-outlined text-[18px]">search</span>
+                        <span class="material-symbols-outlined text-[18px]" aria-hidden="true">search</span>
                         Search
                     </button>
                 </div>

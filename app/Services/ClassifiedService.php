@@ -30,27 +30,8 @@ class ClassifiedService
             'contact_whatsapp' => $data['contact_whatsapp'] ?? null,
         ]);
 
-        $admins = User::whereHas('role', fn ($q) => $q->where('slug', 'admin'))->get();
-        foreach ($admins as $admin) {
-            try {
-                Mail::to($admin->email)->send(new ClassifiedSubmitted($classified));
-            } catch (\Throwable $e) {
-                Log::warning('Admin classified email failed: ' . $e->getMessage());
-            }
-
-            try {
-                UserNotification::create([
-                    'user_id' => $admin->id,
-                    'type' => 'classified_submitted',
-                    'title' => 'New Classified Submitted',
-                    'message' => '"' . $classified->title . '" was submitted and is awaiting approval.',
-                    'data' => ['classified_id' => $classified->id],
-                    'action_url' => route('admin.classifieds.index', ['status' => 'pending']),
-                ]);
-            } catch (\Throwable $e) {
-                Log::error('Admin classified notification failed: ' . $e->getMessage());
-            }
-        }
+        $this->notifyAdmins($classified, 'New Classified Submitted',
+            '"' . $classified->title . '" was submitted and is awaiting approval.');
 
         return $classified;
     }
@@ -70,6 +51,31 @@ class ClassifiedService
         ]);
 
         return $classified->fresh();
+    }
+
+    /**
+     * A seller edited an item that had already been moderated (approved or
+     * rejected). Send it back to the moderation queue so edited content is
+     * never live without review, and alert admins like a new submission.
+     */
+    public function resubmitForReview(Classified $classified): Classified
+    {
+        $applied = Classified::where('id', $classified->id)
+            ->whereIn('status', ['active', 'rejected'])
+            ->update([
+                'status' => 'pending',
+                'approved_by' => null,
+                'approved_at' => null,
+            ]);
+
+        $classified = $classified->fresh();
+
+        if ($applied > 0) {
+            $this->notifyAdmins($classified, 'Classified Edited — Re-review Needed',
+                '"' . $classified->title . '" was edited by the seller and is awaiting re-approval.');
+        }
+
+        return $classified;
     }
 
     /**
@@ -127,6 +133,32 @@ class ClassifiedService
             ->whereNotNull('expires_at')
             ->where('expires_at', '<=', now())
             ->update(['status' => 'expired']);
+    }
+
+    /** Email + in-app notify every admin that an item awaits moderation. */
+    private function notifyAdmins(Classified $classified, string $title, string $message): void
+    {
+        $admins = User::whereHas('role', fn ($q) => $q->where('slug', 'admin'))->get();
+        foreach ($admins as $admin) {
+            try {
+                Mail::to($admin->email)->send(new ClassifiedSubmitted($classified));
+            } catch (\Throwable $e) {
+                Log::warning('Admin classified email failed: ' . $e->getMessage());
+            }
+
+            try {
+                UserNotification::create([
+                    'user_id' => $admin->id,
+                    'type' => 'classified_submitted',
+                    'title' => $title,
+                    'message' => $message,
+                    'data' => ['classified_id' => $classified->id],
+                    'action_url' => route('admin.classifieds.index', ['status' => 'pending']),
+                ]);
+            } catch (\Throwable $e) {
+                Log::error('Admin classified notification failed: ' . $e->getMessage());
+            }
+        }
     }
 
     private function notify(Classified $classified, string $type, string $title, string $message): void

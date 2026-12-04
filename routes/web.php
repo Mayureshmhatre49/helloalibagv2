@@ -137,10 +137,10 @@ Route::middleware(['auth', 'role:owner,admin'])->prefix('dashboard')->name('owne
 // 2FA Routes (for admin users)
 Route::middleware(['auth', 'role:admin'])->name('')->group(function () {
     Route::get('/2fa/setup', [TwoFactorController::class, 'setup'])->name('2fa.setup');
-    Route::post('/2fa/setup', [TwoFactorController::class, 'confirmSetup'])->name('2fa.setup.confirm');
+    Route::post('/2fa/setup', [TwoFactorController::class, 'confirmSetup'])->middleware('throttle:5,1')->name('2fa.setup.confirm');
     Route::get('/2fa/challenge', [TwoFactorController::class, 'challenge'])->name('2fa.challenge');
-    Route::post('/2fa/challenge', [TwoFactorController::class, 'verify'])->name('2fa.verify');
-    Route::post('/2fa/disable', [TwoFactorController::class, 'disable'])->name('2fa.disable');
+    Route::post('/2fa/challenge', [TwoFactorController::class, 'verify'])->middleware('throttle:5,1')->name('2fa.verify');
+    Route::post('/2fa/disable', [TwoFactorController::class, 'disable'])->middleware('throttle:5,1')->name('2fa.disable');
 });
 
 // Admin Panel Routes
@@ -287,9 +287,7 @@ Route::post('/reviews/{review}/helpful', [ReviewController::class, 'helpful'])->
 
 // 301 Legacy Path Redirects (H-7)
 Route::get('/aliblog/{slug}', function (string $slug) {
-    $post = \App\Models\BlogPost::where('slug', $slug)
-        ->orWhere('legacy_slug', $slug)
-        ->first();
+    $post = \App\Models\BlogPost::where('slug', $slug)->first();
     return redirect($post ? route('blog.show', $post->slug) : route('blog.index'), 301);
 });
 Route::get('/aliblog', fn () => redirect()->route('blog.index', [], 301));

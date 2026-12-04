@@ -3,7 +3,6 @@
 namespace App\Observers;
 
 use App\Models\Category;
-use Illuminate\Support\Facades\Artisan;
 use Illuminate\Support\Facades\Cache;
 
 class CategoryObserver
@@ -64,7 +63,8 @@ class CategoryObserver
         Cache::forget('categories.active');
 
         if (Cache::add('sitemap:regenerate-lock', true, now()->addMinutes(10))) {
-            Artisan::call('sitemap:generate');
+            // Run after the response is sent, not inside the admin's request.
+            ListingObserver::regenerateSitemapAfterResponse();
         }
     }
 }

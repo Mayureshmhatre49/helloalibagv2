@@ -75,6 +75,7 @@
     <div x-show="open" x-cloak
          x-transition:enter="transition ease-out duration-300" x-transition:enter-start="opacity-0" x-transition:enter-end="opacity-100"
          x-transition:leave="transition ease-in duration-200" x-transition:leave-start="opacity-100" x-transition:leave-end="opacity-0"
+         role="dialog" aria-modal="true" aria-label="Photo gallery"
          class="fixed inset-0 z-[60] flex flex-col overflow-hidden">
 
         <div class="absolute inset-0 z-0" @click="open = false">
@@ -104,10 +105,10 @@
                     </p>
                 </div>
             </div>
-            <button @click="open = false"
+            <button type="button" @click="open = false" aria-label="Close gallery"
                 class="w-9 h-9 rounded-full flex items-center justify-center text-white/70 hover:text-white transition-colors"
                 style="background: rgba(255,255,255,0.1); backdrop-filter: blur(4px);">
-                <span class="material-symbols-outlined text-[22px]">close</span>
+                <span class="material-symbols-outlined text-[22px]" aria-hidden="true">close</span>
             </button>
         </div>
 
@@ -121,15 +122,15 @@
                      style="border-radius: 12px; box-shadow: 0 32px 80px rgba(0,0,0,0.7), 0 0 0 1px rgba(255,255,255,0.06);"
                      x-transition:enter="transition ease-out duration-300" x-transition:enter-start="opacity-0 scale-[0.96]" x-transition:enter-end="opacity-100 scale-100">
             @endforeach
-            <button @click="current = current > 0 ? current - 1 : {{ $totalImages - 1 }}"
+            <button type="button" aria-label="Previous photo" @click="current = current > 0 ? current - 1 : {{ $totalImages - 1 }}"
                 class="absolute left-3 top-1/2 -translate-y-1/2 w-12 h-12 rounded-full text-white flex items-center justify-center transition-all duration-200 group"
                 style="background: rgba(255,255,255,0.12); backdrop-filter: blur(8px); border: 1px solid rgba(255,255,255,0.15);">
-                <span class="material-symbols-outlined text-[26px] group-hover:scale-110 transition-transform">chevron_left</span>
+                <span class="material-symbols-outlined text-[26px] group-hover:scale-110 transition-transform" aria-hidden="true">chevron_left</span>
             </button>
-            <button @click="current = current < {{ $totalImages - 1 }} ? current + 1 : 0"
+            <button type="button" aria-label="Next photo" @click="current = current < {{ $totalImages - 1 }} ? current + 1 : 0"
                 class="absolute right-3 top-1/2 -translate-y-1/2 w-12 h-12 rounded-full text-white flex items-center justify-center transition-all duration-200 group"
                 style="background: rgba(255,255,255,0.12); backdrop-filter: blur(8px); border: 1px solid rgba(255,255,255,0.15);">
-                <span class="material-symbols-outlined text-[26px] group-hover:scale-110 transition-transform">chevron_right</span>
+                <span class="material-symbols-outlined text-[26px] group-hover:scale-110 transition-transform" aria-hidden="true">chevron_right</span>
             </button>
         </div>
 
@@ -137,7 +138,8 @@
              style="background: rgba(0,0,0,0.30); backdrop-filter: blur(12px); border-top: 1px solid rgba(255,255,255,0.08);">
             <div class="flex gap-2 justify-center overflow-x-auto scrollbar-none">
                 @foreach($images as $idx => $image)
-                    <button @click="current = {{ $idx }}"
+                    <button type="button" @click="current = {{ $idx }}" aria-label="Show photo {{ $idx + 1 }} of {{ $totalImages }}"
+                        :aria-current="current === {{ $idx }} ? 'true' : 'false'"
                         class="flex-shrink-0 w-16 h-11 rounded-lg overflow-hidden transition-all duration-200"
                         :class="current === {{ $idx }} ? 'ring-2 ring-white opacity-100 scale-105' : 'ring-1 ring-white/20 opacity-40 hover:opacity-75'">
                         <img src="{{ $image->url }}" alt="{{ $altFor($image, $idx) }}" loading="lazy" decoding="async" class="w-full h-full object-cover">

@@ -6,6 +6,13 @@ use App\Services\LandingPageService;
 
 class LandingController extends Controller
 {
+    /**
+     * Landing pages with fewer approved listings than this are thin near-duplicates
+     * of each other: render them noindex and keep them out of the sitemap
+     * (GenerateSitemap::addLandingPages uses the same threshold).
+     */
+    public const MIN_INDEXABLE_LISTINGS = 3;
+
     public function __construct(protected LandingPageService $service) {}
 
     public function show(string $slug)
@@ -18,7 +25,7 @@ class LandingController extends Controller
         $faqs = $this->service->faqs($ctx, $listings);
         $related = $this->service->relatedLinks($ctx);
 
-        $robots = $listings->total() > 0 ? 'index, follow' : 'noindex, follow';
+        $robots = $listings->total() >= self::MIN_INDEXABLE_LISTINGS ? 'index, follow' : 'noindex, follow';
 
         return view('landing.show', compact('ctx', 'listings', 'copy', 'faqs', 'related', 'robots'));
     }

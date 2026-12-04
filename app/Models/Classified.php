@@ -89,9 +89,14 @@ class Classified extends Model implements Auditable
         return $query->where('status', 'pending');
     }
 
-    public function scopeSearch($query, string $term)
+    public function scopeSearch($query, ?string $term)
     {
-        return $query->whereFullText(['title', 'description'], $term);
+        // Strip full-text operators / punctuation so arbitrary user input can
+        // never produce an SQL error; nothing searchable left = no filter.
+        $clean = trim(preg_replace('/[^\p{L}\p{N}\p{M}]+/u', ' ', (string) $term) ?? '');
+        if ($clean === '') return $query;
+
+        return $query->whereFullText(['title', 'description'], mb_substr($clean, 0, 200));
     }
 
     // Helpers

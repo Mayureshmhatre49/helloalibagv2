@@ -30,25 +30,25 @@
         <div class="flex items-center gap-3 overflow-x-auto scrollbar-none pb-1 mb-5 -mx-1 px-1">
             @if($propType)
                 <div class="flex-shrink-0 inline-flex items-center gap-2 bg-white border border-slate-200 rounded-2xl px-4 py-2.5 shadow-sm">
-                    <span class="material-symbols-outlined text-primary text-[20px]">home</span>
+                    <span class="material-symbols-outlined text-primary text-[20px]" aria-hidden="true">home</span>
                     <span class="text-sm font-semibold text-slate-700 whitespace-nowrap">{{ $propType }}</span>
                 </div>
             @endif
             @if($bedrooms)
                 <div class="flex-shrink-0 inline-flex items-center gap-2 bg-white border border-slate-200 rounded-2xl px-4 py-2.5 shadow-sm">
-                    <span class="material-symbols-outlined text-primary text-[20px]">bed</span>
+                    <span class="material-symbols-outlined text-primary text-[20px]" aria-hidden="true">bed</span>
                     <span class="text-sm font-semibold text-slate-700 whitespace-nowrap">{{ $bedrooms }} {{ Str::plural('Bedroom', (int)$bedrooms) }}</span>
                 </div>
             @endif
             @if($bathrooms)
                 <div class="flex-shrink-0 inline-flex items-center gap-2 bg-white border border-slate-200 rounded-2xl px-4 py-2.5 shadow-sm">
-                    <span class="material-symbols-outlined text-primary text-[20px]">shower</span>
+                    <span class="material-symbols-outlined text-primary text-[20px]" aria-hidden="true">shower</span>
                     <span class="text-sm font-semibold text-slate-700 whitespace-nowrap">{{ $bathrooms }} {{ Str::plural('Bathroom', (int)$bathrooms) }}</span>
                 </div>
             @endif
             @if($maxGuests)
                 <div class="flex-shrink-0 inline-flex items-center gap-2 bg-white border border-slate-200 rounded-2xl px-4 py-2.5 shadow-sm">
-                    <span class="material-symbols-outlined text-primary text-[20px]">group</span>
+                    <span class="material-symbols-outlined text-primary text-[20px]" aria-hidden="true">group</span>
                     <span class="text-sm font-semibold text-slate-700 whitespace-nowrap">Up to {{ $maxGuests }} Guests</span>
                 </div>
             @endif
@@ -66,13 +66,13 @@
                 @endif
                 @if($listing->is_featured)
                     <span class="inline-flex items-center gap-1 bg-primary text-white px-3 py-1 rounded-full text-xs font-bold">
-                        <span class="material-symbols-outlined text-[13px]" style="font-variation-settings:'FILL' 1">star</span>
+                        <span class="material-symbols-outlined text-[13px]" style="font-variation-settings:'FILL' 1" aria-hidden="true">star</span>
                         Featured
                     </span>
                 @endif
                 @if($listing->is_premium)
                     <span class="inline-flex items-center gap-1 bg-amber-500 text-white px-3 py-1 rounded-full text-xs font-bold">
-                        <span class="material-symbols-outlined text-[13px]" style="font-variation-settings:'FILL' 1">workspace_premium</span>
+                        <span class="material-symbols-outlined text-[13px]" style="font-variation-settings:'FILL' 1" aria-hidden="true">workspace_premium</span>
                         Premium
                     </span>
                 @endif
@@ -91,7 +91,7 @@
         <div class="flex flex-wrap items-center gap-x-4 gap-y-1.5 text-sm mb-4">
             @if($avgRating > 0)
                 <span class="flex items-center gap-1.5 font-bold text-slate-900">
-                    <span class="material-symbols-outlined text-amber-400 text-[18px]" style="font-variation-settings:'FILL' 1">star</span>
+                    <span class="material-symbols-outlined text-amber-400 text-[18px]" style="font-variation-settings:'FILL' 1" aria-hidden="true">star</span>
                     {{ $avgRating }}
                     <span class="font-normal text-slate-500">· {{ $reviewCount }} {{ Str::plural('review', $reviewCount) }}</span>
                 </span>
@@ -100,12 +100,12 @@
             @endif
 
             <span class="flex items-center gap-1 text-slate-600">
-                <span class="material-symbols-outlined text-[16px] text-primary">location_on</span>
+                <span class="material-symbols-outlined text-[16px] text-primary" aria-hidden="true">location_on</span>
                 {{ $listing->area?->name ? $listing->area->name . ', Alibaug' : 'Alibaug' }}
             </span>
 
             <span class="flex items-center gap-1 text-slate-500 text-xs">
-                <span class="material-symbols-outlined text-[14px]">visibility</span>
+                <span class="material-symbols-outlined text-[14px]" aria-hidden="true">visibility</span>
                 {{ number_format($listing->views_count) }} views
             </span>
         </div>
@@ -117,16 +117,16 @@
             <a href="https://wa.me/?text={{ urlencode($listing->title . ' — ' . url()->current()) }}"
                target="_blank"
                class="inline-flex items-center gap-1.5 text-xs font-medium text-[#25D366] bg-[#25D366]/10 hover:bg-[#25D366]/20 px-3 py-1.5 rounded-full transition-colors">
-                <span class="material-symbols-outlined text-[14px]">chat</span> WhatsApp
+                <span class="material-symbols-outlined text-[14px]" aria-hidden="true">chat</span> WhatsApp
             </a>
             <a href="https://www.facebook.com/sharer/sharer.php?u={{ urlencode(url()->current()) }}"
                target="_blank"
                class="inline-flex items-center gap-1.5 text-xs font-medium text-blue-600 bg-blue-500/10 hover:bg-blue-500/20 px-3 py-1.5 rounded-full transition-colors">
-                <span class="material-symbols-outlined text-[14px]">share</span> Facebook
+                <span class="material-symbols-outlined text-[14px]" aria-hidden="true">share</span> Facebook
             </a>
             <button @click="navigator.clipboard.writeText(window.location.href); copied = true; setTimeout(() => copied = false, 2000)"
                     class="inline-flex items-center gap-1.5 text-xs font-medium text-slate-600 bg-slate-100 hover:bg-slate-200 px-3 py-1.5 rounded-full transition-colors">
-                <span class="material-symbols-outlined text-[14px]" x-text="copied ? 'check' : 'link'">link</span>
+                <span class="material-symbols-outlined text-[14px]" x-text="copied ? 'check' : 'link'" aria-hidden="true">link</span>
                 <span x-text="copied ? 'Copied!' : 'Copy link'">Copy link</span>
             </button>
         </div>
@@ -145,13 +145,13 @@
             @if($hasStayDetails)
                 <div class="bg-white rounded-2xl border border-slate-100 shadow-sm p-6">
                     <h2 class="text-xl font-bold text-slate-900 mb-5 flex items-center gap-2">
-                        <span class="material-symbols-outlined text-primary">hotel</span>
+                        <span class="material-symbols-outlined text-primary" aria-hidden="true">hotel</span>
                         Stay Details
                     </h2>
                     <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
                         @if($checkIn)
                             <div class="flex items-start gap-3 bg-slate-50 rounded-xl p-4 border border-slate-100">
-                                <span class="material-symbols-outlined text-primary text-[22px] flex-shrink-0 mt-0.5">login</span>
+                                <span class="material-symbols-outlined text-primary text-[22px] flex-shrink-0 mt-0.5" aria-hidden="true">login</span>
                                 <div>
                                     <p class="text-[10px] font-bold text-slate-500 uppercase tracking-widest mb-0.5">Check-in</p>
                                     <p class="text-base font-bold text-slate-800">
@@ -165,7 +165,7 @@
                         @endif
                         @if($checkOut)
                             <div class="flex items-start gap-3 bg-slate-50 rounded-xl p-4 border border-slate-100">
-                                <span class="material-symbols-outlined text-primary text-[22px] flex-shrink-0 mt-0.5">logout</span>
+                                <span class="material-symbols-outlined text-primary text-[22px] flex-shrink-0 mt-0.5" aria-hidden="true">logout</span>
                                 <div>
                                     <p class="text-[10px] font-bold text-slate-500 uppercase tracking-widest mb-0.5">Check-out</p>
                                     <p class="text-base font-bold text-slate-800">
@@ -179,7 +179,7 @@
                         @endif
                         @if($minStay)
                             <div class="flex items-start gap-3 bg-slate-50 rounded-xl p-4 border border-slate-100">
-                                <span class="material-symbols-outlined text-primary text-[22px] flex-shrink-0 mt-0.5">calendar_month</span>
+                                <span class="material-symbols-outlined text-primary text-[22px] flex-shrink-0 mt-0.5" aria-hidden="true">calendar_month</span>
                                 <div>
                                     <p class="text-[10px] font-bold text-slate-500 uppercase tracking-widest mb-0.5">Minimum Stay</p>
                                     <p class="text-base font-bold text-slate-800">{{ $minStay }} {{ Str::plural('night', (int)$minStay) }}</p>

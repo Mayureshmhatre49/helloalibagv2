@@ -10,6 +10,9 @@ use Illuminate\Support\Facades\Storage;
 
 class ListingObserver
 {
+    /** Columns whose change alone should not invalidate caches / the sitemap. */
+    private const NON_CONTENT_COLUMNS = ['views_count', 'updated_at'];
+
     /**
      * Handle the Listing "deleting" event.
      *
@@ -49,6 +52,13 @@ class ListingObserver
      */
     public function updated(Listing $listing): void
     {
+        // Counter-only writes (view tracking) are not content changes: don't
+        // flush caches or regenerate the sitemap for them.
+        $meaningful = array_diff(array_keys($listing->getChanges()), self::NON_CONTENT_COLUMNS);
+        if (empty($meaningful)) {
+            return;
+        }
+
         $this->onChange();
     }
 
@@ -105,8 +115,23 @@ class ListingObserver
         Cache::forget('categories.active');
         Cache::forget(\App\Models\Category::NAV_CACHE_KEY);
 
+        // Debounced to once per 10 minutes (Cache::add is atomic) and deferred
+        // until after the response is sent, so whoever triggered the change
+        // doesn't wait on a full-catalog rebuild. There is no cron in
+        // production, so this remains the regeneration trigger.
         if (Cache::add('sitemap:regenerate-lock', true, now()->addMinutes(10))) {
-            Artisan::call('sitemap:generate');
+            self::regenerateSitemapAfterResponse();
         }
+    }
+
+    public static function regenerateSitemapAfterResponse(): void
+    {
+        dispatch(function () {
+            try {
+                Artisan::call('sitemap:generate');
+            } catch (\Throwable $e) {
+                Log::warning('Deferred sitemap regeneration failed: ' . $e->getMessage());
+            }
+        })->afterResponse();
     }
 }

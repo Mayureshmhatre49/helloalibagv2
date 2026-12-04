@@ -13,6 +13,9 @@ class ContactFormMail extends Mailable implements ShouldQueue
 {
     use Queueable, SerializesModels;
 
+    /** Drop the job (instead of failing) if a serialized model was deleted before it ran. */
+    public $deleteWhenMissingModels = true;
+
     public function __construct(
         public string $senderName,
         public string $senderEmail,

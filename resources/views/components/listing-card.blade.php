@@ -3,6 +3,12 @@
     $rating      = $listing->getAverageRating();
     $reviewCount = $listing->approved_reviews_count ?? null;
     $catSlug     = $listing->category->slug ?? '';
+    // Resolve the image once per card (uses eager-loaded images when present).
+    // Cards render at ~400px wide, so serve the 400x300 WebP thumbnail and let
+    // high-DPI screens pick the full image via srcset.
+    $cardImage   = $listing->getPrimaryImage();
+    $cardFull    = $cardImage && !empty($cardImage->path) ? $cardImage->url : null;
+    $cardThumb   = $cardImage && !empty($cardImage->thumbnail) ? $cardImage->thumbnail_url : null;
     $priceLabel  = match($catSlug) {
         'stay'        => '/night',
         'eat'         => ' for 2',
@@ -21,8 +27,9 @@
 
     {{-- ── IMAGE ──────────────────────────────────────────────────────── --}}
     <div class="relative aspect-[4/3] overflow-hidden flex-shrink-0 bg-slate-100">
-        @if($listing->getPrimaryImageUrl())
-            <img src="{{ $listing->getPrimaryImageUrl() }}"
+        @if($cardFull)
+            <img src="{{ $cardThumb ?: $cardFull }}"
+                 @if($cardThumb && $cardThumb !== $cardFull) srcset="{{ $cardThumb }} 400w, {{ $cardFull }} 1200w" sizes="(min-width: 1024px) 25vw, (min-width: 640px) 50vw, 100vw" @endif
                  alt="{{ $listing->title }}{{ $listing->area?->name ? ' — ' . $listing->area->name . ', Alibaug' : ', Alibaug' }}"
                  class="absolute inset-0 w-full h-full object-cover group-hover:scale-105 transition-transform duration-700"
                  loading="lazy" decoding="async">

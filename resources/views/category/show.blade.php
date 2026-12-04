@@ -38,21 +38,21 @@
         <aside class="lg:w-72 flex-shrink-0" x-data="{ filtersOpen: false }">
             <button @click="filtersOpen = !filtersOpen" class="lg:hidden w-full flex items-center justify-between bg-white rounded-xl border border-border-light px-4 py-3 mb-4">
                 <span class="text-sm font-medium">Filters</span>
-                <span class="material-symbols-outlined text-[20px]" x-text="filtersOpen ? 'expand_less' : 'expand_more'">expand_more</span>
+                <span class="material-symbols-outlined text-[20px]" x-text="filtersOpen ? 'expand_less' : 'expand_more'" aria-hidden="true">expand_more</span>
             </button>
 
             <form method="GET" action="{{ route('category.show', $category) }}" class="space-y-6" :class="filtersOpen ? 'block' : 'hidden lg:block'">
                 <div class="bg-white rounded-2xl border border-border-light p-5">
                     {{-- Search within category --}}
                     <div class="mb-5">
-                        <label class="block text-sm font-medium text-text-main mb-2">Search</label>
-                        <input type="text" name="search" value="{{ $filters['search'] ?? '' }}" placeholder="Search listings..." class="w-full rounded-lg border-border-light text-sm px-3 py-2 focus:border-primary focus:ring-primary">
+                        <label for="filter-search" class="block text-sm font-medium text-text-main mb-2">Search</label>
+                        <input type="text" id="filter-search" name="search" value="{{ $filters['search'] ?? '' }}" placeholder="Search listings..." class="w-full rounded-lg border-border-light text-sm px-3 py-2 focus:border-primary focus:ring-primary">
                     </div>
 
                     {{-- Area Filter --}}
                     <div class="mb-5">
-                        <label class="block text-sm font-medium text-text-main mb-2">Area</label>
-                        <select name="area_id" class="w-full rounded-lg border-border-light text-sm px-3 py-2 focus:border-primary focus:ring-primary">
+                        <label for="filter-area" class="block text-sm font-medium text-text-main mb-2">Area</label>
+                        <select id="filter-area" name="area_id" class="w-full rounded-lg border-border-light text-sm px-3 py-2 focus:border-primary focus:ring-primary">
                             <option value="">All Areas</option>
                             @foreach($areas as $area)
                                 <option value="{{ $area->id }}" {{ ($filters['area_id'] ?? '') == $area->id ? 'selected' : '' }}>{{ $area->name }}</option>
@@ -62,17 +62,17 @@
 
                     {{-- Price Range --}}
                     <div class="mb-5">
-                        <label class="block text-sm font-medium text-text-main mb-2">Price Range</label>
+                        <label for="filter-min-price" class="block text-sm font-medium text-text-main mb-2">Price Range</label>
                         <div class="flex gap-2">
-                            <input type="number" name="min_price" value="{{ $filters['min_price'] ?? '' }}" placeholder="Min" class="w-1/2 rounded-lg border-border-light text-sm px-3 py-2 focus:border-primary focus:ring-primary">
-                            <input type="number" name="max_price" value="{{ $filters['max_price'] ?? '' }}" placeholder="Max" class="w-1/2 rounded-lg border-border-light text-sm px-3 py-2 focus:border-primary focus:ring-primary">
+                            <input type="number" id="filter-min-price" name="min_price" aria-label="Minimum price" value="{{ $filters['min_price'] ?? '' }}" placeholder="Min" class="w-1/2 rounded-lg border-border-light text-sm px-3 py-2 focus:border-primary focus:ring-primary">
+                            <input type="number" id="filter-max-price" name="max_price" aria-label="Maximum price" value="{{ $filters['max_price'] ?? '' }}" placeholder="Max" class="w-1/2 rounded-lg border-border-light text-sm px-3 py-2 focus:border-primary focus:ring-primary">
                         </div>
                     </div>
 
                     {{-- Sort --}}
                     <div class="mb-5">
-                        <label class="block text-sm font-medium text-text-main mb-2">Sort By</label>
-                        <select name="sort" class="w-full rounded-lg border-border-light text-sm px-3 py-2 focus:border-primary focus:ring-primary">
+                        <label for="filter-sort" class="block text-sm font-medium text-text-main mb-2">Sort By</label>
+                        <select id="filter-sort" name="sort" class="w-full rounded-lg border-border-light text-sm px-3 py-2 focus:border-primary focus:ring-primary">
                             <option value="newest" {{ ($filters['sort'] ?? '') == 'newest' ? 'selected' : '' }}>Newest</option>
                             <option value="price_asc" {{ ($filters['sort'] ?? '') == 'price_asc' ? 'selected' : '' }}>Price: Low → High</option>
                             <option value="price_desc" {{ ($filters['sort'] ?? '') == 'price_desc' ? 'selected' : '' }}>Price: High → Low</option>
@@ -89,7 +89,7 @@
         {{-- Listings Grid --}}
         <div class="flex-1">
             @if($listings->count() > 0)
-                <p class="text-sm text-text-secondary mb-4">{{ $listings->total() }} listings found</p>
+                <p class="text-sm text-text-secondary mb-4">{{ $listings->total() }} {{ \Illuminate\Support\Str::plural('listing', $listings->total()) }} found</p>
                 <div class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-6">
                     @foreach($listings as $listing)
                         @include('components.listing-card', ['listing' => $listing])

@@ -1,6 +1,7 @@
 @extends('layouts.app')
 @section('title', 'Down for Maintenance')
 @section('meta_desc', 'Hello Alibaug is currently undergoing scheduled maintenance. We will be back shortly.')
+@section('robots', 'noindex')
 
 @section('content')
 <main class="bg-slate-50 min-h-screen flex items-center justify-center">

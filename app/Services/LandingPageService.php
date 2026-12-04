@@ -116,7 +116,8 @@ class LandingPageService
     {
         $query = Listing::approved()
             ->where('category_id', $ctx['category']->id)
-            ->with(['category:id,name,slug,icon', 'area:id,name,slug', 'images' => fn ($q) => $q->orderBy('sort_order')]);
+            ->with(['category:id,name,slug,icon', 'area:id,name,slug', 'images' => fn ($q) => $q->orderBy('sort_order')])
+            ->withCount('approvedReviews')->withAvg('approvedReviews', 'rating');
 
         if ($ctx['area']) {
             $query->where('area_id', $ctx['area']->id);

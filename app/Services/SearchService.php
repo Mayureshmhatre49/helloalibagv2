@@ -10,7 +10,10 @@ class SearchService
     public function search(string $query = '', array $filters = [], int $perPage = 12): LengthAwarePaginator
     {
         $builder = Listing::approved()
-            ->with(['category', 'area', 'images', 'amenities', 'tags']);
+            ->with(['category', 'area', 'images', 'amenities', 'tags'])
+            // Card rating + review count without one query per card.
+            ->withCount('approvedReviews')
+            ->withAvg('approvedReviews', 'rating');
 
         if (!empty($query)) {
             $builder->search($query);

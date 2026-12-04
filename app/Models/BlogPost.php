@@ -34,6 +34,21 @@ class BlogPost extends Model
         'is_indexable' => 'boolean',
     ];
 
+    /**
+     * Bump a visitor counter (views / votes) without going through Eloquent:
+     * no model events, and updated_at (sitemap <lastmod>) is left alone.
+     */
+    public function bumpCounter(string $column): void
+    {
+        if (!in_array($column, ['views_count', 'upvotes', 'downvotes'], true)) {
+            throw new \InvalidArgumentException("Not a counter column: {$column}");
+        }
+
+        \Illuminate\Support\Facades\DB::table($this->getTable())->where('id', $this->id)->increment($column);
+        $this->setAttribute($column, (int) $this->getAttribute($column) + 1);
+        $this->syncOriginalAttribute($column);
+    }
+
     public function author()
     {
         return $this->belongsTo(User::class, 'author_id');

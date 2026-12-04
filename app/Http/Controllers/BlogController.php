@@ -54,8 +54,8 @@ class BlogController extends Controller
             ->where('status', 'published')
             ->firstOrFail();
 
-        // Increment views
-        $post->increment('views_count');
+        // Increment views (quietly — must not bump updated_at / sitemap lastmod)
+        $post->bumpCounter('views_count');
 
         $postTags = $post->tags->pluck('id')->toArray();
         
@@ -238,9 +238,9 @@ class BlogController extends Controller
         }
 
         if ($request->type === 'upvote') {
-            $post->increment('upvotes');
+            $post->bumpCounter('upvotes');
         } else {
-            $post->increment('downvotes');
+            $post->bumpCounter('downvotes');
         }
 
         return response()->json([

@@ -16,6 +16,9 @@ class ReviewController extends Controller
 {
     public function store(Request $request, Listing $listing, ImageService $imageService)
     {
+        // Only live listings accept bookings / inquiries / reviews.
+        abort_unless($listing->status === 'approved', 404);
+
         $validated = $request->validate([
             'rating' => 'required|integer|min:1|max:5',
             'comment' => 'required|string|max:1000',

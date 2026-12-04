@@ -36,19 +36,19 @@
             <div class="flex flex-wrap items-center gap-2 mb-2">
                 @if($listingType)
                     <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-sm font-bold {{ $listingTypeBadge['bg'] }} {{ $listingTypeBadge['text'] }}">
-                        <span class="material-symbols-outlined text-[14px]" style="font-variation-settings:'FILL' 1">home</span>
+                        <span class="material-symbols-outlined text-[14px]" style="font-variation-settings:'FILL' 1" aria-hidden="true">home</span>
                         {{ $listingTypeBadge['label'] }}
                     </span>
                 @endif
                 @if($constructionStatus)
                     <span class="inline-flex items-center gap-1.5 bg-slate-100 text-slate-600 border border-slate-200 px-3 py-1 rounded-full text-sm font-medium">
-                        <span class="material-symbols-outlined text-[14px]">construction</span>
+                        <span class="material-symbols-outlined text-[14px]" aria-hidden="true">construction</span>
                         {{ $constructionStatus }}
                     </span>
                 @endif
                 @if($rePropertyType)
                     <span class="inline-flex items-center gap-1.5 bg-slate-100 text-slate-600 border border-slate-200 px-3 py-1 rounded-full text-sm font-medium">
-                        <span class="material-symbols-outlined text-[14px]">villa</span>
+                        <span class="material-symbols-outlined text-[14px]" aria-hidden="true">villa</span>
                         {{ $rePropertyType }}
                     </span>
                 @endif
@@ -73,7 +73,7 @@
         </div>
         @if($avgRating > 0)
             <div class="flex items-center gap-1.5 flex-shrink-0">
-                <span class="material-symbols-outlined text-amber-400 text-[22px]" style="font-variation-settings:'FILL' 1">star</span>
+                <span class="material-symbols-outlined text-amber-400 text-[22px]" style="font-variation-settings:'FILL' 1" aria-hidden="true">star</span>
                 <span class="text-xl font-bold text-slate-800">{{ $avgRating }}</span>
                 <span class="text-sm text-slate-500">({{ $reviewCount }})</span>
             </div>
@@ -90,11 +90,11 @@
                 @endif
                 @if($listing->is_featured)
                     <span class="inline-flex items-center gap-1 bg-primary text-white px-3 py-1 rounded-full text-xs font-bold">
-                        <span class="material-symbols-outlined text-[13px]" style="font-variation-settings:'FILL' 1">star</span> Featured
+                        <span class="material-symbols-outlined text-[13px]" style="font-variation-settings:'FILL' 1" aria-hidden="true">star</span> Featured
                     </span>
                 @elseif($listing->is_premium)
                     <span class="inline-flex items-center gap-1 bg-amber-500 text-white px-3 py-1 rounded-full text-xs font-bold">
-                        <span class="material-symbols-outlined text-[13px]" style="font-variation-settings:'FILL' 1">workspace_premium</span> Premium
+                        <span class="material-symbols-outlined text-[13px]" style="font-variation-settings:'FILL' 1" aria-hidden="true">workspace_premium</span> Premium
                     </span>
                 @endif
             </div>
@@ -110,17 +110,17 @@
         <div class="flex flex-wrap items-center gap-x-4 gap-y-1.5 text-sm mb-4">
             @if($listing->area)
                 <span class="flex items-center gap-1 text-slate-600">
-                    <span class="material-symbols-outlined text-[16px] text-primary">location_on</span>
+                    <span class="material-symbols-outlined text-[16px] text-primary" aria-hidden="true">location_on</span>
                     {{ $listing->area->name }}, Alibaug
                 </span>
             @else
                 <span class="flex items-center gap-1 text-slate-600">
-                    <span class="material-symbols-outlined text-[16px] text-primary">location_on</span>
+                    <span class="material-symbols-outlined text-[16px] text-primary" aria-hidden="true">location_on</span>
                     Alibaug
                 </span>
             @endif
             <span class="flex items-center gap-1 text-slate-500 text-xs">
-                <span class="material-symbols-outlined text-[14px]">visibility</span>
+                <span class="material-symbols-outlined text-[14px]" aria-hidden="true">visibility</span>
                 {{ number_format($listing->views_count) }} views
             </span>
         </div>
@@ -131,15 +131,15 @@
             <span class="text-xs text-slate-500 font-medium mr-1">Share:</span>
             <a href="https://wa.me/?text={{ urlencode($listing->title . ' — ' . url()->current()) }}" target="_blank"
                class="inline-flex items-center gap-1.5 text-xs font-medium text-[#25D366] bg-[#25D366]/10 hover:bg-[#25D366]/20 px-3 py-1.5 rounded-full transition-colors">
-                <span class="material-symbols-outlined text-[14px]">chat</span> WhatsApp
+                <span class="material-symbols-outlined text-[14px]" aria-hidden="true">chat</span> WhatsApp
             </a>
             <a href="https://www.facebook.com/sharer/sharer.php?u={{ urlencode(url()->current()) }}" target="_blank"
                class="inline-flex items-center gap-1.5 text-xs font-medium text-blue-600 bg-blue-500/10 hover:bg-blue-500/20 px-3 py-1.5 rounded-full transition-colors">
-                <span class="material-symbols-outlined text-[14px]">share</span> Facebook
+                <span class="material-symbols-outlined text-[14px]" aria-hidden="true">share</span> Facebook
             </a>
             <button @click="navigator.clipboard.writeText(window.location.href); copied = true; setTimeout(()=> copied = false, 2000)"
                     class="inline-flex items-center gap-1.5 text-xs font-medium text-slate-600 bg-slate-100 hover:bg-slate-200 px-3 py-1.5 rounded-full transition-colors">
-                <span class="material-symbols-outlined text-[14px]" x-text="copied ? 'check' : 'link'">link</span>
+                <span class="material-symbols-outlined text-[14px]" x-text="copied ? 'check' : 'link'" aria-hidden="true">link</span>
                 <span x-text="copied ? 'Copied!' : 'Copy link'">Copy link</span>
             </button>
         </div>
@@ -155,14 +155,14 @@
             @if($listingType || $rePropertyType || $areaSqft || $facing || $constructionStatus || $reraNumber)
                 <div class="bg-white rounded-2xl border border-slate-100 shadow-sm p-6">
                     <h2 class="text-xl font-bold text-slate-900 mb-5 flex items-center gap-2">
-                        <span class="material-symbols-outlined text-primary text-[22px]">home_work</span>
+                        <span class="material-symbols-outlined text-primary text-[22px]" aria-hidden="true">home_work</span>
                         Property Specifications
                     </h2>
                     <div class="grid grid-cols-2 sm:grid-cols-3 gap-3">
 
                         @if($listingType)
                             <div class="bg-slate-50 rounded-xl p-4 flex flex-col gap-1.5">
-                                <span class="material-symbols-outlined text-primary text-[20px]">sell</span>
+                                <span class="material-symbols-outlined text-primary text-[20px]" aria-hidden="true">sell</span>
                                 <p class="text-[11px] font-bold text-slate-500 uppercase tracking-wide">Listing Type</p>
                                 <span class="inline-block px-2.5 py-0.5 rounded-full text-xs font-bold {{ $listingTypeBadge['bg'] }} {{ $listingTypeBadge['text'] }}">
                                     {{ $listingTypeBadge['label'] }}
@@ -172,7 +172,7 @@
 
                         @if($rePropertyType)
                             <div class="bg-slate-50 rounded-xl p-4 flex flex-col gap-1.5">
-                                <span class="material-symbols-outlined text-primary text-[20px]">villa</span>
+                                <span class="material-symbols-outlined text-primary text-[20px]" aria-hidden="true">villa</span>
                                 <p class="text-[11px] font-bold text-slate-500 uppercase tracking-wide">Property Type</p>
                                 <p class="text-sm font-semibold text-slate-800 leading-snug">{{ $rePropertyType }}</p>
                             </div>
@@ -180,7 +180,7 @@
 
                         @if($areaSqft)
                             <div class="bg-slate-50 rounded-xl p-4 flex flex-col gap-1.5">
-                                <span class="material-symbols-outlined text-primary text-[20px]">square_foot</span>
+                                <span class="material-symbols-outlined text-primary text-[20px]" aria-hidden="true">square_foot</span>
                                 <p class="text-[11px] font-bold text-slate-500 uppercase tracking-wide">Area</p>
                                 <p class="text-sm font-semibold text-slate-800">{{ number_format($areaSqft) }} <span class="font-normal text-slate-500">sqft</span></p>
                             </div>
@@ -188,7 +188,7 @@
 
                         @if($facing)
                             <div class="bg-slate-50 rounded-xl p-4 flex flex-col gap-1.5">
-                                <span class="material-symbols-outlined text-primary text-[20px]">explore</span>
+                                <span class="material-symbols-outlined text-primary text-[20px]" aria-hidden="true">explore</span>
                                 <p class="text-[11px] font-bold text-slate-500 uppercase tracking-wide">Facing</p>
                                 <p class="text-sm font-semibold text-slate-800">{{ $facing }}</p>
                             </div>
@@ -196,7 +196,7 @@
 
                         @if($constructionStatus)
                             <div class="bg-slate-50 rounded-xl p-4 flex flex-col gap-1.5">
-                                <span class="material-symbols-outlined text-primary text-[20px]">construction</span>
+                                <span class="material-symbols-outlined text-primary text-[20px]" aria-hidden="true">construction</span>
                                 <p class="text-[11px] font-bold text-slate-500 uppercase tracking-wide">Construction</p>
                                 <p class="text-sm font-semibold text-slate-800">{{ $constructionStatus }}</p>
                             </div>
@@ -204,12 +204,12 @@
 
                         @if($reraNumber)
                             <div class="bg-slate-50 rounded-xl p-4 flex flex-col gap-1.5">
-                                <span class="material-symbols-outlined text-green-600 text-[20px]" style="font-variation-settings:'FILL' 1">verified</span>
+                                <span class="material-symbols-outlined text-green-600 text-[20px]" style="font-variation-settings:'FILL' 1" aria-hidden="true">verified</span>
                                 <p class="text-[11px] font-bold text-slate-500 uppercase tracking-wide">RERA No.</p>
                                 <div class="flex items-center gap-1.5">
                                     <p class="text-sm font-semibold text-slate-800 break-all leading-snug">{{ $reraNumber }}</p>
                                     <span class="inline-flex items-center gap-0.5 bg-green-50 text-green-700 border border-green-200 px-1.5 py-0.5 rounded-full text-[10px] font-bold flex-shrink-0">
-                                        <span class="material-symbols-outlined text-[10px]" style="font-variation-settings:'FILL' 1">verified</span>
+                                        <span class="material-symbols-outlined text-[10px]" style="font-variation-settings:'FILL' 1" aria-hidden="true">verified</span>
                                         Verified
                                     </span>
                                 </div>
@@ -271,7 +271,7 @@
                             @endif
                             @if($reraNumber)
                                 <span class="inline-flex items-center gap-1 bg-green-50 text-green-700 border border-green-200 px-2.5 py-1 rounded-full text-xs font-bold">
-                                    <span class="material-symbols-outlined text-[12px]" style="font-variation-settings:'FILL' 1">verified</span>
+                                    <span class="material-symbols-outlined text-[12px]" style="font-variation-settings:'FILL' 1" aria-hidden="true">verified</span>
                                     RERA: {{ $reraNumber }}
                                 </span>
                             @endif
@@ -283,7 +283,7 @@
                         @if($listing->phone)
                             <a href="tel:{{ $listing->phone }}"
                                class="flex items-center justify-center gap-2 w-full bg-primary text-white py-3 rounded-xl font-bold text-sm hover:bg-primary/90 transition-colors shadow-md shadow-primary/20">
-                                <span class="material-symbols-outlined text-[20px]">call</span>
+                                <span class="material-symbols-outlined text-[20px]" aria-hidden="true">call</span>
                                 Call Now
                             </a>
                         @endif
@@ -291,14 +291,14 @@
                             <a href="https://wa.me/91{{ $listing->whatsapp }}?text={{ urlencode('Hi, I\'m interested in ' . $listing->title . ' – ' . url()->current()) }}"
                                target="_blank"
                                class="flex items-center justify-center gap-2 w-full bg-[#25D366] text-white py-3 rounded-xl font-bold text-sm hover:bg-[#1db954] transition-colors shadow-md shadow-green-500/20">
-                                <span class="material-symbols-outlined text-[20px]">chat</span>
+                                <span class="material-symbols-outlined text-[20px]" aria-hidden="true">chat</span>
                                 Chat on WhatsApp
                             </a>
                         @endif
                         @if($listing->email && !$listing->phone && !$listing->whatsapp)
                             <a href="mailto:{{ $listing->email }}"
                                class="flex items-center justify-center gap-2 w-full bg-white border-2 border-slate-200 text-slate-700 py-3 rounded-xl font-bold text-sm hover:border-primary hover:text-primary transition-colors">
-                                <span class="material-symbols-outlined text-[20px]">mail</span>
+                                <span class="material-symbols-outlined text-[20px]" aria-hidden="true">mail</span>
                                 Send Email
                             </a>
                         @endif
@@ -349,28 +349,28 @@
                             <x-turnstile />
                             <button type="submit"
                                     class="w-full bg-slate-900 hover:bg-slate-800 text-white py-3 rounded-xl text-sm font-bold transition-colors shadow-md flex items-center justify-center gap-2">
-                                <span class="material-symbols-outlined text-[18px]">calendar_month</span>
+                                <span class="material-symbols-outlined text-[18px]" aria-hidden="true">calendar_month</span>
                                 Schedule a Visit
                             </button>
                         </form>
 
                     <p class="flex items-start gap-1.5 text-[11px] text-slate-500 mt-3 leading-snug">
-                        <span class="material-symbols-outlined text-[13px] mt-0.5 flex-shrink-0">info</span>
+                        <span class="material-symbols-outlined text-[13px] mt-0.5 flex-shrink-0" aria-hidden="true">info</span>
                         This schedules a site visit request. The owner will confirm the date and contact you directly.
                     </p>
 
                     {{-- Trust signals --}}
                     <div class="mt-4 pt-4 border-t border-slate-100 grid grid-cols-3 gap-2 text-center">
                         <div>
-                            <span class="material-symbols-outlined text-primary text-[20px] block mb-0.5">verified</span>
+                            <span class="material-symbols-outlined text-primary text-[20px] block mb-0.5" aria-hidden="true">verified</span>
                             <p class="text-[10px] text-slate-500 leading-tight">Verified<br>Listing</p>
                         </div>
                         <div>
-                            <span class="material-symbols-outlined text-primary text-[20px] block mb-0.5">lock</span>
+                            <span class="material-symbols-outlined text-primary text-[20px] block mb-0.5" aria-hidden="true">lock</span>
                             <p class="text-[10px] text-slate-500 leading-tight">Secure<br>Inquiry</p>
                         </div>
                         <div>
-                            <span class="material-symbols-outlined text-primary text-[20px] block mb-0.5">support_agent</span>
+                            <span class="material-symbols-outlined text-primary text-[20px] block mb-0.5" aria-hidden="true">support_agent</span>
                             <p class="text-[10px] text-slate-500 leading-tight">Local<br>Support</p>
                         </div>
                     </div>
@@ -390,7 +390,7 @@
                             <p class="text-xs text-slate-500">Member since {{ $listing->creator->created_at->format('M Y') }}</p>
                         </div>
                         <span class="material-symbols-outlined text-primary text-[20px]" title="Verified owner"
-                              style="font-variation-settings:'FILL' 1">verified</span>
+                              style="font-variation-settings:'FILL' 1" aria-hidden="true">verified</span>
                     </div>
                 </div>
 
@@ -429,21 +429,21 @@
         </div>
         <div class="flex items-center gap-2 flex-shrink-0">
             @if($listing->phone)
-                <a href="tel:{{ $listing->phone }}"
+                <a href="tel:{{ $listing->phone }}" aria-label="Call"
                    class="flex items-center justify-center w-11 h-11 rounded-xl bg-primary/10 text-primary hover:bg-primary/20 transition-colors">
-                    <span class="material-symbols-outlined text-[20px]">call</span>
+                    <span class="material-symbols-outlined text-[20px]" aria-hidden="true">call</span>
                 </a>
             @endif
             @if($listing->whatsapp)
                 <a href="https://wa.me/91{{ $listing->whatsapp }}?text={{ urlencode('Hi, I\'m interested in ' . $listing->title) }}"
-                   target="_blank"
+                   target="_blank" rel="noopener" aria-label="Chat on WhatsApp"
                    class="flex items-center justify-center w-11 h-11 rounded-xl bg-[#25D366]/10 text-[#25D366] hover:bg-[#25D366]/20 transition-colors">
-                    <span class="material-symbols-outlined text-[20px]">chat</span>
+                    <span class="material-symbols-outlined text-[20px]" aria-hidden="true">chat</span>
                 </a>
             @endif
             <button onclick="document.getElementById('inquiry-section').scrollIntoView({behavior: 'smooth'})"
                     class="bg-primary hover:bg-primary/90 text-white font-bold px-5 py-2.5 rounded-xl text-sm transition-colors shadow-sm shadow-primary/20 flex items-center gap-1.5">
-                <span class="material-symbols-outlined text-[16px]">calendar_month</span>
+                <span class="material-symbols-outlined text-[16px]" aria-hidden="true">calendar_month</span>
                 Schedule Visit
             </button>
         </div>
