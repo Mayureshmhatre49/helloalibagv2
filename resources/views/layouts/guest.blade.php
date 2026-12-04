@@ -28,7 +28,7 @@
             {{-- Logo at the top --}}
             <div class="absolute top-12 left-12 z-10">
                 <a href="{{ route('home') }}">
-                    <img src="{{ asset('images/helloalibaug-logo.png') }}" alt="Hello Alibaug — Discover, Stay, Eat" class="h-12 w-auto">
+                    <picture><source type="image/webp" srcset="{{ asset('images/helloalibaug-logo.webp') }}"><img src="{{ asset('images/helloalibaug-logo.png') }}" alt="Hello Alibaug — Discover, Stay, Eat" width="340" height="113" class="h-12 w-auto"></picture>
                 </a>
             </div>
 

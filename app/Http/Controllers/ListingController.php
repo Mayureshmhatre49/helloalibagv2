@@ -29,6 +29,17 @@ class ListingController extends Controller
             abort(404);
         }
 
+        // The category segment must match the listing's real category, otherwise
+        // /anything/{slug} would serve duplicate content. 301 to the canonical URL.
+        $canonicalCategory = $listing->category?->slug;
+        if ($canonicalCategory && $canonicalCategory !== $category) {
+            $url = route('listing.show', [$canonicalCategory, $listing->slug]);
+            if ($qs = request()->getQueryString()) {
+                $url .= '?' . $qs;
+            }
+            return redirect()->to($url, 301);
+        }
+
         if ($isPreview) {
             // Don't inflate view counts or recently-viewed history for previews.
             $relatedListings = collect();
@@ -55,14 +66,18 @@ class ListingController extends Controller
         $recentlyViewed = empty($recentlyViewedIds) ? collect() : Listing::whereIn('id', $recentlyViewedIds)
             ->where('id', '!=', $listing->id)
             ->approved()
-            ->with(['images', 'area'])
+            ->with(['images', 'area', 'category'])
+            ->withCount('approvedReviews')
+            ->withAvg('approvedReviews', 'rating')
             ->get()
             ->sortBy(fn($model) => array_search($model->id, $recentlyViewedIds));
 
         $relatedListings = Listing::approved()
             ->where('category_id', $listing->category_id)
             ->where('id', '!=', $listing->id)
-            ->with(['images', 'area'])
+            ->with(['images', 'area', 'category'])
+            ->withCount('approvedReviews')
+            ->withAvg('approvedReviews', 'rating')
             ->limit(4)
             ->get();
 

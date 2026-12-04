@@ -104,19 +104,22 @@
             <form method="POST" action="{{ route('listing.inquiry.store', $listing) }}" class="space-y-2.5">
                 @csrf
                 <div>
-                    <input type="text" name="name" value="{{ auth()->user()->name ?? old('name') }}" required
+                    <label for="inquiry-name" class="sr-only">Your name (required)</label>
+                    <input type="text" id="inquiry-name" name="name" value="{{ auth()->user()->name ?? old('name') }}" required
                            placeholder="Your name *"
                            class="w-full border {{ $errors->has('name') ? 'border-red-300 focus:ring-red-200 focus:border-red-400' : 'border-slate-200 focus:ring-primary/20 focus:border-primary' }} rounded-xl px-3.5 py-2.5 text-sm text-slate-800 focus:ring-2 outline-none placeholder:text-slate-500 bg-slate-50/50">
                     @error('name')<p class="text-red-500 text-xs mt-1">{{ $message }}</p>@enderror
                 </div>
                 <div>
-                    <input type="email" name="email" value="{{ auth()->user()->email ?? old('email') }}" required
+                    <label for="inquiry-email" class="sr-only">Email address (required)</label>
+                    <input type="email" id="inquiry-email" name="email" value="{{ auth()->user()->email ?? old('email') }}" required
                            placeholder="Email address *"
                            class="w-full border {{ $errors->has('email') ? 'border-red-300 focus:ring-red-200 focus:border-red-400' : 'border-slate-200 focus:ring-primary/20 focus:border-primary' }} rounded-xl px-3.5 py-2.5 text-sm text-slate-800 focus:ring-2 outline-none placeholder:text-slate-500 bg-slate-50/50">
                     @error('email')<p class="text-red-500 text-xs mt-1">{{ $message }}</p>@enderror
                 </div>
                 <div>
-                    <input type="tel" name="phone" value="{{ old('phone') }}"
+                    <label for="inquiry-phone" class="sr-only">Phone number</label>
+                    <input type="tel" id="inquiry-phone" name="phone" value="{{ old('phone') }}"
                            placeholder="Phone number"
                            class="w-full border {{ $errors->has('phone') ? 'border-red-300 focus:ring-red-200 focus:border-red-400' : 'border-slate-200 focus:ring-primary/20 focus:border-primary' }} rounded-xl px-3.5 py-2.5 text-sm text-slate-800 focus:ring-2 outline-none placeholder:text-slate-500 bg-slate-50/50">
                     @error('phone')<p class="text-red-500 text-xs mt-1">{{ $message }}</p>@enderror
@@ -125,14 +128,14 @@
                 @if($sidebarShowDates)
                     <div class="grid grid-cols-2 gap-2">
                         <div>
-                            <label class="block text-[10px] font-bold text-slate-500 uppercase tracking-wide mb-1 px-1">{{ $sidebarDateLabel }}</label>
-                            <input type="date" name="check_in" value="{{ old('check_in') }}"
+                            <label for="inquiry-check-in" class="block text-[10px] font-bold text-slate-500 uppercase tracking-wide mb-1 px-1">{{ $sidebarDateLabel }}</label>
+                            <input type="date" id="inquiry-check-in" name="check_in" value="{{ old('check_in') }}"
                                    class="w-full border {{ $errors->has('check_in') ? 'border-red-300' : 'border-slate-200' }} rounded-xl px-3 py-2.5 text-sm text-slate-700 focus:ring-2 focus:ring-primary/20 focus:border-primary outline-none bg-slate-50/50">
                             @error('check_in')<p class="text-red-500 text-xs mt-1">{{ $message }}</p>@enderror
                         </div>
                         <div>
-                            <label class="block text-[10px] font-bold text-slate-500 uppercase tracking-wide mb-1 px-1">{{ $sidebarDate2Label }}</label>
-                            <input type="date" name="check_out" value="{{ old('check_out') }}"
+                            <label for="inquiry-check-out" class="block text-[10px] font-bold text-slate-500 uppercase tracking-wide mb-1 px-1">{{ $sidebarDate2Label }}</label>
+                            <input type="date" id="inquiry-check-out" name="check_out" value="{{ old('check_out') }}"
                                    class="w-full border {{ $errors->has('check_out') ? 'border-red-300' : 'border-slate-200' }} rounded-xl px-3 py-2.5 text-sm text-slate-700 focus:ring-2 focus:ring-primary/20 focus:border-primary outline-none bg-slate-50/50">
                             @error('check_out')<p class="text-red-500 text-xs mt-1">{{ $message }}</p>@enderror
                         </div>
@@ -141,7 +144,8 @@
 
                 @if($sidebarShowGuests)
                     <div>
-                        <input type="number" name="guests" min="1" max="50" value="{{ old('guests') }}"
+                        <label for="inquiry-guests" class="sr-only">{{ $sidebarGuestsLabel }}</label>
+                        <input type="number" id="inquiry-guests" name="guests" min="1" max="50" value="{{ old('guests') }}"
                                placeholder="{{ $sidebarGuestsLabel }}"
                                class="w-full border {{ $errors->has('guests') ? 'border-red-300' : 'border-slate-200' }} rounded-xl px-3.5 py-2.5 text-sm text-slate-800 focus:ring-2 focus:ring-primary/20 focus:border-primary outline-none placeholder:text-slate-500 bg-slate-50/50">
                         @error('guests')<p class="text-red-500 text-xs mt-1">{{ $message }}</p>@enderror
@@ -149,7 +153,8 @@
                 @endif
 
                 <div>
-                    <textarea name="message" rows="3" required minlength="10" maxlength="2000"
+                    <label for="inquiry-message" class="sr-only">Message (required, at least 10 characters)</label>
+                    <textarea id="inquiry-message" name="message" rows="3" required minlength="10" maxlength="2000"
                               placeholder="Tell us what you're looking for... * (min. 10 characters)"
                               class="w-full border {{ $errors->has('message') ? 'border-red-300 focus:ring-red-200 focus:border-red-400' : 'border-slate-200 focus:ring-primary/20 focus:border-primary' }} rounded-xl px-3.5 py-2.5 text-sm text-slate-800 focus:ring-2 outline-none resize-none placeholder:text-slate-500 bg-slate-50/50">{{ old('message') }}</textarea>
                     @error('message')<p class="text-red-500 text-xs mt-1">{{ $message }}</p>@enderror
@@ -163,15 +168,17 @@
 
             <p class="flex items-start gap-1.5 text-[11px] text-slate-500 mt-3 leading-snug">
                 <span class="material-symbols-outlined text-[13px] mt-0.5 flex-shrink-0" aria-hidden="true">schedule</span>
-                Owners typically respond within a few hours.
+                Owners typically respond within 24 hours.
             </p>
 
             {{-- Trust signals --}}
-            <div class="mt-4 pt-4 border-t border-slate-100 grid grid-cols-3 gap-2 text-center">
+            <div class="mt-4 pt-4 border-t border-slate-100 grid {{ $listing->is_verified ? 'grid-cols-3' : 'grid-cols-2' }} gap-2 text-center">
+                @if($listing->is_verified)
                 <div>
                     <span class="material-symbols-outlined text-primary text-[20px] block mb-0.5" aria-hidden="true">verified</span>
                     <p class="text-[10px] text-slate-500 leading-tight">Verified<br>Listing</p>
                 </div>
+                @endif
                 <div>
                     <span class="material-symbols-outlined text-primary text-[20px] block mb-0.5" aria-hidden="true">lock</span>
                     <p class="text-[10px] text-slate-500 leading-tight">Secure<br>Inquiry</p>
@@ -196,8 +203,10 @@
                     <p class="font-bold text-slate-900 text-sm truncate">{{ $listing->creator->name }}</p>
                     <p class="text-xs text-slate-500">Member since {{ $listing->creator->created_at->format('M Y') }}</p>
                 </div>
-                <span class="material-symbols-outlined text-primary text-[20px]" title="Verified owner"
+                @if($listing->is_verified)
+                <span class="material-symbols-outlined text-primary text-[20px]" title="Verified listing" role="img" aria-label="Verified listing"
                       style="font-variation-settings:'FILL' 1">verified</span>
+                @endif
             </div>
         </div>
 

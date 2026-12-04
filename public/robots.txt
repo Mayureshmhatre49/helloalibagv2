@@ -1,5 +1,4 @@
 User-agent: *
-Disallow: /ha-control-2026/
 Disallow: /dashboard/
 Disallow: /onboarding/
 Disallow: /2fa/

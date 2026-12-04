@@ -101,10 +101,11 @@ class GenerateSitemap extends Command
         $landing = app(LandingPageService::class);
 
         // Uses the landing page's own resolver + listing query, so the sitemap
-        // includes exactly the landing pages that render as indexable.
+        // includes exactly the landing pages that render as indexable (at least
+        // LandingController::MIN_INDEXABLE_LISTINGS approved listings).
         $addIfIndexable = function (string $slug, float $priority) use ($sitemap, $landing) {
             $ctx = $landing->resolve($slug);
-            if (! $ctx || $landing->listings($ctx, 1)->total() === 0) {
+            if (! $ctx || $landing->listings($ctx, 1)->total() < \App\Http\Controllers\LandingController::MIN_INDEXABLE_LISTINGS) {
                 return;
             }
             $sitemap->add(Url::create(url('/' . $slug))

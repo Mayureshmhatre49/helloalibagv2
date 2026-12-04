@@ -1,6 +1,7 @@
 @extends('layouts.app')
 @section('title', 'Page Not Found')
 @section('meta_desc', 'The page you are looking for could not be found.')
+@section('robots', 'noindex')
 
 @section('content')
 <main class="bg-slate-50 min-h-screen flex items-center justify-center">

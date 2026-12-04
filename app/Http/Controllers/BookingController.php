@@ -15,6 +15,9 @@ class BookingController extends Controller
      */
     public function store(Request $request, Listing $listing): RedirectResponse
     {
+        // Only live listings accept bookings / inquiries / reviews.
+        abort_unless($listing->status === 'approved', 404);
+
         $request->validate([
             'check_in'  => 'nullable|date|after_or_equal:today',
             'check_out' => 'nullable|date|after:check_in',

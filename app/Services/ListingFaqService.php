@@ -45,14 +45,14 @@ class ListingFaqService
     private function categoryFaqs(Listing $listing): array
     {
         $cat = $listing->category?->slug;
-        $title = $listing->title;
+        $title = $this->shortName($listing);
         $out = [];
 
         if ($cat === 'stay') {
             if ($listing->price) {
                 $out[] = [
                     'q' => "How much does {$title} cost per night?",
-                    'a' => "{$title} is priced from ₹" . number_format((float) $listing->price, 0) . " per night. Pricing varies by season, length of stay, and group size — confirm the final rate when you send your inquiry.",
+                    'a' => "It is priced from ₹" . number_format((float) $listing->price, 0) . " per night. Pricing varies by season, length of stay, and group size — confirm the final rate when you send your inquiry.",
                 ];
             }
             $guests = $listing->listingAttributes?->firstWhere('attribute_key', 'guests')?->attribute_value
@@ -68,7 +68,7 @@ class ListingFaqService
                 }
                 $out[] = [
                     'q' => "How many people can stay at {$title}?",
-                    'a' => "{$title} has " . implode(' and ', $parts) . '. Larger groups can sometimes be accommodated by arrangement — ask the host directly.',
+                    'a' => "It has " . implode(' and ', $parts) . '. Larger groups can sometimes be accommodated by arrangement — ask the host directly.',
                 ];
             }
         } elseif ($cat === 'eat') {
@@ -80,7 +80,7 @@ class ListingFaqService
             if ($cuisine) {
                 $out[] = [
                     'q' => "What cuisine does {$title} serve?",
-                    'a' => "{$title} specialises in {$cuisine} cuisine. Menus vary seasonally and based on the produce of the day — confirm specific dishes with the team when you book.",
+                    'a' => "It specialises in {$cuisine} cuisine. Menus vary seasonally and based on the produce of the day — confirm specific dishes with the team when you book.",
                 ];
             }
         } elseif ($cat === 'explore') {
@@ -122,25 +122,25 @@ class ListingFaqService
         }
 
         $amenityNames = $listing->amenities->pluck('name')->map(fn ($n) => strtolower($n))->all();
-        $title = $listing->title;
+        $title = $this->shortName($listing);
         $out = [];
 
         if (\in_array('pool', $amenityNames, true)) {
             $out[] = [
                 'q' => "Does {$title} have a swimming pool?",
-                'a' => "Yes — {$title} has a private swimming pool. Pool dimensions, depth and access hours are confirmed at the time of booking.",
+                'a' => "Yes — it has a private swimming pool. Pool dimensions, depth and access hours are confirmed at the time of booking.",
             ];
         }
 
         if (\in_array('pet friendly', $amenityNames, true)) {
             $out[] = [
                 'q' => "Is {$title} pet-friendly?",
-                'a' => "Yes — {$title} welcomes pets. Please mention the type and size of pet when you send your inquiry so the host can prepare appropriately.",
+                'a' => "Yes — it welcomes pets. Please mention the type and size of pet when you send your inquiry so the host can prepare appropriately.",
             ];
         } elseif ($listing->category?->slug === 'stay') {
             $out[] = [
                 'q' => "Are pets allowed at {$title}?",
-                'a' => "Pets are not listed as a standard amenity at {$title}. If you'd like to bring a pet, please ask the host directly — some properties allow it by arrangement.",
+                'a' => "Pets are not listed as a standard amenity here. If you'd like to bring a pet, please ask the host directly — some properties allow it by arrangement.",
             ];
         }
 
@@ -161,7 +161,7 @@ class ListingFaqService
             return [];
         }
 
-        $title = $listing->title;
+        $title = $this->shortName($listing);
         $distance = self::DISTANCE_FROM_MANDWA_KM[$area->slug] ?? null;
 
         $out = [];
@@ -170,13 +170,15 @@ class ListingFaqService
             $time = $distance <= 5 ? '10–15 minutes' : ($distance <= 15 ? '20–30 minutes' : ($distance <= 25 ? '40–55 minutes' : 'roughly 1 hour'));
             $out[] = [
                 'q' => "How far is {$title} from the Mandwa ferry jetty?",
-                'a' => "{$title} is in {$area->name}, about {$distance} km from Mandwa jetty — roughly {$time} by car or auto, depending on traffic.",
+                'a' => "It is in {$area->name}, about {$distance} km from Mandwa jetty — roughly {$time} by car or auto, depending on traffic.",
             ];
         }
 
         $out[] = [
             'q' => "Where exactly is {$title} located?",
-            'a' => "{$title} is located in {$area->name}, Alibaug, Maharashtra. Exact address and detailed driving directions are shared once your inquiry is confirmed.",
+            'a' => filled($listing->address)
+                ? "It is in {$area->name}, Alibaug, Maharashtra — the full address is shown on this page. Use the inquiry form if you need driving directions from the ferry jetty or Alibaug town."
+                : "It is in {$area->name}, Alibaug, Maharashtra, as shown on this page. Use the inquiry form if you need the exact address or driving directions.",
         ];
 
         return $out;
@@ -184,7 +186,7 @@ class ListingFaqService
 
     private function bookingFaqs(Listing $listing): array
     {
-        $title = $listing->title;
+        $title = $this->shortName($listing);
 
         return [
             [
@@ -193,8 +195,22 @@ class ListingFaqService
             ],
             [
                 'q' => "Is {$title} a verified listing?",
-                'a' => "Yes — every listing on Hello Alibaug is reviewed and approved before going live. Pricing and amenities are kept up to date by the host directly.",
+                'a' => $listing->is_verified
+                    ? "Yes — it has been verified by Hello Alibaug, and every listing is reviewed and approved before going live. Pricing and amenities are kept up to date by the host directly."
+                    : "Every listing on Hello Alibaug is reviewed and approved before going live. Pricing and amenities are kept up to date by the host directly.",
             ],
         ];
+    }
+
+    /**
+     * Listing titles are often long SEO strings ("Casa X | 6BHK Villa with Pool");
+     * FAQs use only the part before " | " so the name isn't repeated verbatim.
+     */
+    private function shortName(Listing $listing): string
+    {
+        $title = trim((string) $listing->title);
+        $short = trim(explode(' | ', $title)[0]);
+
+        return $short !== '' ? $short : $title;
     }
 }

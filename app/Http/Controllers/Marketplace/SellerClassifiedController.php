@@ -63,6 +63,18 @@ class SellerClassifiedController extends Controller
         $this->service->update($classified, $validated);
         $this->saveImages($request, $classified);
 
+        // Seller edits to an approved/rejected item go back through moderation.
+        // (Admins editing via this route are trusted and skip re-review.)
+        if (!auth()->user()->isAdmin()) {
+            $before = $classified->status;
+            $classified = $this->service->resubmitForReview($classified);
+
+            if ($before !== $classified->status && $classified->status === 'pending') {
+                return redirect()->route('marketplace.my')
+                    ->with('success', 'Item updated and sent for review. It will be visible again once approved.');
+            }
+        }
+
         return redirect()->route('marketplace.my')
             ->with('success', 'Item updated.');
     }

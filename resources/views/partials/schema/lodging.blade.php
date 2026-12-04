@@ -1,5 +1,6 @@
 {{-- resources/views/partials/schema/lodging.blade.php --}}
 @php
+    $jsonLdFlags = JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE | JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT;
     $bedrooms = $listing->listingAttributes->where('attribute_key', 'bedrooms')->first()?->attribute_value;
     $images = $listing->images->pluck('url')->toArray();
     $primaryImage = $listing->getPrimaryImageUrl();
@@ -12,17 +13,17 @@
   "@context": "https://schema.org",
   "@type": "LodgingBusiness",
   "@id": "{{ route('listing.show', [$listing->category->slug, $listing->slug]) }}#lodging",
-  "name": "{{ addslashes($listing->title) }}",
-  "description": "{{ addslashes(\Illuminate\Support\Str::limit(strip_tags($listing->description), 200)) }}",
+  "name": {!! json_encode($listing->title, $jsonLdFlags) !!},
+  "description": {!! json_encode(\Illuminate\Support\Str::limit(strip_tags($listing->description), 200), $jsonLdFlags) !!},
   "url": "{{ route('listing.show', [$listing->category->slug, $listing->slug]) }}",
-  "image": {!! json_encode($images, JSON_UNESCAPED_SLASHES) !!},
+  "image": {!! json_encode($images, JSON_UNESCAPED_SLASHES | JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT) !!},
   "telephone": "{{ $listing->phone ?? '+91-9209479178' }}",
   "priceRange": "₹₹₹₹",
   "currenciesAccepted": "INR",
   "address": {
     "@type": "PostalAddress",
-    "streetAddress": "{{ addslashes($listing->address ?? '') }}",
-    "addressLocality": "{{ addslashes($listing->area->name ?? 'Alibaug') }}",
+    "streetAddress": {!! json_encode($listing->address ?? '', $jsonLdFlags) !!},
+    "addressLocality": {!! json_encode($listing->area->name ?? 'Alibaug', $jsonLdFlags) !!},
     "addressRegion": "Maharashtra",
     "postalCode": "402201",
     "addressCountry": "IN"

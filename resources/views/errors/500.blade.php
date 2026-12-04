@@ -1,6 +1,7 @@
 @extends('layouts.app')
 @section('title', 'Something Went Wrong')
 @section('meta_desc', 'An unexpected error occurred. Please try again.')
+@section('robots', 'noindex')
 
 @section('content')
 <main class="bg-slate-50 min-h-screen flex items-center justify-center">

@@ -11,8 +11,8 @@ class SeoService
     {
         $pageTitle = trim($pageTitle);
         // Strip existing brand prefixes or suffixes if present
-        $pageTitle = preg_replace('/^(Hello Alibaug\s*[—|-]\s*)/i', '', $pageTitle);
-        $pageTitle = preg_replace('/(\s*[—|-]\s*Hello Alibaug)$/i', '', $pageTitle);
+        $pageTitle = preg_replace('/^(Hello Alibaug\s*[—–|-]\s*)/iu', '', $pageTitle);
+        $pageTitle = preg_replace('/(\s*[—–|-]\s*Hello Alibaug)$/iu', '', $pageTitle);
 
         $brand = ' | Hello Alibaug';
         if (!$withBrand || mb_strlen($pageTitle) > 40) {
@@ -43,7 +43,8 @@ class SeoService
         do {
             $before = $cut;
             $cut = preg_replace($dangling, '', $cut);
-            $cut = rtrim($cut, " \t,;:|—–-&");
+            // Multibyte-safe: rtrim() works on bytes and would split "—"/"–".
+            $cut = preg_replace('/[\s,;:|—–\-&]+$/u', '', $cut);
         } while ($cut !== $before && $cut !== '');
 
         return $cut !== '' ? $cut : mb_substr($text, 0, $limit);

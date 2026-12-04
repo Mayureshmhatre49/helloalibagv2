@@ -57,13 +57,33 @@ class SocialAuthController extends Controller
 
         if (!$user && $socialUser->getEmail()) {
             // 2. Check if user exists by email address
-            $user = User::where('email', $socialUser->getEmail())->first();
+            $existing = User::where('email', $socialUser->getEmail())->first();
 
-            if ($user) {
-                // Link existing user account to social provider ID
-                $user->update([
+            if ($existing) {
+                // Only auto-link when the local account has proven ownership of
+                // the address AND the provider vouches for it. Otherwise someone
+                // who pre-registered (or would later register) with this email
+                // could be hijacked / could hijack via the social identity.
+                $providerEmailVerified = ($socialUser->user['email_verified'] ?? $socialUser->user['verified_email'] ?? true);
+                $providerEmailVerified = filter_var($providerEmailVerified, FILTER_VALIDATE_BOOLEAN);
+
+                if (!$existing->email_verified_at || !$providerEmailVerified) {
+                    return redirect()->route('login')->withErrors([
+                        'social' => 'An account with this email already exists. Please sign in with your email and password (and verify your email address) first, then you can use ' . ucfirst($provider) . ' sign-in.',
+                    ]);
+                }
+
+                if ($existing->is_active === false) {
+                    return redirect()->route('login')->withErrors([
+                        'social' => 'This account has been suspended. Please contact support.',
+                    ]);
+                }
+
+                // Link existing verified account to social provider ID
+                $existing->update([
                     $providerIdField => $socialUser->getId(),
                 ]);
+                $user = $existing;
             }
         }
 
@@ -83,7 +103,14 @@ class SocialAuthController extends Controller
             ]);
         }
 
+        if ($user->is_active === false) {
+            return redirect()->route('login')->withErrors([
+                'social' => 'This account has been suspended. Please contact support.',
+            ]);
+        }
+
         Auth::login($user, true);
+        $request->session()->regenerate();
 
         if ($user->isOwner()) {
             return redirect()->route('owner.onboarding.start');

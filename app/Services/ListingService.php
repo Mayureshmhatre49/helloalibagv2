@@ -30,7 +30,8 @@ class ListingService
     {
         return Listing::approved()
             ->featured()
-            ->with(['category', 'area', 'images', 'amenities'])
+            ->with(['category', 'area', 'images', 'amenities', 'tags'])
+            ->withCount('approvedReviews')->withAvg('approvedReviews', 'rating')
             ->latest()
             ->limit($limit)
             ->get();
@@ -40,7 +41,8 @@ class ListingService
     {
         $query = Listing::approved()
             ->where('category_id', $category->id)
-            ->with(['area', 'images', 'amenities', 'tags', 'creator']);
+            ->with(['category', 'area', 'images', 'amenities', 'tags', 'creator'])
+            ->withCount('approvedReviews')->withAvg('approvedReviews', 'rating');
 
         $this->applyFilters($query, $filters);
 

@@ -6,7 +6,9 @@ use App\Http\Controllers\Controller;
 use App\Models\User;
 use App\Models\Role;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
+use Illuminate\Support\Str;
 
 class UserController extends Controller
 {
@@ -52,7 +54,9 @@ class UserController extends Controller
         $user->update(['is_active' => ! $user->is_active]);
 
         if (! $user->is_active) {
-            \Illuminate\Support\Facades\DB::table('sessions')->where('user_id', $user->id)->delete();
+            DB::table('sessions')->where('user_id', $user->id)->delete();
+            // Invalidate "remember me" cookies too.
+            $user->forceFill(['remember_token' => Str::random(60)])->save();
 
             return back()->with('success', "{$user->name} has been suspended and signed out.");
         }
@@ -62,6 +66,10 @@ class UserController extends Controller
 
     public function destroy(User $user)
     {
+        if ($user->id === auth()->id()) {
+            return back()->with('error', 'You cannot delete your own account.');
+        }
+
         if ($user->isAdmin()) {
             return back()->with('error', 'Cannot delete an administrator.');
         }
@@ -130,6 +138,10 @@ class UserController extends Controller
      */
     public function toggleTwoFactor(User $user)
     {
+        if ($this->isOtherAdmin($user)) {
+            return back()->with('error', 'You cannot change two-factor settings for another administrator.');
+        }
+
         if ($user->two_factor_enabled) {
             $user->update([
                 'two_factor_enabled' => false,
@@ -150,12 +162,34 @@ class UserController extends Controller
      */
     public function setPassword(Request $request, User $user)
     {
+        if ($this->isOtherAdmin($user)) {
+            return back()->with('error', 'You cannot set the password of another administrator.');
+        }
+
         $request->validate([
             'password' => ['required', 'string', 'min:8', 'confirmed'],
         ]);
 
-        $user->forceFill(['password' => Hash::make($request->input('password'))])->save();
+        $user->forceFill([
+            'password' => Hash::make($request->input('password')),
+            'remember_token' => Str::random(60),
+        ])->save();
+
+        // Sign the user out everywhere (keep the acting admin's own current session).
+        DB::table('sessions')
+            ->where('user_id', $user->id)
+            ->where('id', '!=', $request->session()->getId())
+            ->delete();
 
         return back()->with('success', "Password updated for {$user->name}.");
+    }
+
+    /**
+     * True when the target is an administrator other than the acting admin.
+     * Admins may not take over or weaken each other's accounts.
+     */
+    private function isOtherAdmin(User $user): bool
+    {
+        return $user->isAdmin() && $user->id !== auth()->id();
     }
 }

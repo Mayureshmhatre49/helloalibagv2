@@ -8,11 +8,22 @@
          Per-page overrides via @section: title, meta_description, og_image,
          og_type, canonical, robots, and jsonld (structured data). --}}
     @php
-        $rawTitle = trim($__env->yieldContent('title', 'Discover Alibaug'));
+        // @section('title', '...') stores an already-escaped string, so decode
+        // it first and escape exactly once when rendering below.
+        $rawTitle = trim(html_entity_decode($__env->yieldContent('title', 'Discover Alibaug'), ENT_QUOTES | ENT_HTML5, 'UTF-8'));
         $formattedTitle = \App\Services\SeoService::formatTitle($rawTitle);
+        $decode = fn ($v) => trim(html_entity_decode((string) $v, ENT_QUOTES | ENT_HTML5, 'UTF-8'));
+        // Some views still use the older 'meta_desc' section name.
+        $pageDescription = $__env->hasSection('meta_description') ? $decode($__env->yieldContent('meta_description'))
+            : ($__env->hasSection('meta_desc') ? $decode($__env->yieldContent('meta_desc')) : null);
+        $metaDescription = $pageDescription ?? 'Hello Alibaug — Your gateway to luxury villas, dining, events, and experiences in Alibaug.';
+        $ogTitle = $__env->hasSection('og_title') ? $decode($__env->yieldContent('og_title')) : $formattedTitle;
+        $ogDescription = $__env->hasSection('og_description')
+            ? $decode($__env->yieldContent('og_description'))
+            : ($pageDescription ?? 'Discover luxury stays, premium real estate, and authentic local experiences in Alibaug.');
     @endphp
     <title>{{ $formattedTitle }}</title>
-    <meta name="description" content="@yield('meta_description', 'Hello Alibaug — Your gateway to luxury villas, dining, events, and experiences in Alibaug.')">
+    <meta name="description" content="{{ $metaDescription }}">
     @hasSection('keywords')<meta name="keywords" content="@yield('keywords')">@endif
     <meta name="robots" content="@yield('robots', $robots ?? 'index, follow')">
     <link rel="canonical" href="@yield('canonical', url()->current())">
@@ -23,16 +34,16 @@
     <link rel="apple-touch-icon" sizes="180x180" href="{{ asset('apple-touch-icon.png') }}">
 
     <meta property="og:site_name" content="{{ config('app.name') }}">
-    <meta property="og:title" content="@yield('og_title', $formattedTitle)">
-    <meta property="og:description" content="@yield('og_description', $__env->yieldContent('meta_description', 'Discover luxury stays, premium real estate, and authentic local experiences in Alibaug.'))">
+    <meta property="og:title" content="{{ $ogTitle }}">
+    <meta property="og:description" content="{{ $ogDescription }}">
     <meta property="og:type" content="@yield('og_type', 'website')">
     <meta property="og:url" content="@yield('canonical', url()->current())">
     <meta property="og:image" content="@yield('og_image', asset('images/og-default.jpg'))">
     <meta property="og:locale" content="en_IN">
 
     <meta name="twitter:card" content="summary_large_image">
-    <meta name="twitter:title" content="@yield('og_title', $formattedTitle)">
-    <meta name="twitter:description" content="@yield('og_description', $__env->yieldContent('meta_description', 'Discover luxury stays, premium real estate, and authentic local experiences in Alibaug.'))">
+    <meta name="twitter:title" content="{{ $ogTitle }}">
+    <meta name="twitter:description" content="{{ $ogDescription }}">
     <meta name="twitter:image" content="@yield('og_image', asset('images/og-default.jpg'))">
 
     @yield('jsonld')
@@ -47,6 +58,7 @@
     @stack('styles')
 </head>
 <body class="bg-background-light text-slate-900 font-display antialiased overflow-x-hidden">
+    <a href="#main-content" class="sr-only focus:not-sr-only focus:fixed focus:top-2 focus:left-2 focus:z-[10000] focus:px-4 focus:py-2 focus:rounded-lg focus:bg-white focus:text-primary focus:font-semibold focus:shadow-lg">Skip to content</a>
     {{-- Navbar --}}
     <header class="sticky top-0 z-[9999] w-full transition-all duration-300" 
             x-data="{ 
@@ -66,7 +78,10 @@
 
                     {{-- Logo --}}
                     <a href="{{ route('home') }}" class="flex items-center flex-shrink-0 mr-2 group">
-                        <img src="{{ asset('images/helloalibaug-logo.png') }}" alt="Hello Alibaug — Discover, Stay, Eat" class="h-11 sm:h-14 w-auto">
+                        <picture>
+                            <source type="image/webp" srcset="{{ asset('images/helloalibaug-logo.webp') }}">
+                            <img src="{{ asset('images/helloalibaug-logo.png') }}" alt="Hello Alibaug — Discover, Stay, Eat" width="340" height="113" class="h-11 sm:h-14 w-auto">
+                        </picture>
                     </a>
 
                     {{-- Desktop Categories — flex child between logo and actions. Core
@@ -141,6 +156,9 @@
                                 x-transition:leave-end="opacity-0 scale-90 translate-x-4"
                                 style="display: none;"
                                 @click="mobileSearch = !mobileSearch" 
+                                :aria-label="mobileSearch ? 'Close search' : 'Open search'"
+                                aria-label="Open search"
+                                :aria-expanded="mobileSearch.toString()"
                                 class="w-9 h-9 sm:w-10 sm:h-10 rounded-xl bg-white/10 hover:bg-white/20 shadow-sm flex items-center justify-center text-white transition-colors">
                             <span class="material-symbols-outlined text-[20px] sm:text-[22px]" x-text="mobileSearch ? 'close' : 'search'" aria-hidden="true">search</span>
                         </button>
@@ -248,14 +266,14 @@
                         @endauth
 
                         {{-- Mobile Hamburger --}}
-                        <button @click="mobileOpen = !mobileOpen" class="xl:hidden p-2 text-white/80 hover:text-white transition-colors" aria-label="Toggle menu">
+                        <button @click="mobileOpen = !mobileOpen" class="lg:hidden p-2 text-white/80 hover:text-white transition-colors" aria-label="Toggle menu">
                             <span class="material-symbols-outlined text-[24px]" x-text="mobileOpen ? 'close' : 'menu'" aria-hidden="true">menu</span>
                         </button>
                     </div>
                 </div>
 
                 {{-- Mobile/Tablet scrollable categories (Below top bar) --}}
-                <div class="xl:hidden flex items-center gap-2 overflow-x-auto scrollbar-none pb-3 pt-1 border-t border-white/10">
+                <div class="lg:hidden flex items-center gap-2 overflow-x-auto scrollbar-none pb-3 pt-1 border-t border-white/10">
                     <a href="{{ route('search') }}"
                             class="flex shrink-0 items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-semibold whitespace-nowrap transition-all {{ !request()->routeIs('category.show') ? 'bg-white/20 text-white backdrop-blur-md shadow-inner' : 'text-white/80 hover:bg-white/10 hover:text-white' }}">
                             All
@@ -325,7 +343,7 @@
              :aria-hidden="!mobileOpen"
              :inert="!mobileOpen"
              style="display: none;"
-             class="xl:hidden bg-white border-b border-slate-200 shadow-xl absolute top-full left-0 w-full">
+             class="lg:hidden bg-white border-b border-slate-200 shadow-xl absolute top-full left-0 w-full">
             <div class="px-4 pt-3 pb-5 space-y-1 max-h-[70vh] overflow-y-auto">
                 <a href="{{ route('blog.index') }}"
                     class="flex items-center gap-3 px-3 py-3 text-sm font-semibold text-slate-700 hover:text-primary hover:bg-primary/5 rounded-xl transition-colors">
@@ -347,7 +365,7 @@
                         </a>
                     @else
                         <a href="{{ route('subscription.plans') }}" class="flex items-center gap-3 px-3 py-3 text-sm font-bold text-primary bg-primary/5 rounded-xl transition-colors">
-                            <span class="material-symbols-outlined text-[20px]">add_business</span>
+                            <span class="material-symbols-outlined text-[20px]" aria-hidden="true">add_business</span>
                             List Your Business
                         </a>
                     @endauth
@@ -373,7 +391,7 @@
     @endif
 
     {{-- Main Content --}}
-    <main>
+    <main id="main-content" tabindex="-1">
         @yield('content')
     </main>
 
@@ -384,7 +402,10 @@
                 {{-- Brand --}}
                 <div class="md:col-span-1">
                     <a href="{{ route('home') }}" class="flex items-center mb-4 group">
-                        <img src="{{ asset('images/helloalibaug-logo.png') }}" alt="Hello Alibaug — Discover, Stay, Eat" class="h-14 w-auto">
+                        <picture>
+                            <source type="image/webp" srcset="{{ asset('images/helloalibaug-logo.webp') }}">
+                            <img src="{{ asset('images/helloalibaug-logo.png') }}" alt="Hello Alibaug — Discover, Stay, Eat" width="340" height="113" loading="lazy" class="h-14 w-auto">
+                        </picture>
                     </a>
                     <p class="text-slate-400 text-sm leading-relaxed">Connecting you with the finest stays, dining, events, and real estate in Alibaug.</p>
                 </div>
@@ -441,7 +462,7 @@
             <div class="border-t border-slate-700 pt-8 flex flex-col md:flex-row justify-between items-center gap-4">
                 <p class="text-sm text-slate-400">© {{ date('Y') }} Hello Alibaug. All rights reserved.</p>
                 <div class="flex gap-4">
-                    <a href="https://www.instagram.com/helloalibaug/" target="_blank" rel="noopener" class="w-9 h-9 rounded-full bg-white/10 flex items-center justify-center text-slate-400 hover:bg-primary hover:text-white transition-all"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor" class="w-[18px] h-[18px]"><path d="M12 2.163c3.204 0 3.584.012 4.85.07 3.252.148 4.771 1.691 4.919 4.919.058 1.265.069 1.645.069 4.849 0 3.205-.012 3.584-.069 4.849-.149 3.225-1.664 4.771-4.919 4.919-1.266.058-1.644.07-4.85.07-3.204 0-3.584-.012-4.849-.07-3.26-.149-4.771-1.699-4.919-4.92-.058-1.265-.07-1.644-.07-4.849 0-3.204.013-3.583.07-4.849.149-3.227 1.664-4.771 4.919-4.919 1.266-.057 1.645-.069 4.849-.069zm0-2.163c-3.259 0-3.667.014-4.947.072-4.358.2-6.78 2.618-6.98 6.98-.059 1.281-.073 1.689-.073 4.948 0 3.259.014 3.668.072 4.948.2 4.358 2.618 6.78 6.98 6.98 1.281.058 1.689.072 4.948.072 3.259 0 3.668-.014 4.948-.072 4.354-.2 6.782-2.618 6.979-6.98.059-1.28.073-1.689.073-4.948 0-3.259-.014-3.667-.072-4.947-.196-4.354-2.617-6.78-6.979-6.98-1.281-.059-1.69-.073-4.949-.073zm0 5.838c-3.403 0-6.162 2.759-6.162 6.162s2.759 6.163 6.162 6.163 6.162-2.759 6.162-6.163c0-3.403-2.759-6.162-6.162-6.162zm0 10.162c-2.209 0-4-1.79-4-4 0-2.209 1.791-4 4-4s4 1.791 4 4c0 2.21-1.791 4-4 4zm6.406-11.845c-.796 0-1.441.645-1.441 1.44s.645 1.44 1.441 1.44c.795 0 1.439-.645 1.439-1.44s-.644-1.44-1.439-1.44z"/></svg></a>
+                    <a href="https://www.instagram.com/helloalibaug/" target="_blank" rel="noopener" aria-label="Hello Alibaug on Instagram" class="w-9 h-9 rounded-full bg-white/10 flex items-center justify-center text-slate-400 hover:bg-primary hover:text-white transition-all"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor" class="w-[18px] h-[18px]" aria-hidden="true"><path d="M12 2.163c3.204 0 3.584.012 4.85.07 3.252.148 4.771 1.691 4.919 4.919.058 1.265.069 1.645.069 4.849 0 3.205-.012 3.584-.069 4.849-.149 3.225-1.664 4.771-4.919 4.919-1.266.058-1.644.07-4.85.07-3.204 0-3.584-.012-4.849-.07-3.26-.149-4.771-1.699-4.919-4.92-.058-1.265-.07-1.644-.07-4.849 0-3.204.013-3.583.07-4.849.149-3.227 1.664-4.771 4.919-4.919 1.266-.057 1.645-.069 4.849-.069zm0-2.163c-3.259 0-3.667.014-4.947.072-4.358.2-6.78 2.618-6.98 6.98-.059 1.281-.073 1.689-.073 4.948 0 3.259.014 3.668.072 4.948.2 4.358 2.618 6.78 6.98 6.98 1.281.058 1.689.072 4.948.072 3.259 0 3.668-.014 4.948-.072 4.354-.2 6.782-2.618 6.979-6.98.059-1.28.073-1.689.073-4.948 0-3.259-.014-3.667-.072-4.947-.196-4.354-2.617-6.78-6.979-6.98-1.281-.059-1.69-.073-4.949-.073zm0 5.838c-3.403 0-6.162 2.759-6.162 6.162s2.759 6.163 6.162 6.163 6.162-2.759 6.162-6.163c0-3.403-2.759-6.162-6.162-6.162zm0 10.162c-2.209 0-4-1.79-4-4 0-2.209 1.791-4 4-4s4 1.791 4 4c0 2.21-1.791 4-4 4zm6.406-11.845c-.796 0-1.441.645-1.441 1.44s.645 1.44 1.441 1.44c.795 0 1.439-.645 1.439-1.44s-.644-1.44-1.439-1.44z"/></svg></a>
                     <a href="mailto:hello@helloalibaug.com" class="w-9 h-9 rounded-full bg-white/10 flex items-center justify-center text-slate-400 hover:bg-primary hover:text-white transition-all" aria-label="Email us"><span class="material-symbols-outlined text-[18px]" aria-hidden="true">alternate_email</span></a>
                     <a href="https://helloalibaug.com" target="_blank" class="w-9 h-9 rounded-full bg-white/10 flex items-center justify-center text-slate-400 hover:bg-primary hover:text-white transition-all" aria-label="Visit website"><span class="material-symbols-outlined text-[18px]" aria-hidden="true">public</span></a>
                 </div>

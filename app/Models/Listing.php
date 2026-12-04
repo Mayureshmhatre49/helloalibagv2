@@ -209,12 +209,48 @@ class Listing extends Model implements Auditable
 
     public function scopeSearch($query, ?string $term)
     {
-        if (empty($term)) return $query;
+        $boolean = self::toBooleanFullTextQuery($term);
+        if ($boolean === null) return $query;
 
         return $query->whereRaw(
             'MATCH(title, description) AGAINST(? IN BOOLEAN MODE)',
-            [$term . '*']
+            [$boolean]
         );
+    }
+
+    /**
+     * Turn free-text user input into a safe MySQL BOOLEAN MODE expression.
+     * Raw input containing operators (- + < > ( ) ~ * " @) makes MySQL throw a
+     * syntax error, so strip every non word character, then require each
+     * remaining word as a prefix match: "villa pool" -> "+villa* +pool*".
+     * Words InnoDB never indexes (shorter than innodb_ft_min_token_size=3, or
+     * default stopwords) are dropped — requiring them would match nothing.
+     * Returns null when nothing searchable is left.
+     */
+    public static function toBooleanFullTextQuery(?string $term): ?string
+    {
+        if ($term === null) return null;
+
+        static $stopwords = [
+            'a', 'about', 'an', 'are', 'as', 'at', 'be', 'by', 'com', 'de', 'en',
+            'for', 'from', 'how', 'i', 'in', 'is', 'it', 'la', 'of', 'on', 'or',
+            'that', 'the', 'this', 'to', 'was', 'what', 'when', 'where', 'who',
+            'will', 'with', 'und', 'www',
+        ];
+
+        // Keep letters, numbers and combining marks; everything else separates words.
+        $clean = preg_replace('/[^\p{L}\p{N}\p{M}]+/u', ' ', $term) ?? '';
+        $words = array_values(array_filter(
+            preg_split('/\s+/u', trim($clean)) ?: [],
+            fn ($w) => mb_strlen($w) >= 3 && !in_array(mb_strtolower($w), $stopwords, true)
+        ));
+
+        if (empty($words)) return null;
+
+        // Cap the number of terms so a pasted paragraph can't build a huge query.
+        $words = array_slice($words, 0, 10);
+
+        return implode(' ', array_map(fn ($w) => '+' . $w . '*', $words));
     }
 
     // Helpers
@@ -226,6 +262,16 @@ class Listing extends Model implements Auditable
 
     public function getAverageRating(): float
     {
+        // Prefer a value pre-computed by withAvg('approvedReviews', 'rating')
+        // so listing grids don't run one AVG query per card.
+        if (array_key_exists('approved_reviews_avg_rating', $this->attributes)) {
+            return round((float) ($this->attributes['approved_reviews_avg_rating'] ?? 0), 1);
+        }
+
+        if ($this->relationLoaded('approvedReviews')) {
+            return round((float) ($this->approvedReviews->avg('rating') ?? 0), 1);
+        }
+
         return round($this->approvedReviews()->avg('rating') ?? 0, 1);
     }
 
@@ -234,22 +280,29 @@ class Listing extends Model implements Auditable
         return $this->approvedReviews()->count();
     }
 
-    public function getPrimaryImageUrl(): ?string
+    /**
+     * The primary image (or the first one). Uses the eager-loaded `images`
+     * relation when present so card grids don't issue two queries per card.
+     */
+    public function getPrimaryImage(): ?ListingImage
     {
-        $image = $this->images()->where('is_primary', true)->first()
-            ?? $this->images()->first();
-
-        if (!$image) return null;
-
-        if (str_starts_with($image->path, 'http')) {
-            return $image->path;
+        if ($this->relationLoaded('images')) {
+            return $this->images->firstWhere('is_primary', true) ?? $this->images->first();
         }
 
-        // Normalise any leading "/storage/" (legacy ImageService paths) so the
-        // URL never doubles up to "/storage//storage/…".
-        $clean = ltrim(preg_replace('#^/?storage/#', '', $image->path), '/');
+        return $this->images()->where('is_primary', true)->first()
+            ?? $this->images()->first();
+    }
 
-        return asset('storage/' . $clean);
+    public function getPrimaryImageUrl(): ?string
+    {
+        $image = $this->getPrimaryImage();
+
+        if (!$image || empty($image->path)) return null;
+
+        // ListingImage::url normalises legacy "/storage/" prefixes and
+        // passes absolute http(s) URLs through untouched.
+        return $image->url;
     }
 
     public function setDynamicAttribute(string $key, ?string $value): void
@@ -269,7 +322,13 @@ class Listing extends Model implements Auditable
 
     public function incrementViews(): void
     {
-        $this->increment('views_count');
+        // Bump the counter with a plain query: going through Eloquent fires the
+        // `updated` event (cache flush + sitemap regeneration in the observer)
+        // on every page view and also bumps updated_at, which feeds sitemap
+        // <lastmod>. A view is not a content change.
+        \Illuminate\Support\Facades\DB::table('listings')->where('id', $this->id)->increment('views_count');
+        $this->views_count = (int) $this->views_count + 1;
+        $this->syncOriginalAttribute('views_count');
 
         // Also record the hit against today's bucket so the owner dashboard can
         // show a real trend rather than just a lifetime total. Done as a single

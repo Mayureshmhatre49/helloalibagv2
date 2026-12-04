@@ -176,7 +176,7 @@
             {{-- Hours --}}
             @if($hoursDisplay)
                 <div class="flex items-center gap-2 text-sm text-slate-700">
-                    <span class="material-symbols-outlined text-primary text-[18px]">schedule</span>
+                    <span class="material-symbols-outlined text-primary text-[18px]" aria-hidden="true">schedule</span>
                     <span class="font-medium">{{ $hoursDisplay }}</span>
                 </div>
             @endif
@@ -184,7 +184,7 @@
             {{-- Cost for two --}}
             @if($avgCostForTwo)
                 <div class="flex items-center gap-2 text-sm text-slate-700">
-                    <span class="material-symbols-outlined text-primary text-[18px]">currency_rupee</span>
+                    <span class="material-symbols-outlined text-primary text-[18px]" aria-hidden="true">currency_rupee</span>
                     <span class="font-medium">₹{{ $avgCostForTwo }} for two</span>
                 </div>
             @endif
@@ -192,7 +192,7 @@
             {{-- Cuisine --}}
             @if($cuisine)
                 <div class="flex items-center gap-2 text-sm text-slate-700">
-                    <span class="material-symbols-outlined text-primary text-[18px]">restaurant</span>
+                    <span class="material-symbols-outlined text-primary text-[18px]" aria-hidden="true">restaurant</span>
                     <span class="font-medium">{{ $cuisine }}</span>
                 </div>
             @endif
@@ -204,7 +204,7 @@
                     $ftColor = $foodType === 'veg' ? 'text-emerald-600' : ($foodType === 'non-veg' ? 'text-red-500' : 'text-primary');
                 @endphp
                 <div class="flex items-center gap-2 text-sm text-slate-700">
-                    <span class="material-symbols-outlined {{ $ftColor }} text-[18px]">{{ $ftIcon }}</span>
+                    <span class="material-symbols-outlined {{ $ftColor }} text-[18px]" aria-hidden="true">{{ $ftIcon }}</span>
                     <span class="font-medium">{{ $foodTypeLabels[$foodType] ?? ucwords(str_replace('-', ' ', $foodType)) }}</span>
                 </div>
             @endif
@@ -227,7 +227,7 @@
         <div class="flex flex-wrap items-center gap-x-4 gap-y-1.5 text-sm mb-4">
             @if($avgRating > 0)
                 <span class="flex items-center gap-1.5 font-bold text-slate-900">
-                    <span class="material-symbols-outlined text-amber-400 text-[18px]" style="font-variation-settings:'FILL' 1">star</span>
+                    <span class="material-symbols-outlined text-amber-400 text-[18px]" style="font-variation-settings:'FILL' 1" aria-hidden="true">star</span>
                     {{ $avgRating }}
                     <span class="font-normal text-slate-500">· {{ $reviewCount }} {{ Str::plural('review', $reviewCount) }}</span>
                 </span>
@@ -236,12 +236,12 @@
             @endif
 
             <span class="flex items-center gap-1 text-slate-600">
-                <span class="material-symbols-outlined text-[16px] text-primary">location_on</span>
+                <span class="material-symbols-outlined text-[16px] text-primary" aria-hidden="true">location_on</span>
                 {{ $listing->area?->name ? $listing->area->name . ', Alibaug' : 'Alibaug' }}
             </span>
 
             <span class="flex items-center gap-1 text-slate-500 text-xs">
-                <span class="material-symbols-outlined text-[14px]">visibility</span>
+                <span class="material-symbols-outlined text-[14px]" aria-hidden="true">visibility</span>
                 {{ number_format($listing->views_count) }} views
             </span>
 
@@ -250,13 +250,13 @@
             @endif
             @if($listing->is_featured)
                 <span class="inline-flex items-center gap-1 bg-primary text-white px-2.5 py-1 rounded-full text-xs font-bold">
-                    <span class="material-symbols-outlined text-[12px]" style="font-variation-settings:'FILL' 1">star</span>
+                    <span class="material-symbols-outlined text-[12px]" style="font-variation-settings:'FILL' 1" aria-hidden="true">star</span>
                     Featured
                 </span>
             @endif
             @if($listing->is_premium)
                 <span class="inline-flex items-center gap-1 bg-amber-500 text-white px-2.5 py-1 rounded-full text-xs font-bold">
-                    <span class="material-symbols-outlined text-[12px]" style="font-variation-settings:'FILL' 1">workspace_premium</span>
+                    <span class="material-symbols-outlined text-[12px]" style="font-variation-settings:'FILL' 1" aria-hidden="true">workspace_premium</span>
                     Premium
                 </span>
             @endif
@@ -269,16 +269,16 @@
             <a href="https://wa.me/?text={{ urlencode($listing->title . ' — ' . url()->current()) }}"
                target="_blank"
                class="inline-flex items-center gap-1.5 text-xs font-medium text-[#25D366] bg-[#25D366]/10 hover:bg-[#25D366]/20 px-3 py-1.5 rounded-full transition-colors">
-                <span class="material-symbols-outlined text-[14px]">chat</span> WhatsApp
+                <span class="material-symbols-outlined text-[14px]" aria-hidden="true">chat</span> WhatsApp
             </a>
             <a href="https://www.facebook.com/sharer/sharer.php?u={{ urlencode(url()->current()) }}"
                target="_blank"
                class="inline-flex items-center gap-1.5 text-xs font-medium text-blue-600 bg-blue-500/10 hover:bg-blue-500/20 px-3 py-1.5 rounded-full transition-colors">
-                <span class="material-symbols-outlined text-[14px]">share</span> Facebook
+                <span class="material-symbols-outlined text-[14px]" aria-hidden="true">share</span> Facebook
             </a>
             <button @click="navigator.clipboard.writeText(window.location.href); copied = true; setTimeout(() => copied = false, 2000)"
                     class="inline-flex items-center gap-1.5 text-xs font-medium text-slate-600 bg-slate-100 hover:bg-slate-200 px-3 py-1.5 rounded-full transition-colors">
-                <span class="material-symbols-outlined text-[14px]" x-text="copied ? 'check' : 'link'">link</span>
+                <span class="material-symbols-outlined text-[14px]" x-text="copied ? 'check' : 'link'" aria-hidden="true">link</span>
                 <span x-text="copied ? 'Copied!' : 'Copy link'">Copy link</span>
             </button>
         </div>
@@ -298,7 +298,7 @@
             {{-- Primary: Directions --}}
             <a href="{{ $mapsUrl }}" target="_blank" rel="noopener"
                class="flex items-center gap-2 px-4 py-2.5 rounded-xl bg-primary text-white font-bold text-sm hover:bg-primary/90 transition-colors shadow-sm shadow-primary/20">
-                <span class="material-symbols-outlined text-[18px]">directions</span>
+                <span class="material-symbols-outlined text-[18px]" aria-hidden="true">directions</span>
                 Get Directions
             </a>
 
@@ -306,7 +306,7 @@
             @if($listing->phone)
                 <a href="tel:{{ $listing->phone }}"
                    class="flex items-center gap-2 px-4 py-2.5 rounded-xl bg-slate-100 text-slate-700 font-bold text-sm hover:bg-slate-200 transition-colors">
-                    <span class="material-symbols-outlined text-[18px] text-primary">call</span>
+                    <span class="material-symbols-outlined text-[18px] text-primary" aria-hidden="true">call</span>
                     Call Now
                 </a>
             @endif
@@ -316,7 +316,7 @@
                 <a href="https://wa.me/91{{ $listing->whatsapp }}?text={{ urlencode('Hi, I\'d like to book a table at ' . $listing->title) }}"
                    target="_blank"
                    class="flex items-center gap-2 px-4 py-2.5 rounded-xl bg-[#25D366]/10 text-[#25D366] font-bold text-sm hover:bg-[#25D366]/20 transition-colors">
-                    <span class="material-symbols-outlined text-[18px]">chat</span>
+                    <span class="material-symbols-outlined text-[18px]" aria-hidden="true">chat</span>
                     WhatsApp
                 </a>
             @endif
@@ -371,7 +371,7 @@
                                         <p class="font-bold text-sm leading-none mb-0.5" style="color: {{ $pd['text'] }}">{{ $pd['label'] }}</p>
                                         <p class="text-xs text-slate-500">{{ $pd['desc'] }}</p>
                                     </div>
-                                    <span class="material-symbols-outlined text-[16px] text-slate-300 group-hover:text-slate-500 transition-colors flex-shrink-0">open_in_new</span>
+                                    <span class="material-symbols-outlined text-[16px] text-slate-300 group-hover:text-slate-500 transition-colors flex-shrink-0" aria-hidden="true">open_in_new</span>
                                 </a>
                             @else
                                 <div class="flex items-center gap-3 p-3 rounded-xl border-2"
@@ -401,7 +401,7 @@
                                     <p class="font-bold text-sm leading-none mb-0.5 text-pink-700">Instagram</p>
                                     <p class="text-xs text-slate-500 truncate">{{ $instaHandle }}</p>
                                 </div>
-                                <span class="material-symbols-outlined text-[16px] text-slate-300 group-hover:text-pink-400 transition-colors flex-shrink-0">open_in_new</span>
+                                <span class="material-symbols-outlined text-[16px] text-slate-300 group-hover:text-pink-400 transition-colors flex-shrink-0" aria-hidden="true">open_in_new</span>
                             </a>
                         @endif
                     </div>
@@ -412,7 +412,7 @@
             @if($menuPhotos->count() > 0)
                 <div class="bg-white rounded-2xl border border-slate-100 shadow-sm p-5">
                     <h2 class="text-lg font-bold text-slate-900 flex items-center gap-2 mb-4">
-                        <span class="material-symbols-outlined text-amber-500">menu_book</span>
+                        <span class="material-symbols-outlined text-amber-500" aria-hidden="true">menu_book</span>
                         Menu &amp; Food
                     </h2>
                     <div class="flex gap-3 overflow-x-auto pb-2 scrollbar-none snap-x snap-mandatory">
@@ -429,8 +429,8 @@
                                     <img src="{{ $photo->url }}" alt="{{ $listing->title }} menu"
                                          loading="lazy" decoding="async"
                                          class="max-w-full max-h-full object-contain rounded-2xl shadow-2xl">
-                                    <button @click.stop="open = false" class="absolute top-4 right-4 w-10 h-10 rounded-full bg-white/20 text-white flex items-center justify-center hover:bg-white/30 transition-colors">
-                                        <span class="material-symbols-outlined">close</span>
+                                    <button type="button" aria-label="Close" @click.stop="open = false" class="absolute top-4 right-4 w-10 h-10 rounded-full bg-white/20 text-white flex items-center justify-center hover:bg-white/30 transition-colors">
+                                        <span class="material-symbols-outlined" aria-hidden="true">close</span>
                                     </button>
                                 </div>
                             </div>
@@ -447,7 +447,7 @@
             @if($hasDiningPanel)
                 <div class="bg-white rounded-2xl border border-slate-100 shadow-sm p-6 space-y-6">
                     <h2 class="text-xl font-bold text-slate-900 flex items-center gap-2">
-                        <span class="material-symbols-outlined text-primary">restaurant</span>
+                        <span class="material-symbols-outlined text-primary" aria-hidden="true">restaurant</span>
                         Dining Info
                     </h2>
 
@@ -456,19 +456,19 @@
                         <div class="flex flex-wrap gap-3 text-sm">
                             @if($hoursDisplay)
                                 <span class="inline-flex items-center gap-1.5 bg-slate-100 rounded-full px-3 py-1.5 font-medium text-slate-700">
-                                    <span class="material-symbols-outlined text-[16px] text-primary">schedule</span>
+                                    <span class="material-symbols-outlined text-[16px] text-primary" aria-hidden="true">schedule</span>
                                     {{ $hoursDisplay }}
                                 </span>
                             @endif
                             @if($resvPolicy)
                                 <span class="inline-flex items-center gap-1.5 bg-slate-100 rounded-full px-3 py-1.5 font-medium text-slate-700">
-                                    <span class="material-symbols-outlined text-[16px] text-primary">event_available</span>
+                                    <span class="material-symbols-outlined text-[16px] text-primary" aria-hidden="true">event_available</span>
                                     {{ $resvLabels[$resvPolicy] ?? $resvPolicy }}
                                 </span>
                             @endif
                             @if(count($closedOn))
                                 <span class="inline-flex items-center gap-1.5 bg-red-50 border border-red-100 rounded-full px-3 py-1.5 font-medium text-red-700">
-                                    <span class="material-symbols-outlined text-[16px]">event_busy</span>
+                                    <span class="material-symbols-outlined text-[16px]" aria-hidden="true">event_busy</span>
                                     Closed: {{ implode(', ', array_map(fn($d) => $dayLabels[$d] ?? $d, $closedOn)) }}
                                 </span>
                             @endif
@@ -483,7 +483,7 @@
                                 @foreach($diningOpts as $opt)
                                     @if(isset($diningOptLabels[$opt]))
                                         <span class="inline-flex items-center gap-1.5 bg-primary/10 text-primary rounded-xl px-3 py-1.5 text-sm font-semibold">
-                                            <span class="material-symbols-outlined text-[16px]">{{ $diningOptLabels[$opt][0] }}</span>
+                                            <span class="material-symbols-outlined text-[16px]" aria-hidden="true">{{ $diningOptLabels[$opt][0] }}</span>
                                             {{ $diningOptLabels[$opt][1] }}
                                         </span>
                                     @endif
@@ -502,7 +502,7 @@
                                         @foreach($specialties as $sp)
                                             @if(isset($specialtyLabels[$sp]))
                                                 <span class="inline-flex items-center gap-1 bg-amber-50 border border-amber-100 text-amber-800 rounded-full px-3 py-1 text-xs font-bold">
-                                                    <span class="material-symbols-outlined text-[13px]">restaurant_menu</span>
+                                                    <span class="material-symbols-outlined text-[13px]" aria-hidden="true">restaurant_menu</span>
                                                     {{ $specialtyLabels[$sp] }}
                                                 </span>
                                             @endif
@@ -517,7 +517,7 @@
                                         @foreach($vibes as $vb)
                                             @if(isset($vibeLabels[$vb]))
                                                 <span class="inline-flex items-center gap-1.5 bg-violet-50 border border-violet-100 text-violet-800 rounded-full px-3 py-1 text-xs font-bold">
-                                                    <span class="material-symbols-outlined text-[13px]">{{ $vibeLabels[$vb][0] }}</span>
+                                                    <span class="material-symbols-outlined text-[13px]" aria-hidden="true">{{ $vibeLabels[$vb][0] }}</span>
                                                     {{ $vibeLabels[$vb][1] }}
                                                 </span>
                                             @endif
@@ -536,7 +536,7 @@
                                 @foreach($diningFacil as $fac)
                                     @if(isset($facilityLabels[$fac]))
                                         <div class="flex items-center gap-2 p-2.5 rounded-xl border border-slate-100 bg-slate-50/60">
-                                            <span class="material-symbols-outlined text-primary text-[20px] flex-shrink-0">{{ $facilityLabels[$fac][0] }}</span>
+                                            <span class="material-symbols-outlined text-primary text-[20px] flex-shrink-0" aria-hidden="true">{{ $facilityLabels[$fac][0] }}</span>
                                             <span class="text-sm text-slate-700 font-medium leading-tight">{{ $facilityLabels[$fac][1] }}</span>
                                         </div>
                                     @endif
@@ -552,7 +552,7 @@
                             <div class="flex flex-wrap gap-2">
                                 @foreach(array_filter(array_map('trim', explode(',', $mustTry))) as $dish)
                                     <span class="inline-flex items-center gap-1 bg-amber-50 border border-amber-200 text-amber-800 rounded-full px-3 py-1 text-sm font-semibold">
-                                        <span class="material-symbols-outlined text-[14px]">local_dining</span>
+                                        <span class="material-symbols-outlined text-[14px]" aria-hidden="true">local_dining</span>
                                         {{ $dish }}
                                     </span>
                                 @endforeach
@@ -570,7 +570,7 @@
                                         @foreach($dietaryOpts as $d)
                                             @if(isset($dietaryLabels[$d]))
                                                 <span class="inline-flex items-center gap-1.5 bg-emerald-50 border border-emerald-100 text-emerald-800 rounded-full px-3 py-1 text-xs font-bold">
-                                                    <span class="material-symbols-outlined text-[13px]">{{ $dietaryLabels[$d][0] }}</span>
+                                                    <span class="material-symbols-outlined text-[13px]" aria-hidden="true">{{ $dietaryLabels[$d][0] }}</span>
                                                     {{ $dietaryLabels[$d][1] }}
                                                 </span>
                                             @endif
@@ -585,7 +585,7 @@
                                         @foreach($paymentMethods as $pm)
                                             @if(isset($paymentLabels[$pm]))
                                                 <span class="inline-flex items-center gap-1.5 bg-blue-50 border border-blue-100 text-blue-800 rounded-full px-3 py-1 text-xs font-bold">
-                                                    <span class="material-symbols-outlined text-[13px]">{{ $paymentLabels[$pm][0] }}</span>
+                                                    <span class="material-symbols-outlined text-[13px]" aria-hidden="true">{{ $paymentLabels[$pm][0] }}</span>
                                                     {{ $paymentLabels[$pm][1] }}
                                                 </span>
                                             @endif
@@ -636,7 +636,7 @@
                         @endif
                         @if($avgRating > 0)
                             <div class="flex items-center gap-1 mt-1">
-                                <span class="material-symbols-outlined text-amber-400 text-[14px]" style="font-variation-settings:'FILL' 1">star</span>
+                                <span class="material-symbols-outlined text-amber-400 text-[14px]" style="font-variation-settings:'FILL' 1" aria-hidden="true">star</span>
                                 <span class="text-sm font-bold text-slate-800">{{ $avgRating }}</span>
                                 <span class="text-sm text-slate-500">· {{ $reviewCount }} {{ Str::plural('review', $reviewCount) }}</span>
                             </div>
@@ -686,22 +686,22 @@
                     </form>
 
                     <p class="flex items-start gap-1.5 text-[11px] text-slate-500 mt-3 leading-snug">
-                        <span class="material-symbols-outlined text-[13px] mt-0.5 flex-shrink-0">info</span>
+                        <span class="material-symbols-outlined text-[13px] mt-0.5 flex-shrink-0" aria-hidden="true">info</span>
                         This sends a reservation request directly to the restaurant. They will confirm availability and contact you.
                     </p>
 
                     {{-- Trust signals --}}
                     <div class="mt-4 pt-4 border-t border-slate-100 grid grid-cols-3 gap-2 text-center">
                         <div>
-                            <span class="material-symbols-outlined text-primary text-[20px] block mb-0.5">verified</span>
+                            <span class="material-symbols-outlined text-primary text-[20px] block mb-0.5" aria-hidden="true">verified</span>
                             <p class="text-[10px] text-slate-500 leading-tight">Verified<br>Listing</p>
                         </div>
                         <div>
-                            <span class="material-symbols-outlined text-primary text-[20px] block mb-0.5">lock</span>
+                            <span class="material-symbols-outlined text-primary text-[20px] block mb-0.5" aria-hidden="true">lock</span>
                             <p class="text-[10px] text-slate-500 leading-tight">Secure<br>Inquiry</p>
                         </div>
                         <div>
-                            <span class="material-symbols-outlined text-primary text-[20px] block mb-0.5">support_agent</span>
+                            <span class="material-symbols-outlined text-primary text-[20px] block mb-0.5" aria-hidden="true">support_agent</span>
                             <p class="text-[10px] text-slate-500 leading-tight">Local<br>Support</p>
                         </div>
                     </div>
@@ -721,7 +721,7 @@
                             <p class="text-xs text-slate-500">Member since {{ $listing->creator->created_at->format('M Y') }}</p>
                         </div>
                         <span class="material-symbols-outlined text-primary text-[20px]" title="Verified owner"
-                              style="font-variation-settings:'FILL' 1">verified</span>
+                              style="font-variation-settings:'FILL' 1" aria-hidden="true">verified</span>
                     </div>
                 </div>
 

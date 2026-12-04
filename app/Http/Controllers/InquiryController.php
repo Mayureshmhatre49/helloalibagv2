@@ -14,6 +14,9 @@ class InquiryController extends Controller
 {
     public function store(Request $request, Listing $listing)
     {
+        // Only live listings accept bookings / inquiries / reviews.
+        abort_unless($listing->status === 'approved', 404);
+
         $request->validate([
             'name' => 'required|string|max:255',
             'email' => 'required|email|max:255',
