@@ -80,6 +80,18 @@ class InstagramEmbedTest extends TestCase
         $this->assertGreaterThan(strpos($html, 'About the restaurant'), strpos($html, 'Photos from Instagram'));
     }
 
+    public function test_listing_columns_stretch_full_width_on_mobile(): void
+    {
+        // A flex column with items-start sizes each child to its content, so a
+        // wide child (the Instagram scroller) pushed the whole page off-screen
+        // on phones. Alignment may only kick in at the lg breakpoint.
+        $this->setPosts('https://www.instagram.com/p/DTIWu7KjYrW/');
+
+        $this->get(route('listing.show', ['eat', $this->listing->slug]))->assertOk()
+            ->assertSee('flex flex-col lg:flex-row gap-8 lg:items-start', false)
+            ->assertDontSee('lg:flex-row gap-8 items-start', false);
+    }
+
     public function test_csp_allows_instagram_frames(): void
     {
         $csp = $this->get(route('listing.show', ['eat', $this->listing->slug]))->headers->get('Content-Security-Policy');

@@ -344,10 +344,10 @@
     </div>
 
     {{-- ── TWO-COLUMN LAYOUT ────────────────────────────────────────────── --}}
-    <div class="flex flex-col lg:flex-row gap-8 items-start">
+    <div class="flex flex-col lg:flex-row gap-8 lg:items-start">
 
         {{-- ── MAIN CONTENT ─────────────────────────────────────────────── --}}
-        <div class="flex-1 min-w-0 space-y-5">
+        <div class="flex-1 min-w-0 w-full space-y-5">
 
             {{-- 1. Platform Strip (Find Us On) — moved above About --}}
             @if($hasPlatformSection || $instaHandle)
@@ -619,7 +619,7 @@
         {{-- /main content --}}
 
         {{-- ── SIDEBAR (custom — eat version) ──────────────────────────── --}}
-        <aside class="lg:w-[360px] flex-shrink-0" id="inquiry-section">
+        <aside class="w-full lg:w-[360px] flex-shrink-0 min-w-0" id="inquiry-section">
             <div class="lg:sticky lg:top-24 space-y-4">
 
                 {{-- Price + direct contact card --}}

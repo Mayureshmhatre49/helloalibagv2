@@ -126,10 +126,10 @@
     </div>
 
     {{-- ── TWO-COLUMN LAYOUT ───────────────────────────────────────────────── --}}
-    <div class="flex flex-col lg:flex-row gap-8 items-start">
+    <div class="flex flex-col lg:flex-row gap-8 lg:items-start">
 
         {{-- ━━ MAIN CONTENT ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ --}}
-        <div class="flex-1 min-w-0 space-y-5">
+        <div class="flex-1 min-w-0 w-full space-y-5">
 
             {{-- About this venue --}}
             @include('listing.partials._about', ['descHeading' => 'About this venue'])

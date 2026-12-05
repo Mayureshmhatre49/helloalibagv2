@@ -19,7 +19,7 @@
     $sidebarGuestsLabel = $sidebarGuestsLabel ?? 'Number of guests';
 @endphp
 
-<aside class="lg:w-[360px] flex-shrink-0" id="inquiry-section">
+<aside class="w-full lg:w-[360px] flex-shrink-0 min-w-0" id="inquiry-section">
     <div class="lg:sticky lg:top-24 space-y-4">
 
         {{-- Price + CTA Card --}}

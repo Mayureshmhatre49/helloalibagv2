@@ -5,7 +5,7 @@
     Expects: $embeds (from Listing::instagramEmbeds()), $listing, optional $heading.
 --}}
 @if(! empty($embeds))
-    <section class="{{ $wrapperClass ?? 'mb-6' }}" aria-label="Photos from Instagram">
+    <section class="{{ $wrapperClass ?? 'mb-6' }} min-w-0 max-w-full" aria-label="Photos from Instagram">
         <div class="flex items-center justify-between mb-3">
             <h2 class="text-sm font-bold text-slate-700 flex items-center gap-2">
                 <span class="material-symbols-outlined text-[18px] text-pink-600" aria-hidden="true">photo_camera</span>
@@ -15,7 +15,7 @@
         </div>
         <div class="flex gap-4 overflow-x-auto snap-x snap-mandatory pb-2 -mx-1 px-1">
             @foreach($embeds as $i => $post)
-                <div class="snap-start shrink-0 w-[300px] sm:w-[328px] rounded-2xl overflow-hidden border border-slate-200 bg-white">
+                <div class="snap-start shrink-0 w-[85%] max-w-[328px] sm:w-[328px] rounded-2xl overflow-hidden border border-slate-200 bg-white">
                     <iframe src="{{ $post['embed'] }}"
                             title="Instagram post {{ $i + 1 }} about {{ $listing->title }}"
                             loading="{{ $i < 2 ? 'eager' : 'lazy' }}"
