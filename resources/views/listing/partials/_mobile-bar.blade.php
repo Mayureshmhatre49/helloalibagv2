@@ -34,10 +34,17 @@
                     <span class="material-symbols-outlined text-[20px]" aria-hidden="true">chat</span>
                 </a>
             @endif
-            <button onclick="document.getElementById('inquiry-section').scrollIntoView({behavior: 'smooth'})"
-                    class="bg-primary hover:bg-primary/90 text-white font-bold px-4 sm:px-5 py-2.5 rounded-xl text-sm transition-colors shadow-sm shadow-primary/20 whitespace-nowrap">
-                {{ $mobileCta ?? 'Enquire Now' }}
-            </button>
+            @if(! empty($mobileCtaHref))
+                <a href="{{ $mobileCtaHref }}" target="_blank" rel="noopener"
+                   class="bg-primary hover:bg-primary/90 text-white font-bold px-4 sm:px-5 py-2.5 rounded-xl text-sm transition-colors shadow-sm shadow-primary/20 whitespace-nowrap">
+                    {{ $mobileCta ?? 'Enquire Now' }}
+                </a>
+            @else
+                <button onclick="document.getElementById('inquiry-section').scrollIntoView({behavior: 'smooth'})"
+                        class="bg-primary hover:bg-primary/90 text-white font-bold px-4 sm:px-5 py-2.5 rounded-xl text-sm transition-colors shadow-sm shadow-primary/20 whitespace-nowrap">
+                    {{ $mobileCta ?? 'Enquire Now' }}
+                </button>
+            @endif
         </div>
     </div>
 </div>
