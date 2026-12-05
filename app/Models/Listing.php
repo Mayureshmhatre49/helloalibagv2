@@ -94,6 +94,36 @@ class Listing extends Model implements Auditable
             && (bool) $this->creator?->isAdmin();
     }
 
+    /**
+     * Instagram posts to show through Instagram's official embed, read from
+     * the "instagram_posts" attribute (one post URL per line). Only well-formed
+     * instagram.com post/reel links are accepted; anything else is ignored.
+     *
+     * @return array<int, array{url: string, embed: string, code: string}>
+     */
+    public function instagramEmbeds(): array
+    {
+        $raw = (string) $this->listingAttributes->firstWhere('attribute_key', 'instagram_posts')?->attribute_value;
+
+        return collect(preg_split('/[\s,]+/', $raw, -1, PREG_SPLIT_NO_EMPTY))
+            ->map(function (string $url) {
+                if (! preg_match('#^https://(?:www\.)?instagram\.com/(?:[A-Za-z0-9_.]+/)?(p|reel)/([A-Za-z0-9_-]{5,40})/?(?:\?.*)?$#', trim($url), $m)) {
+                    return null;
+                }
+
+                return [
+                    'code'  => $m[2],
+                    'url'   => "https://www.instagram.com/{$m[1]}/{$m[2]}/",
+                    'embed' => "https://www.instagram.com/{$m[1]}/{$m[2]}/embed/captioned/",
+                ];
+            })
+            ->filter()
+            ->unique('code')
+            ->take(8)
+            ->values()
+            ->all();
+    }
+
     public function hasPendingClaim(): bool
     {
         return $this->claims()->pending()->exists();

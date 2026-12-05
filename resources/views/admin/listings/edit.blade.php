@@ -755,6 +755,14 @@
                         <div class="mt-2">
                             @include('partials.location-picker', ['areas' => $areas, 'latitude' => $listing->latitude, 'longitude' => $listing->longitude, 'googleBusinessUrl' => $listing->google_business_url])
                         </div>
+
+                        <div class="mt-6">
+                            <label for="instagram_posts" class="block text-sm font-bold text-slate-700 mb-1.5">Instagram posts to embed</label>
+                            <textarea id="instagram_posts" name="attributes[instagram_posts]" rows="4"
+                                      class="w-full rounded-xl border-slate-200 text-sm focus:border-primary focus:ring-primary py-3 px-4 bg-slate-50/50 font-mono"
+                                      placeholder="https://www.instagram.com/p/XXXXXXXXXXX/">{{ old('attributes.instagram_posts', $listing->listingAttributes->firstWhere('attribute_key', 'instagram_posts')?->attribute_value) }}</textarea>
+                            <p class="text-xs text-slate-500 mt-1">One post or reel link per line, <strong>only from the business's own account</strong>. Shown with Instagram's official embed (credited, linked back, never copied). Used in place of photos until the owner uploads their own.</p>
+                        </div>
                     </div>
                 </div>
 
