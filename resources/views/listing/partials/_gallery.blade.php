@@ -3,7 +3,10 @@
     $totalImages = $images->count();
     $mainImage   = $images->first();
     $gridImages  = $images->skip(1)->take(4)->values();
-    $instagramEmbeds = $listing->instagramEmbeds();
+    // Templates that show Instagram posts further down the page pass
+    // 'instagramInGallery' => false; the gallery then skips them entirely.
+    $instagramEmbeds = ($instagramInGallery ?? true) ? $listing->instagramEmbeds() : [];
+    $hideEmptyBox    = ! ($instagramInGallery ?? true) && count($listing->instagramEmbeds()) > 0;
     $extraCount  = max(0, $totalImages - 5);
 
     // One descriptive alt text per photo, used everywhere that photo appears
@@ -22,6 +25,8 @@
 
     @if($totalImages === 0 && count($instagramEmbeds))
         @include('listing.partials._instagram-embeds', ['embeds' => $instagramEmbeds, 'wrapperClass' => ''])
+    @elseif($totalImages === 0 && $hideEmptyBox)
+        {{-- Photos come from Instagram further down the page --}}
     @elseif($totalImages === 0)
         <div class="aspect-[16/9] bg-slate-100 rounded-3xl flex flex-col items-center justify-center text-slate-300">
             <span class="material-symbols-outlined text-6xl mb-2">image</span>

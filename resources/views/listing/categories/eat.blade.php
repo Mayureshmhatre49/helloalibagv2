@@ -154,7 +154,7 @@
     @include('listing.partials._breadcrumb')
 
     {{-- ── GALLERY ──────────────────────────────────────────────────────── --}}
-    @include('listing.partials._gallery')
+    @include('listing.partials._gallery', ['instagramInGallery' => false])
 
     {{-- ── AT A GLANCE INFO BAR ─────────────────────────────────────────── --}}
     @if($hoursDisplay || $avgCostForTwo || $cuisine || $foodType || $isOpenNow !== null)
@@ -443,6 +443,9 @@
             {{-- 3. About --}}
             @include('listing.partials._about', ['descHeading' => 'About the restaurant'])
 
+            {{-- Photos from the restaurant's own Instagram (official embeds) --}}
+            @include('listing.partials._instagram-embeds', ['embeds' => $listing->instagramEmbeds(), 'wrapperClass' => 'mb-6'])
+
             {{-- 2. Dining Info Panel --}}
             @if($hasDiningPanel)
                 <div class="bg-white rounded-2xl border border-slate-100 shadow-sm p-6 space-y-6">
@@ -619,7 +622,7 @@
         <aside class="lg:w-[360px] flex-shrink-0" id="inquiry-section">
             <div class="lg:sticky lg:top-24 space-y-4">
 
-                {{-- Price + Inquiry card --}}
+                {{-- Price + direct contact card --}}
                 <div class="bg-white rounded-2xl border border-slate-200 shadow-xl shadow-slate-200/50 p-6">
 
                     {{-- Price or contact for pricing --}}
@@ -643,72 +646,53 @@
                         @endif
                     </div>
 
-                    {{-- Divider --}}
-                    <div class="relative flex items-center gap-3 mb-5">
-                        <div class="flex-1 h-px bg-slate-100"></div>
-                        <span class="text-xs text-slate-500 font-medium">Make a reservation</span>
-                        <div class="flex-1 h-px bg-slate-100"></div>
+                    {{-- Direct contact: guests book with the restaurant themselves --}}
+                    <p class="text-xs font-semibold text-slate-500 uppercase tracking-wide mb-3">Contact the restaurant</p>
+                    <div class="space-y-2.5">
+                        @if($listing->phone)
+                            <a href="tel:{{ preg_replace('/[^0-9+]/', '', $listing->phone) }}"
+                               class="w-full flex items-center justify-center gap-2 bg-slate-900 hover:bg-slate-800 text-white py-3 rounded-xl text-sm font-bold transition-colors shadow-md">
+                                <span class="material-symbols-outlined text-[18px]" aria-hidden="true">call</span>
+                                Call {{ $listing->phone }}
+                            </a>
+                        @endif
+                        @if($listing->whatsapp)
+                            <a href="https://wa.me/91{{ $listing->whatsapp }}?text={{ urlencode('Hi, I found ' . $listing->title . ' on Hello Alibaug and would like to book a table.') }}"
+                               target="_blank" rel="noopener"
+                               class="w-full flex items-center justify-center gap-2 bg-[#25D366]/10 text-[#128C4A] hover:bg-[#25D366]/20 py-3 rounded-xl text-sm font-bold transition-colors">
+                                <span class="material-symbols-outlined text-[18px]" aria-hidden="true">chat</span>
+                                WhatsApp
+                            </a>
+                        @endif
+                        <a href="{{ $mapsUrl }}" target="_blank" rel="noopener"
+                           class="w-full flex items-center justify-center gap-2 border border-slate-200 text-slate-700 hover:bg-slate-50 py-3 rounded-xl text-sm font-bold transition-colors">
+                            <span class="material-symbols-outlined text-[18px] text-primary" aria-hidden="true">directions</span>
+                            Get Directions
+                        </a>
+                        @if($listing->email)
+                            <a href="mailto:{{ $listing->email }}"
+                               class="w-full flex items-center justify-center gap-2 border border-slate-200 text-slate-700 hover:bg-slate-50 py-3 rounded-xl text-sm font-bold transition-colors">
+                                <span class="material-symbols-outlined text-[18px] text-primary" aria-hidden="true">mail</span>
+                                Email
+                            </a>
+                        @endif
                     </div>
 
-                    {{-- Inquiry form --}}
-                    @include('listing.partials._inquiry-errors')
-                    <form method="POST" action="{{ route('listing.inquiry.store', $listing) }}" class="space-y-2.5">
-                        @csrf
-                        <div>
-                            <input type="text" name="name" value="{{ auth()->user()->name ?? old('name') }}" required
-                                   placeholder="Your name *"
-                                   class="w-full border {{ $errors->has('name') ? 'border-red-300 focus:ring-red-200 focus:border-red-400' : 'border-slate-200 focus:ring-primary/20 focus:border-primary' }} rounded-xl px-3.5 py-2.5 text-sm text-slate-800 focus:ring-2 outline-none placeholder:text-slate-500 bg-slate-50/50">
-                            @error('name')<p class="text-red-500 text-xs mt-1">{{ $message }}</p>@enderror
-                        </div>
-                        <div>
-                            <input type="email" name="email" value="{{ auth()->user()->email ?? old('email') }}" required
-                                   placeholder="Email address *"
-                                   class="w-full border {{ $errors->has('email') ? 'border-red-300 focus:ring-red-200 focus:border-red-400' : 'border-slate-200 focus:ring-primary/20 focus:border-primary' }} rounded-xl px-3.5 py-2.5 text-sm text-slate-800 focus:ring-2 outline-none placeholder:text-slate-500 bg-slate-50/50">
-                            @error('email')<p class="text-red-500 text-xs mt-1">{{ $message }}</p>@enderror
-                        </div>
-                        <div>
-                            <input type="tel" name="phone" value="{{ old('phone') }}"
-                                   placeholder="Phone number"
-                                   class="w-full border {{ $errors->has('phone') ? 'border-red-300 focus:ring-red-200 focus:border-red-400' : 'border-slate-200 focus:ring-primary/20 focus:border-primary' }} rounded-xl px-3.5 py-2.5 text-sm text-slate-800 focus:ring-2 outline-none placeholder:text-slate-500 bg-slate-50/50">
-                            @error('phone')<p class="text-red-500 text-xs mt-1">{{ $message }}</p>@enderror
-                        </div>
-                        <div>
-                            <textarea name="message" rows="3" required minlength="10" maxlength="2000"
-                                      placeholder="Preferred date, time and party size... * (min. 10 characters)"
-                                      class="w-full border {{ $errors->has('message') ? 'border-red-300 focus:ring-red-200 focus:border-red-400' : 'border-slate-200 focus:ring-primary/20 focus:border-primary' }} rounded-xl px-3.5 py-2.5 text-sm text-slate-800 focus:ring-2 outline-none placeholder:text-slate-500 bg-slate-50/50 resize-none">{{ old('message') }}</textarea>
-                            @error('message')<p class="text-red-500 text-xs mt-1">{{ $message }}</p>@enderror
-                        </div>
-                        <x-turnstile />
-                        <button type="submit"
-                                class="w-full bg-slate-900 hover:bg-slate-800 text-white py-3 rounded-xl text-sm font-bold transition-colors shadow-md">
-                            Make a Reservation
-                        </button>
-                    </form>
+                    @if($listing->address)
+                        <p class="flex items-start gap-1.5 text-xs text-slate-600 mt-4">
+                            <span class="material-symbols-outlined text-[16px] text-slate-400 flex-shrink-0" aria-hidden="true">location_on</span>
+                            <span>{{ $listing->address }}{{ $listing->area ? ', ' . $listing->area->name : '' }}, Alibaug</span>
+                        </p>
+                    @endif
 
                     <p class="flex items-start gap-1.5 text-[11px] text-slate-500 mt-3 leading-snug">
                         <span class="material-symbols-outlined text-[13px] mt-0.5 flex-shrink-0" aria-hidden="true">info</span>
-                        @if($listing->isClaimable())
-                            The Hello Alibaug team will check availability with the restaurant and get back to you.
+                        @if($resvPolicy === 'required' || $resvPolicy === 'recommended')
+                            Booking ahead is {{ $resvPolicy }}. Call the restaurant directly to reserve a table.
                         @else
-                            This sends a reservation request directly to the restaurant. They will confirm availability and contact you.
+                            Book or ask questions directly with the restaurant.
                         @endif
                     </p>
-
-                    {{-- Trust signals --}}
-                    <div class="mt-4 pt-4 border-t border-slate-100 grid grid-cols-3 gap-2 text-center">
-                        <div>
-                            <span class="material-symbols-outlined text-primary text-[20px] block mb-0.5" aria-hidden="true">verified</span>
-                            <p class="text-[10px] text-slate-500 leading-tight">Verified<br>Listing</p>
-                        </div>
-                        <div>
-                            <span class="material-symbols-outlined text-primary text-[20px] block mb-0.5" aria-hidden="true">lock</span>
-                            <p class="text-[10px] text-slate-500 leading-tight">Secure<br>Inquiry</p>
-                        </div>
-                        <div>
-                            <span class="material-symbols-outlined text-primary text-[20px] block mb-0.5" aria-hidden="true">support_agent</span>
-                            <p class="text-[10px] text-slate-500 leading-tight">Local<br>Support</p>
-                        </div>
-                    </div>
                 </div>
 
                 {{-- Live Alibaug Weather --}}
@@ -732,6 +716,7 @@
 
 {{-- ── MOBILE STICKY BAR ────────────────────────────────────────────── --}}
 @include('listing.partials._mobile-bar', [
-    'mobileCta'      => 'Reserve Table',
+    'mobileCta'      => 'Get Directions',
+    'mobileCtaHref'  => $mapsUrl,
     'mobileBarLabel' => 'Contact for pricing',
 ])

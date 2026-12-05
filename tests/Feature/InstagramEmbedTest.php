@@ -63,6 +63,23 @@ class InstagramEmbedTest extends TestCase
             ->assertSee('Photos from Instagram');
     }
 
+    public function test_eat_page_shows_posts_below_about_and_direct_contact_only(): void
+    {
+        $this->listing->update(['phone' => '+91 97692 06677', 'description' => 'A seaside restaurant at the jetty.']);
+        $this->setPosts('https://www.instagram.com/p/DTIWu7KjYrW/');
+
+        $html = $this->get(route('listing.show', ['eat', $this->listing->slug]))->assertOk()
+            ->assertDontSee('Make a Reservation')
+            ->assertDontSee('Reserve Table')
+            ->assertDontSee(route('listing.inquiry.store', $this->listing), false)
+            ->assertSee('Contact the restaurant')
+            ->assertSee('href="tel:+919769206677"', false)
+            ->getContent();
+
+        // Instagram posts sit after the "About" section, not at the top of the page.
+        $this->assertGreaterThan(strpos($html, 'About the restaurant'), strpos($html, 'Photos from Instagram'));
+    }
+
     public function test_csp_allows_instagram_frames(): void
     {
         $csp = $this->get(route('listing.show', ['eat', $this->listing->slug]))->headers->get('Content-Security-Policy');
