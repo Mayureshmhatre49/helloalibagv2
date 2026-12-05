@@ -178,6 +178,9 @@
                         <div class="mt-2 text-xs text-slate-600 space-y-0.5">
                             <p><span class="font-bold">{{ $invite->ref }}</span> sent to {{ $invite->email }}</p>
                             <p class="text-slate-500">{{ $invite->sent_at?->format('j M Y, g:i a') ?? 'not sent' }}@if($invite->sender) by {{ $invite->sender->name }}@endif</p>
+                            @if($invite->send_error)
+                                <p class="text-red-600">Not sent: {{ \Illuminate\Support\Str::limit($invite->send_error, 120) }}</p>
+                            @endif
                             @if($invite->removal_requested_at)
                                 <p class="text-red-600 font-bold">Removed at owner's request ({{ $invite->removal_source }}), {{ $invite->removal_requested_at->format('j M Y') }}</p>
                             @endif
@@ -203,7 +206,11 @@
                             <button type="submit" class="w-full bg-primary hover:bg-primary/90 text-white font-bold py-2 rounded-xl text-sm">
                                 Send claim invite
                             </button>
-                            <p class="text-[11px] text-slate-500">Sent from {{ config('listing_invites.address') }}. If they reply asking to be removed, the listing is hidden automatically.</p>
+                            <p class="text-[11px] text-slate-500">Sent from {{ config('listing_invites.address') }}. If they reply asking to be removed, the listing is hidden automatically.
+                                @if(config('listing_invites.auto_send') && $listing->email && $invites->isEmpty())
+                                    It will also go out automatically within about 10 minutes to the email on this listing.
+                                @endif
+                            </p>
                         </form>
                     @endif
                 </div>

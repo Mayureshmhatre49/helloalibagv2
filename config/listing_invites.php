@@ -12,6 +12,12 @@ return [
 
     'mailer'  => env('LISTINGS_MAILER', env('MAIL_LISTINGS_PASSWORD') ? 'listings' : null),
 
+    // Send the invite automatically (listings:send-invites, every 10 minutes) to
+    // every approved, unclaimed, team-added listing that has a business email
+    // and hasn't been invited. The daily limit keeps a big batch out of spam.
+    'auto_send'   => (bool) env('LISTINGS_AUTO_INVITE', true),
+    'daily_limit' => (int) env('LISTINGS_INVITE_DAILY_LIMIT', 40),
+
     'imap' => [
         'host'     => env('LISTINGS_IMAP_HOST', 'imap.hostinger.com'),
         'port'     => (int) env('LISTINGS_IMAP_PORT', 993),

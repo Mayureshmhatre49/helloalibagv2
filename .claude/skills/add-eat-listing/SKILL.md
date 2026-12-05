@@ -1,6 +1,6 @@
 ---
 name: add-eat-listing
-description: Add a premium restaurant, cafe or bar in Alibaug to helloalibaug.com's Eat section, one business at a time: check it is premium, research public facts, pick the business's own Instagram posts, write a seed script, add it locally, check it on a phone-sized screen, publish to live with the user's OK, and prepare the claim invite for the user to send. Use when the user asks to add, list or onboard an eatery, restaurant, cafe or bar on Hello Alibaug.
+description: Add a premium restaurant, cafe or bar in Alibaug to helloalibaug.com's Eat section, one business at a time: check it is premium, research public facts, pick the business's own Instagram posts, write a seed script, add it locally, check it on a phone-sized screen, publish to live with the user's OK, and the server then emails the business an invite to claim or remove it. Use when the user asks to add, list or onboard an eatery, restaurant, cafe or bar on Hello Alibaug.
 ---
 
 # Add an Eat listing to Hello Alibaug
@@ -100,16 +100,16 @@ ssh -i ~/.ssh/hostinger_helloalibaug -p 65002 u223558032@76.13.35.82 \
 
 The script looks up the admin by `owner@helloalibaug.com`; on live check that this user exists first. Then open `https://helloalibaug.com/eat/<slug>` at desktop and phone width and run the same overflow check.
 
-## 8. Claim invite email (sent from the website)
+## 8. Claim invite email (sent automatically)
 
-The site sends the invite itself from **listings@helloalibaug.com**, via the **Send claim invite** card on the listing's admin edit page (`/ha-control-2026/listings/<slug>/edit`, left sidebar).
+The server emails the "claim or remove your listing" invite **by itself** from listings@helloalibaug.com. Every 10 minutes `listings:send-invites` picks up each live listing that the team added, nobody has claimed yet, has a business email, and has never been invited. There's a daily limit (`LISTINGS_INVITE_DAILY_LIMIT`, default 40); anything over it goes out the next day. So publishing the listing in step 7 **is** what sends the invite. Do not send it yourself.
 
-- Only for approved, unclaimed listings the team added; one invite per listing.
-- Use the business's own published email. Confirm it first (call the number on the listing or DM their Instagram). Put it in the listing's `email` field so the card fills it in.
-- **The user sends it, not you.** Tell them the address and where you found it, and let them click the button. Never send it yourself (no tinker, no script).
-- The email links to the page and `/claim/<slug>`, and offers removal by replying "remove" or by a link. A clear removal reply from that address, or the link, hides the listing automatically (status `rejected`, nothing deleted) and alerts admins. Any other reply is flagged to admins to read in the listings@ mailbox.
-- If the card says the mailbox is not set up, the server's `.env` is missing `MAIL_LISTINGS_PASSWORD`. Tell the user; don't ask for the password.
+- Set `email` in the seed script only to the business's **own published** address (their website, Instagram bio, Google profile or Zomato page), and say where you found it in a comment. Never guess one (no info@ for a domain that doesn't show it). If no address is published, leave `email` out: no invite goes, and tell the user so they can add the email later in admin.
+- Mention in step 7's request for the go-ahead that publishing will email that address within about 10 minutes.
+- After publishing, check it went: `php artisan listings:send-invites --dry-run` on live (should no longer list it), or the **Claim invite** card on the listing's admin edit page, which shows the ref, the time sent and any send error.
+- The email links to the page and to `/claim/<slug>`, and lets them remove it by replying "remove" or by a link. A clear removal reply from that address, or the link, hides the listing (status `rejected`, nothing deleted) and alerts admins. Other replies are flagged to admins to read in the listings@ mailbox.
+- A failed send is shown on the card and isn't retried automatically. The admin can resend from the card, or run `php artisan listings:send-invites <slug>` (`--email=` to use another address).
 
 ## 9. Report to the user
 
-Give the live link, the claim link, sources used, anything approximate or unconfirmed (map pin, hours, email), and the email address to send the claim invite to, with where you found it.
+Give the live link, the claim link, sources used, anything approximate or unconfirmed (map pin, hours, email), and the email address the claim invite will go to automatically, with where you found it (or that there is none).

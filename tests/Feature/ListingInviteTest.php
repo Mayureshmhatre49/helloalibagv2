@@ -190,6 +190,62 @@ class ListingInviteTest extends TestCase
         $this->assertSame('rejected', $this->listing->fresh()->status);
     }
 
+    public function test_new_team_listings_are_invited_automatically_once(): void
+    {
+        $member = User::factory()->create(['role_id' => Role::firstOrCreate(['slug' => 'user'], ['name' => 'User'])->id]);
+        $category = $this->listing->category_id;
+        $noEmail = Listing::create(['title' => 'No Email Cafe', 'category_id' => $category, 'status' => 'approved', 'created_by' => $this->admin->id]);
+        $pending = Listing::create(['title' => 'Pending Cafe', 'category_id' => $category, 'status' => 'pending', 'created_by' => $this->admin->id, 'email' => 'p@cafe.in']);
+        $ownersOwn = Listing::create(['title' => 'Owner Cafe', 'category_id' => $category, 'status' => 'approved', 'created_by' => $member->id, 'email' => 'o@cafe.in']);
+
+        $this->artisan('listings:send-invites')->expectsOutputToContain('Sent: 1, failed: 0')->assertSuccessful();
+
+        Mail::assertSent(ListingClaimInvite::class, 1);
+        Mail::assertSent(ListingClaimInvite::class, fn ($m) => $m->hasTo('hello@jettycafe.in'));
+        $this->assertSame([$this->listing->id], ListingInvite::pluck('listing_id')->all());
+
+        // Running again sends nothing new.
+        $this->artisan('listings:send-invites')->expectsOutputToContain('Sent: 0')->assertSuccessful();
+        Mail::assertSent(ListingClaimInvite::class, 1);
+
+        // Removed and approved again: still no second invite.
+        app(\App\Services\ListingInviteService::class)->takeDown(ListingInvite::first(), 'link');
+        $this->listing->refresh()->update(['status' => 'approved']);
+        $this->artisan('listings:send-invites')->expectsOutputToContain('Sent: 0')->assertSuccessful();
+        Mail::assertSent(ListingClaimInvite::class, 1);
+    }
+
+    public function test_automatic_invites_respect_the_daily_limit_and_switch(): void
+    {
+        config(['listing_invites.daily_limit' => 1]);
+        Listing::create(['title' => 'Second Cafe', 'category_id' => $this->listing->category_id, 'status' => 'approved', 'created_by' => $this->admin->id, 'email' => 's@cafe.in']);
+
+        $this->artisan('listings:send-invites')->expectsOutputToContain('Sent: 1, failed: 0, left for tomorrow: 1')->assertSuccessful();
+        Mail::assertSent(ListingClaimInvite::class, 1);
+
+        config(['listing_invites.daily_limit' => 10, 'listing_invites.auto_send' => false]);
+        $this->artisan('listings:send-invites')->expectsOutputToContain('Sent: 0')->assertSuccessful();
+        Mail::assertSent(ListingClaimInvite::class, 1);
+    }
+
+    public function test_failed_automatic_invite_is_recorded_and_can_be_retried_by_hand(): void
+    {
+        $this->listing->update(['email' => 'not-an-email']);
+        $this->artisan('listings:send-invites')->assertSuccessful(); // invalid address: skipped, no row
+        $this->assertSame(0, ListingInvite::count());
+
+        $this->listing->update(['email' => 'hello@jettycafe.in']);
+        $invite = $this->listing->invites()->create(['email' => 'hello@jettycafe.in', 'send_error' => 'SMTP timeout']);
+
+        $this->actingAs($this->admin)->get(route('admin.listings.edit', $this->listing))
+            ->assertSee('Not sent: SMTP timeout')->assertSee('Send claim invite');
+
+        $this->artisan('listings:send-invites', ['listing' => $this->listing->slug])->expectsOutputToContain('Sent to hello@jettycafe.in')->assertSuccessful();
+        $this->assertSame(1, ListingInvite::count());
+        $this->assertNotNull(ListingInvite::first()->sent_at);
+        $this->assertNull(ListingInvite::find($invite->id));
+    }
+
     public function test_quoted_history_is_ignored(): void
     {
         $processor = app(ReplyProcessor::class);
