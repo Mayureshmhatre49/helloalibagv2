@@ -687,7 +687,11 @@
 
                     <p class="flex items-start gap-1.5 text-[11px] text-slate-500 mt-3 leading-snug">
                         <span class="material-symbols-outlined text-[13px] mt-0.5 flex-shrink-0" aria-hidden="true">info</span>
-                        This sends a reservation request directly to the restaurant. They will confirm availability and contact you.
+                        @if($listing->isClaimable())
+                            The Hello Alibaug team will check availability with the restaurant and get back to you.
+                        @else
+                            This sends a reservation request directly to the restaurant. They will confirm availability and contact you.
+                        @endif
                     </p>
 
                     {{-- Trust signals --}}
@@ -711,19 +715,7 @@
                 <x-weather-widget variant="inline" />
 
                 {{-- Owner Card --}}
-                <div class="bg-white rounded-2xl border border-slate-100 shadow-sm p-5">
-                    <p class="text-xs font-semibold text-slate-500 uppercase tracking-wide mb-3">Listed by</p>
-                    <div class="flex items-center gap-3">
-                        <img src="{{ $listing->creator->getAvatarUrl() }}" alt="{{ $listing->creator->name }}" loading="lazy" decoding="async"
-                             class="w-12 h-12 rounded-full object-cover border-2 border-white shadow">
-                        <div class="flex-1 min-w-0">
-                            <p class="font-bold text-slate-900 text-sm truncate">{{ $listing->creator->name }}</p>
-                            <p class="text-xs text-slate-500">Member since {{ $listing->creator->created_at->format('M Y') }}</p>
-                        </div>
-                        <span class="material-symbols-outlined text-primary text-[20px]" title="Verified owner"
-                              style="font-variation-settings:'FILL' 1" aria-hidden="true">verified</span>
-                    </div>
-                </div>
+                @include('listing.partials._owner-card')
 
             </div>
         </aside>

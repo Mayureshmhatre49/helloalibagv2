@@ -186,6 +186,11 @@ Route::middleware(['auth', 'role:admin', '2fa'])->prefix(config('admin.prefix'))
     Route::post('/reviews/{review}/reject', [\App\Http\Controllers\Admin\ReviewController::class, 'reject'])->name('reviews.reject');
     Route::delete('/reviews/{review}', [\App\Http\Controllers\Admin\ReviewController::class, 'destroy'])->name('reviews.destroy');
 
+    // Business Claims
+    Route::get('/claims', [\App\Http\Controllers\Admin\ListingClaimController::class, 'index'])->name('claims.index');
+    Route::post('/claims/{claim}/approve', [\App\Http\Controllers\Admin\ListingClaimController::class, 'approve'])->name('claims.approve');
+    Route::post('/claims/{claim}/reject', [\App\Http\Controllers\Admin\ListingClaimController::class, 'reject'])->name('claims.reject');
+
     // Support Tickets
     Route::get('/support', [\App\Http\Controllers\Admin\SupportController::class, 'index'])->name('support.index');
     Route::get('/support/{ticket}', [\App\Http\Controllers\Admin\SupportController::class, 'show'])->name('support.show');
@@ -283,6 +288,9 @@ Route::post('/listings/{listing}/reviews', [ReviewController::class, 'store'])->
 Route::post('/listings/{listing}/inquiry', [\App\Http\Controllers\InquiryController::class, 'store'])->middleware('throttle:5,1')->name('listing.inquiry.store');
 Route::get('/listings/{listing}/inquiry/thank-you', [\App\Http\Controllers\InquiryController::class, 'thankYou'])->name('listing.inquiry.thankyou');
 Route::post('/listings/{listing}/book', [\App\Http\Controllers\BookingController::class, 'store'])->middleware(['auth', 'verified', 'throttle:5,1'])->name('listing.book');
+// Claim a business listing (manual admin review before ownership moves)
+Route::get('/claim/{listing:slug}', [\App\Http\Controllers\ListingClaimController::class, 'create'])->middleware('auth')->name('listing.claim');
+Route::post('/claim/{listing:slug}', [\App\Http\Controllers\ListingClaimController::class, 'store'])->middleware(['auth', 'throttle:5,1'])->name('listing.claim.store');
 Route::post('/reviews/{review}/helpful', [ReviewController::class, 'helpful'])->middleware(['auth', 'throttle:10,1'])->name('review.helpful');
 
 // 301 Legacy Path Redirects (H-7)

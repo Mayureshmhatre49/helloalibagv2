@@ -194,21 +194,7 @@
         <x-weather-widget variant="inline" />
 
         {{-- Owner Card --}}
-        <div class="bg-white rounded-2xl border border-slate-100 shadow-sm p-5">
-            <p class="text-xs font-semibold text-slate-500 uppercase tracking-wide mb-3">Listed by</p>
-            <div class="flex items-center gap-3">
-                <img src="{{ $listing->creator->getAvatarUrl() }}" alt="{{ $listing->creator->name }}" loading="lazy" decoding="async"
-                     class="w-12 h-12 rounded-full object-cover border-2 border-white shadow">
-                <div class="flex-1 min-w-0">
-                    <p class="font-bold text-slate-900 text-sm truncate">{{ $listing->creator->name }}</p>
-                    <p class="text-xs text-slate-500">Member since {{ $listing->creator->created_at->format('M Y') }}</p>
-                </div>
-                @if($listing->is_verified)
-                <span class="material-symbols-outlined text-primary text-[20px]" title="Verified listing" role="img" aria-label="Verified listing"
-                      style="font-variation-settings:'FILL' 1">verified</span>
-                @endif
-            </div>
-        </div>
+        @include('listing.partials._owner-card')
 
     </div>
 </aside>

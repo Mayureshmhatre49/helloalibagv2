@@ -112,6 +112,12 @@ class SocialAuthController extends Controller
         Auth::login($user, true);
         $request->session()->regenerate();
 
+        // Someone signing in to claim a business goes back to the claim form.
+        $intended = (string) $request->session()->get('url.intended', '');
+        if (str_starts_with(parse_url($intended, PHP_URL_PATH) ?? '', '/claim/')) {
+            return redirect()->intended();
+        }
+
         if ($user->isOwner()) {
             return redirect()->route('owner.onboarding.start');
         }

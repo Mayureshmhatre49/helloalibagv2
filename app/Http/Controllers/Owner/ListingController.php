@@ -10,6 +10,7 @@ use App\Models\Category;
 use App\Models\Listing;
 use App\Models\ListingImage;
 use App\Models\Tag;
+use App\Services\ListingClaimService;
 use App\Services\ListingService;
 use Illuminate\Http\Request;
 
@@ -107,17 +108,23 @@ class ListingController extends Controller
         // content must be re-approved before it goes live again. Any prior
         // "Verified" trust badge is cleared too, since it vouched for the old
         // content, not whatever the owner just changed it to.
+        // Exception: a badge earned through an approved business claim vouches
+        // for who runs the business, not for the wording, so it survives edits.
         $wasApproved = $listing->status === 'approved';
-        $listing->update([
+        $ownerVerifiedByClaim = $listing->is_verified
+            && str_starts_with((string) $listing->verification_note, ListingClaimService::VERIFICATION_NOTE_PREFIX);
+
+        $listing->update(array_merge([
             'status' => 'pending',
             'rejection_reason' => null,
             'approved_at' => null,
             'approved_by' => null,
+        ], $ownerVerifiedByClaim ? [] : [
             'is_verified' => false,
             'verified_at' => null,
             'verification_note' => null,
             'verified_by' => null,
-        ]);
+        ]));
 
         $this->listingService->notifyAdminsOfSubmission($listing, isResubmission: true);
 

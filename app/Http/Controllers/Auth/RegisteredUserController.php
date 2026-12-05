@@ -85,6 +85,13 @@ class RegisteredUserController extends Controller
 
         Auth::login($user);
 
+        // Someone who signed up to claim a business goes straight back to the
+        // claim form rather than the plans page.
+        $intended = (string) $request->session()->get('url.intended', '');
+        if (str_starts_with(parse_url($intended, PHP_URL_PATH) ?? '', '/claim/')) {
+            return redirect()->intended();
+        }
+
         // If they already picked the Free plan on the pricing page before
         // signing up, activate it now and skip straight to onboarding
         // instead of showing the plans page a second time.
