@@ -164,6 +164,50 @@
                     @endforeach
                 </ul>
             </div>
+
+            {{-- Claim invite (email sent from listings@) --}}
+            @php
+                $invites = $listing->invites()->latest()->get();
+                $inviteBlocked = app(\App\Services\ListingInviteService::class)->blockedReason($listing);
+            @endphp
+            @if($invites->isNotEmpty() || $listing->isClaimable())
+                <div class="mt-4 bg-white rounded-2xl border border-slate-200 shadow-sm p-4" id="claim-invite">
+                    <span class="text-xs font-bold text-slate-500 uppercase tracking-wide">Claim invite</span>
+
+                    @foreach($invites as $invite)
+                        <div class="mt-2 text-xs text-slate-600 space-y-0.5">
+                            <p><span class="font-bold">{{ $invite->ref }}</span> sent to {{ $invite->email }}</p>
+                            <p class="text-slate-500">{{ $invite->sent_at?->format('j M Y, g:i a') ?? 'not sent' }}@if($invite->sender) by {{ $invite->sender->name }}@endif</p>
+                            @if($invite->removal_requested_at)
+                                <p class="text-red-600 font-bold">Removed at owner's request ({{ $invite->removal_source }}), {{ $invite->removal_requested_at->format('j M Y') }}</p>
+                            @endif
+                        </div>
+                    @endforeach
+
+                    @if($inviteBlocked && $invites->isEmpty())
+                        <p class="mt-2 text-xs text-slate-500">{{ $inviteBlocked }}</p>
+                    @elseif(! $inviteBlocked)
+                        <form method="POST" action="{{ route('admin.listings.invite', $listing) }}" class="mt-2 space-y-2"
+                              onsubmit="return confirm('Send the claim invite to ' + this.invite_email.value + '?')">
+                            @csrf
+                            <label for="invite_email" class="sr-only">Business email</label>
+                            <input type="email" name="invite_email" id="invite_email" required
+                                   value="{{ old('invite_email', $listing->email) }}" placeholder="business@example.com"
+                                   class="w-full rounded-xl border-slate-200 text-sm focus:border-primary focus:ring-primary py-2">
+                            <label class="flex items-start gap-2 text-xs text-slate-600">
+                                <input type="checkbox" name="confirm" value="1" class="mt-0.5 size-4 rounded border-slate-300 text-primary focus:ring-primary">
+                                I've confirmed this is the business's own address
+                            </label>
+                            @error('invite_email')<p class="text-xs text-red-600">{{ $message }}</p>@enderror
+                            @error('confirm')<p class="text-xs text-red-600">{{ $message }}</p>@enderror
+                            <button type="submit" class="w-full bg-primary hover:bg-primary/90 text-white font-bold py-2 rounded-xl text-sm">
+                                Send claim invite
+                            </button>
+                            <p class="text-[11px] text-slate-500">Sent from {{ config('listing_invites.address') }}. If they reply asking to be removed, the listing is hidden automatically.</p>
+                        </form>
+                    @endif
+                </div>
+            @endif
         </div>
 
         {{-- Right Content Area --}}

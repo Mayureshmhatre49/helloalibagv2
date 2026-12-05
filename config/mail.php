@@ -46,6 +46,18 @@ return [
             'local_domain' => env('MAIL_EHLO_DOMAIN'),
         ],
 
+        // The listings@ mailbox: sends "claim your listing" invites (see config/listing_invites.php).
+        'listings' => [
+            'transport' => 'smtp',
+            'host' => env('MAIL_LISTINGS_HOST', env('MAIL_HOST', 'smtp.hostinger.com')),
+            'port' => env('MAIL_LISTINGS_PORT', env('MAIL_PORT', 465)),
+            'encryption' => env('MAIL_LISTINGS_ENCRYPTION', env('MAIL_ENCRYPTION', 'ssl')),
+            'username' => env('MAIL_LISTINGS_USERNAME', env('LISTINGS_MAIL_ADDRESS', 'listings@helloalibaug.com')),
+            'password' => env('MAIL_LISTINGS_PASSWORD'),
+            'timeout' => 30,
+            'local_domain' => env('MAIL_EHLO_DOMAIN'),
+        ],
+
         'ses' => [
             'transport' => 'ses',
         ],

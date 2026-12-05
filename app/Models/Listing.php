@@ -83,6 +83,11 @@ class Listing extends Model implements Auditable
         return $this->hasMany(ListingClaim::class);
     }
 
+    public function invites(): HasMany
+    {
+        return $this->hasMany(ListingInvite::class);
+    }
+
     /**
      * A listing can be claimed when it is live, the Hello Alibaug team (an
      * admin account) still owns it, and its owner has not been verified.
