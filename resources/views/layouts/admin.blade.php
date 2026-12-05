@@ -122,6 +122,11 @@
                             @php $pr = \App\Models\Review::pending()->count(); @endphp
                             @if($pr > 0)<span class="{{ $badge }} bg-amber-100 text-amber-700">{{ $pr }}</span>@endif
                         </a>
+                        <a href="{{ route('admin.claims.index') }}" class="{{ $navBase }} {{ request()->routeIs('admin.claims.*') ? $navActive : $navIdle }}">
+                            <span class="{{ $navIcon }}">storefront</span> Business Claims
+                            @php $pc = \App\Models\ListingClaim::pending()->count(); @endphp
+                            @if($pc > 0)<span class="{{ $badge }} bg-amber-100 text-amber-700">{{ $pc }}</span>@endif
+                        </a>
                         <a href="{{ route('admin.support.index') }}" class="{{ $navBase }} {{ request()->routeIs('admin.support.*') ? $navActive : $navIdle }}">
                             <span class="{{ $navIcon }}">support_agent</span> Support Tickets
                             @php $st = \App\Models\SupportTicket::active()->count(); @endphp

@@ -78,6 +78,27 @@ class Listing extends Model implements Auditable
         return $this->belongsTo(User::class, 'approved_by');
     }
 
+    public function claims(): HasMany
+    {
+        return $this->hasMany(ListingClaim::class);
+    }
+
+    /**
+     * A listing can be claimed when it is live, the Hello Alibaug team (an
+     * admin account) still owns it, and its owner has not been verified.
+     */
+    public function isClaimable(): bool
+    {
+        return $this->status === 'approved'
+            && ! $this->is_verified
+            && (bool) $this->creator?->isAdmin();
+    }
+
+    public function hasPendingClaim(): bool
+    {
+        return $this->claims()->pending()->exists();
+    }
+
     public function listingAttributes(): HasMany
     {
         return $this->hasMany(ListingAttribute::class);
