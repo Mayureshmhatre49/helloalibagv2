@@ -605,7 +605,7 @@
                                 <label class="block text-sm font-bold text-slate-700 mb-1.5">Listing Type</label>
                                 <select name="attributes[listing_type]" class="w-full rounded-xl border-slate-200 text-sm focus:border-primary focus:ring-primary py-3 bg-slate-50/50">
                                     <option value="">Select</option>
-                                    @foreach(['sale'=>'For Sale','rent'=>'For Rent','lease'=>'Long Lease'] as $v => $l)
+                                    @foreach(['sale'=>'For Sale','rent'=>'For Rent','lease'=>'Long Lease','business'=>'Business (developer, consultant, agent)'] as $v => $l)
                                         <option value="{{ $v }}" {{ $lstType === $v ? 'selected' : '' }}>{{ $l }}</option>
                                     @endforeach
                                 </select>

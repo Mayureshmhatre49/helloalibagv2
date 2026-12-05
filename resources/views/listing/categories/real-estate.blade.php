@@ -14,9 +14,9 @@
     $reraNumber          = $listing->listingAttributes->where('attribute_key', 'rera_number')->first()?->attribute_value;
 
     $listingTypeBadge = match(strtolower($listingType ?? '')) {
-        'for sale'   => ['bg' => 'bg-blue-600',   'text' => 'text-white',  'label' => 'For Sale'],
-        'for rent'   => ['bg' => 'bg-amber-500',  'text' => 'text-white',  'label' => 'For Rent'],
-        'long lease' => ['bg' => 'bg-purple-600', 'text' => 'text-white',  'label' => 'Long Lease'],
+        'for sale', 'sale' => ['bg' => 'bg-blue-600',   'text' => 'text-white',  'label' => 'For Sale'],
+        'for rent', 'rent' => ['bg' => 'bg-amber-500',  'text' => 'text-white',  'label' => 'For Rent'],
+        'long lease', 'lease' => ['bg' => 'bg-purple-600', 'text' => 'text-white',  'label' => 'Long Lease'],
         default      => ['bg' => 'bg-slate-700',  'text' => 'text-white',  'label' => $listingType ?? 'Property'],
     };
 @endphp
