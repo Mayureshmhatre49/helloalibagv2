@@ -26,16 +26,18 @@ class SecurityHeaders
                 "default-src 'self'",
                 // maps.googleapis.com / maps.gstatic.com: Google Maps JS API, used by
                 // the /map page and the listing location picker when the admin
-                // enables the Google Maps integration.
-                "script-src 'self' 'unsafe-inline' 'unsafe-eval' https://cdn.jsdelivr.net https://unpkg.com https://maps.googleapis.com https://maps.gstatic.com",
+                // enables the Google Maps integration. challenges.cloudflare.com:
+                // Turnstile — without it those forms can never get a token and fail.
+                "script-src 'self' 'unsafe-inline' 'unsafe-eval' https://cdn.jsdelivr.net https://unpkg.com https://maps.googleapis.com https://maps.gstatic.com https://challenges.cloudflare.com",
                 "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com https://cdn.jsdelivr.net https://unpkg.com",
                 "font-src 'self' https://fonts.gstatic.com https://cdn.jsdelivr.net",
                 "img-src 'self' data: https: blob:",
-                "connect-src 'self' https://maps.googleapis.com https://*.googleapis.com https://*.gstatic.com",
+                "connect-src 'self' https://maps.googleapis.com https://*.googleapis.com https://*.gstatic.com https://challenges.cloudflare.com",
                 "worker-src 'self' blob:",
-                // Google Maps embeds only: the "Location" map on listing pages and
-                // the route map on /how-to-reach. Every other frame stays blocked.
-                "frame-src https://www.google.com https://maps.google.com https://www.instagram.com",
+                // Google Maps embeds (listing "Location" map, /how-to-reach), Instagram
+                // post embeds on listings, and the Cloudflare Turnstile anti-spam widget
+                // used by sign-up, enquiry, contact and newsletter forms.
+                "frame-src https://www.google.com https://maps.google.com https://www.instagram.com https://challenges.cloudflare.com",
                 "object-src 'none'",
                 "base-uri 'self'",
                 "form-action 'self'",
