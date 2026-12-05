@@ -44,6 +44,33 @@ class ListingClaimInvite extends Mailable
             'claimUrl'   => route('listing.claim', $listing->slug),
             'removalUrl' => $this->invite->removalUrl(),
             'ref'        => $this->invite->ref,
+            'wording'    => self::wording($listing->category?->slug),
         ]);
+    }
+
+    /**
+     * Words that fit the kind of business: a villa has rooms, not a menu; a
+     * builder has clients, not guests.
+     *
+     * @return array{kind: string, people: string, manage: string, details: string}
+     */
+    public static function wording(?string $category): array
+    {
+        return match ($category) {
+            'eat' => ['kind' => 'restaurants and cafes', 'people' => 'guests',
+                'manage' => 'upload your own photos and menu', 'details' => 'timings, prices'],
+            'stay' => ['kind' => 'stays', 'people' => 'guests',
+                'manage' => 'upload your own photos, rooms and rates', 'details' => 'availability, prices'],
+            'explore' => ['kind' => 'places and experiences', 'people' => 'visitors',
+                'manage' => 'upload your own photos', 'details' => 'timings, prices'],
+            'events' => ['kind' => 'events and venues', 'people' => 'visitors',
+                'manage' => 'upload your own photos and event details', 'details' => 'dates, prices'],
+            'services' => ['kind' => 'local businesses and services', 'people' => 'clients',
+                'manage' => 'upload photos of your work and list your services', 'details' => 'hours, services'],
+            'real-estate' => ['kind' => 'properties and developers', 'people' => 'buyers',
+                'manage' => 'upload your own photos and project details', 'details' => 'prices, availability'],
+            default => ['kind' => 'local businesses', 'people' => 'visitors',
+                'manage' => 'upload your own photos', 'details' => 'timings, prices'],
+        };
     }
 }
