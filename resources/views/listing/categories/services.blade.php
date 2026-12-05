@@ -8,6 +8,14 @@
 @php
     $serviceType  = $listing->listingAttributes->where('attribute_key', 'service_type')->first()?->attribute_value;
     $availability = $listing->listingAttributes->where('attribute_key', 'availability')->first()?->attribute_value;
+    // Stored as option keys (see the admin form); show their labels.
+    $serviceType  = $serviceType ? ([
+        'transport' => 'Transport / Ferry', 'chef' => 'Private Chef', 'cleaning' => 'Housekeeping',
+        'photography' => 'Photography', 'tour_guide' => 'Tour Guide', 'spa' => 'Spa / Massage',
+    ][$serviceType] ?? \Illuminate\Support\Str::headline($serviceType)) : null;
+    $availability = $availability ? ([
+        'daily' => 'Daily', 'weekends' => 'Weekends Only', 'on_demand' => 'On Demand',
+    ][$availability] ?? \Illuminate\Support\Str::headline($availability)) : null;
     $experience   = $listing->listingAttributes->where('attribute_key', 'experience')->first()?->attribute_value;
     $coverageArea = $listing->listingAttributes->where('attribute_key', 'coverage_area')->first()?->attribute_value;
 @endphp
