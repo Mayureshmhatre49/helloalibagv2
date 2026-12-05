@@ -6,6 +6,9 @@
 --}}
 
 @php
+    // Real estate developers, consultants and agents (Real Estate listings with
+    // listing type "business") use this layout, with their photos further down.
+    $reBusiness   = $reBusiness ?? false;
     $serviceType  = $listing->listingAttributes->where('attribute_key', 'service_type')->first()?->attribute_value;
     $availability = $listing->listingAttributes->where('attribute_key', 'availability')->first()?->attribute_value;
     // Stored as option keys (see the admin form); show their labels.
@@ -27,7 +30,9 @@
     @include('listing.partials._breadcrumb')
 
     {{-- ── GALLERY ──────────────────────────────────────────────────────────── --}}
-    @include('listing.partials._gallery')
+    @unless($reBusiness)
+        @include('listing.partials._gallery')
+    @endunless
 
     {{-- ── SERVICE HIGHLIGHTS STRIP ───────────────────────────────────────── --}}
     @if($serviceType || $availability || $experience || $coverageArea)
@@ -140,7 +145,18 @@
         <div class="flex-1 min-w-0 w-full space-y-5">
 
             {{-- About this service --}}
-            @include('listing.partials._about', ['descHeading' => 'About this service'])
+            @include('listing.partials._about', ['descHeading' => $reBusiness ? 'About this business' : 'About this service'])
+
+            {{-- Photos of their work, below the description --}}
+            @if($reBusiness && $listing->images->where('image_type', '!=', 'menu')->isNotEmpty())
+                <div class="bg-white rounded-2xl border border-slate-100 shadow-sm p-6">
+                    <h2 class="text-xl font-bold text-slate-900 mb-5 flex items-center gap-2">
+                        <span class="material-symbols-outlined text-primary text-[22px]" aria-hidden="true">photo_library</span>
+                        Projects and work
+                    </h2>
+                    @include('listing.partials._gallery')
+                </div>
+            @endif
 
             {{-- Service Details card --}}
             @if($serviceType || $availability || $experience || $coverageArea)
