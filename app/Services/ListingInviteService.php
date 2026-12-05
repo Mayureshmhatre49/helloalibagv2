@@ -5,6 +5,7 @@ namespace App\Services;
 use App\Mail\ListingClaimInvite;
 use App\Mail\ListingInboxAlert;
 use App\Mail\ListingRemovedConfirmation;
+use App\Mail\ListingRestoredConfirmation;
 use App\Models\InboundListingEmail;
 use App\Models\Listing;
 use App\Models\ListingInvite;
@@ -160,26 +161,82 @@ class ListingInviteService
             $invite->refresh();
             $this->safely(fn () => Mail::mailer(config('listing_invites.mailer') ?: config('mail.default'))
                 ->to($invite->email)->send(new ListingRemovedConfirmation($invite)), 'removal confirmation');
+
+            // Reply removals are reported by the reply processor, with the reply attached.
+            if ($source === 'link') {
+                $this->alertAdmins($invite, 'removed');
+            }
         }
 
         return $done;
     }
 
-    /** Email and notify every admin about a reply read from the inbox. */
-    public function alertAdmins(InboundListingEmail $email): void
+    /**
+     * Put back a listing the business removed itself, when it asks for it
+     * back. Returns false if it isn't currently removed at the owner's request
+     * (e.g. an admin rejected it), so a reply can never undo an admin decision.
+     */
+    public function restore(ListingInvite $invite): bool
     {
-        $listing = $email->invite?->listing;
+        $done = DB::transaction(function () use ($invite) {
+            $invite = ListingInvite::with('listing')->lockForUpdate()->find($invite->id);
+            if (! $invite || ! $invite->listingRemovedByOwner()) {
+                return false;
+            }
+
+            $invite->listing->forceFill([
+                'status'           => 'approved',
+                'approved_at'      => now(),
+                'rejection_reason' => null,
+                'rejected_at'      => null,
+                'rejected_by'      => null,
+            ])->save();
+
+            // Ready for another removal later, if they change their mind again.
+            $invite->update([
+                'removal_requested_at' => null,
+                'removal_source'       => null,
+                'removal_note'         => null,
+                'restored_at'          => now(),
+            ]);
+
+            return true;
+        });
+
+        if ($done) {
+            $invite->refresh();
+            $this->safely(fn () => Mail::mailer(config('listing_invites.mailer') ?: config('mail.default'))
+                ->to($invite->email)->send(new ListingRestoredConfirmation($invite)), 'restore confirmation');
+        }
+
+        return $done;
+    }
+
+    /**
+     * Email and notify every admin: a listing removed (by link or reply),
+     * restored, or a reply that needs reading ($action: removed|restored|review).
+     */
+    public function alertAdmins(?ListingInvite $invite, string $action, ?InboundListingEmail $email = null): void
+    {
+        $listing = $invite?->listing;
+        $title = match ($action) {
+            'removed'  => 'Listing removed by owner',
+            'restored' => 'Listing put back by owner',
+            default    => 'Invite reply to read',
+        };
+        $message = ($listing ? "\"{$listing->title}\": " : '')
+            . ($email ? "reply from {$email->from_email}." : 'removed using the link in the invite.');
 
         foreach (User::whereHas('role', fn ($q) => $q->where('slug', 'admin'))->get() as $admin) {
-            $this->safely(fn () => Mail::to($admin->email)->send(new ListingInboxAlert($email)), 'inbox alert mail');
+            $this->safely(fn () => Mail::to($admin->email)->send(new ListingInboxAlert($action, $invite, $email)), 'admin alert mail');
             $this->safely(fn () => UserNotification::create([
                 'user_id'    => $admin->id,
                 'type'       => 'listing_invite_reply',
-                'title'      => $email->action === 'removed' ? 'Listing removed by owner' : 'Invite reply to read',
-                'message'    => ($listing ? "\"{$listing->title}\": " : '') . "reply from {$email->from_email}.",
-                'data'       => ['inbound_email_id' => $email->id, 'listing_id' => $listing?->id],
+                'title'      => $title,
+                'message'    => $message,
+                'data'       => ['inbound_email_id' => $email?->id, 'listing_id' => $listing?->id, 'action' => $action],
                 'action_url' => $listing ? route('admin.listings.edit', $listing->slug) : null,
-            ]), 'inbox alert notification');
+            ]), 'admin alert notification');
         }
     }
 
