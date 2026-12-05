@@ -3,6 +3,7 @@
     $totalImages = $images->count();
     $mainImage   = $images->first();
     $gridImages  = $images->skip(1)->take(4)->values();
+    $instagramEmbeds = $listing->instagramEmbeds();
     $extraCount  = max(0, $totalImages - 5);
 
     // One descriptive alt text per photo, used everywhere that photo appears
@@ -19,7 +20,9 @@
      @keydown.arrowleft.window="if(open) current = current > 0 ? current - 1 : {{ max(0, $totalImages - 1) }}"
      @keydown.arrowright.window="if(open) current = current < {{ max(0, $totalImages - 1) }} ? current + 1 : 0">
 
-    @if($totalImages === 0)
+    @if($totalImages === 0 && count($instagramEmbeds))
+        @include('listing.partials._instagram-embeds', ['embeds' => $instagramEmbeds, 'wrapperClass' => ''])
+    @elseif($totalImages === 0)
         <div class="aspect-[16/9] bg-slate-100 rounded-3xl flex flex-col items-center justify-center text-slate-300">
             <span class="material-symbols-outlined text-6xl mb-2">image</span>
             <p class="text-sm">No photos yet</p>
@@ -69,6 +72,10 @@
             </button>
         </div>
         @endif
+    @endif
+
+    @if($totalImages > 0 && count($instagramEmbeds))
+        @include('listing.partials._instagram-embeds', ['embeds' => $instagramEmbeds, 'wrapperClass' => 'mt-6'])
     @endif
 
     {{-- Fullscreen Gallery Lightbox --}}

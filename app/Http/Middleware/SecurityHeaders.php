@@ -35,7 +35,7 @@ class SecurityHeaders
                 "worker-src 'self' blob:",
                 // Google Maps embeds only: the "Location" map on listing pages and
                 // the route map on /how-to-reach. Every other frame stays blocked.
-                "frame-src https://www.google.com https://maps.google.com",
+                "frame-src https://www.google.com https://maps.google.com https://www.instagram.com",
                 "object-src 'none'",
                 "base-uri 'self'",
                 "form-action 'self'",
