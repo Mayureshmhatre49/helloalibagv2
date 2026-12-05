@@ -187,6 +187,7 @@ Route::middleware(['auth', 'role:admin', '2fa'])->prefix(config('admin.prefix'))
     Route::delete('/reviews/{review}', [\App\Http\Controllers\Admin\ReviewController::class, 'destroy'])->name('reviews.destroy');
 
     // Business Claims
+    Route::post('/listings/{listing}/invite', [\App\Http\Controllers\Admin\ListingInviteController::class, 'store'])->middleware('throttle:10,1')->name('listings.invite');
     Route::get('/claims', [\App\Http\Controllers\Admin\ListingClaimController::class, 'index'])->name('claims.index');
     Route::post('/claims/{claim}/approve', [\App\Http\Controllers\Admin\ListingClaimController::class, 'approve'])->name('claims.approve');
     Route::post('/claims/{claim}/reject', [\App\Http\Controllers\Admin\ListingClaimController::class, 'reject'])->name('claims.reject');
@@ -291,6 +292,9 @@ Route::post('/listings/{listing}/book', [\App\Http\Controllers\BookingController
 // Claim a business listing (manual admin review before ownership moves)
 Route::get('/claim/{listing:slug}', [\App\Http\Controllers\ListingClaimController::class, 'create'])->middleware('auth')->name('listing.claim');
 Route::post('/claim/{listing:slug}', [\App\Http\Controllers\ListingClaimController::class, 'store'])->middleware(['auth', 'throttle:5,1'])->name('listing.claim.store');
+// "Don't want to be listed?" link from a claim invite email
+Route::get('/listing-removal/{token}', [\App\Http\Controllers\ListingRemovalController::class, 'show'])->middleware('throttle:20,1')->name('listing.removal.show');
+Route::post('/listing-removal/{token}', [\App\Http\Controllers\ListingRemovalController::class, 'destroy'])->middleware('throttle:5,1')->name('listing.removal.destroy');
 Route::post('/reviews/{review}/helpful', [ReviewController::class, 'helpful'])->middleware(['auth', 'throttle:10,1'])->name('review.helpful');
 
 // 301 Legacy Path Redirects (H-7)
