@@ -9,7 +9,7 @@ use Illuminate\Support\Str;
 class ListingInvite extends Model
 {
     protected $fillable = [
-        'listing_id', 'email', 'token', 'ref', 'sent_by', 'sent_at',
+        'listing_id', 'email', 'token', 'ref', 'sent_by', 'sent_at', 'send_error',
         'removal_requested_at', 'removal_source', 'removal_note',
     ];
 

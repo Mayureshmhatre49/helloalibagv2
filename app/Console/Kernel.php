@@ -23,6 +23,11 @@ class Kernel extends ConsoleKernel
         // Replies to "claim your listing" invites: take down listings whose
         // owners ask to be removed, alert admins about everything else.
         $schedule->command('listings:process-replies')->everyTenMinutes()->withoutOverlapping();
+
+        // Invite every new team-added listing (with a business email) to claim
+        // its page, within the daily limit. Runs a few minutes after the
+        // replies job so the two don't overlap.
+        $schedule->command('listings:send-invites')->cron('5,15,25,35,45,55 * * * *')->withoutOverlapping();
     }
 
     /**
