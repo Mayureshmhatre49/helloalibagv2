@@ -7,7 +7,7 @@
 @elseif($action === 'restored')
 # Listing put back at the owner's request
 
-**{{ $listing->title }}** had been removed by the business, and they replied asking for it back, so it is live again.
+**{{ $listing->title }}** had been removed by the business, and they {{ $email ? 'replied asking for it back' : 'used the "Put my page back" link' }}, so it is live again.
 @else
 # A reply needs reading
 

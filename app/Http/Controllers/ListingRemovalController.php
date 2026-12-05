@@ -8,6 +8,7 @@ use App\Services\ListingInviteService;
 /**
  * The "don't want to be listed?" link in a claim invite. The GET only shows
  * a confirm button: mail scanners open links, so removal needs the POST.
+ * The same page lets a business that removed its listing put it back.
  */
 class ListingRemovalController extends Controller
 {
@@ -20,6 +21,17 @@ class ListingRemovalController extends Controller
     {
         $invite = $this->invite($token);
         $service->takeDown($invite, 'link');
+
+        return redirect()->route('listing.removal.show', $token);
+    }
+
+    public function restore(string $token, ListingInviteService $service)
+    {
+        $invite = $this->invite($token);
+        if ($service->restore($invite)) {
+            $service->alertAdmins($invite->fresh('listing'), 'restored');
+            session()->flash('relisted', true);
+        }
 
         return redirect()->route('listing.removal.show', $token);
     }

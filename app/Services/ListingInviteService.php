@@ -225,7 +225,7 @@ class ListingInviteService
             default    => 'Invite reply to read',
         };
         $message = ($listing ? "\"{$listing->title}\": " : '')
-            . ($email ? "reply from {$email->from_email}." : 'removed using the link in the invite.');
+            . ($email ? "reply from {$email->from_email}." : ($action === 'restored' ? 'put back using the link in our email.' : 'removed using the link in the invite.'));
 
         foreach (User::whereHas('role', fn ($q) => $q->where('slug', 'admin'))->get() as $admin) {
             $this->safely(fn () => Mail::to($admin->email)->send(new ListingInboxAlert($action, $invite, $email)), 'admin alert mail');

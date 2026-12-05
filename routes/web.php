@@ -295,6 +295,7 @@ Route::post('/claim/{listing:slug}', [\App\Http\Controllers\ListingClaimControll
 // "Don't want to be listed?" link from a claim invite email
 Route::get('/listing-removal/{token}', [\App\Http\Controllers\ListingRemovalController::class, 'show'])->middleware('throttle:20,1')->name('listing.removal.show');
 Route::post('/listing-removal/{token}', [\App\Http\Controllers\ListingRemovalController::class, 'destroy'])->middleware('throttle:5,1')->name('listing.removal.destroy');
+Route::post('/listing-removal/{token}/restore', [\App\Http\Controllers\ListingRemovalController::class, 'restore'])->middleware('throttle:5,1')->name('listing.removal.restore');
 Route::post('/reviews/{review}/helpful', [ReviewController::class, 'helpful'])->middleware(['auth', 'throttle:10,1'])->name('review.helpful');
 
 // 301 Legacy Path Redirects (H-7)

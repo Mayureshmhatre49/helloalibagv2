@@ -26,6 +26,9 @@ class ListingRemovedConfirmation extends Mailable
 
     public function content(): Content
     {
-        return new Content(markdown: 'emails.invites.removed', with: ['listing' => $this->invite->listing]);
+        return new Content(markdown: 'emails.invites.removed', with: [
+            'listing'   => $this->invite->listing,
+            'relistUrl' => $this->invite->removalUrl(),
+        ]);
     }
 }
