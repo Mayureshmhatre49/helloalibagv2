@@ -5,6 +5,7 @@ namespace Tests\Feature;
 use App\Mail\ListingClaimInvite;
 use App\Mail\ListingInboxAlert;
 use App\Mail\ListingRemovedConfirmation;
+use App\Mail\ListingRestoredConfirmation;
 use App\Models\Category;
 use App\Models\InboundListingEmail;
 use App\Models\Listing;
@@ -272,5 +273,84 @@ class ListingInviteTest extends TestCase
         $this->assertFalse($processor->asksRemoval('We would love to claim it. Can we remove the old photo and add new ones? Thanks for the feature.'));
         $this->assertTrue($processor->asksRemoval('Please take it down.'));
         $this->assertTrue($processor->asksRemoval('Remove'));
+    }
+
+    public function test_removal_by_link_alerts_admins(): void
+    {
+        $invite = $this->sendInvite();
+        auth()->logout();
+
+        $this->post(route('listing.removal.destroy', $invite->token));
+
+        Mail::assertSent(ListingInboxAlert::class, fn ($m) => $m->hasTo($this->admin->email)
+            && $m->action === 'removed' && $m->email === null
+            && str_contains($m->envelope()->subject, 'Jetty Cafe'));
+        $this->assertDatabaseHas('user_notifications', ['user_id' => $this->admin->id, 'title' => 'Listing removed by owner']);
+    }
+
+    public function test_add_it_back_reply_restores_a_listing_the_owner_removed(): void
+    {
+        $invite = $this->sendInvite();
+        auth()->logout();
+        $this->post(route('listing.removal.destroy', $invite->token));
+
+        $subject = "Re: We've removed Jetty Cafe from Hello Alibaug [{$invite->ref}]";
+        $action = $this->reply($invite, "Add listing\n\nOn Sat, 6 Dec 2026, Hello Alibaug Listings wrote:\n> We've removed your page", ['refs' => [], 'subject' => $subject]);
+
+        $this->assertSame('restored', $action);
+        $listing = $this->listing->fresh();
+        $this->assertSame('approved', $listing->status);
+        $this->assertNull($listing->rejection_reason);
+        $this->get(route('listing.show', ['eat', $listing->slug]))->assertOk();
+        $this->assertNotNull($invite->fresh()->restored_at);
+        $this->assertNull($invite->fresh()->removal_requested_at);
+        Mail::assertSent(ListingRestoredConfirmation::class, fn ($m) => $m->hasTo('hello@jettycafe.in'));
+        Mail::assertSent(ListingInboxAlert::class, fn ($m) => $m->action === 'restored');
+
+        // They can still remove it again later.
+        $this->assertSame('removed', $this->reply($invite, 'Please remove us after all.'));
+        $this->assertSame('rejected', $this->listing->fresh()->status);
+    }
+
+    public function test_restore_phrases_are_recognised(): void
+    {
+        $processor = app(ReplyProcessor::class);
+
+        foreach (['Add listing', 'Please add it back', 'We changed our mind, please relist us.', 'Put the page back please', 'restore'] as $text) {
+            $this->assertTrue($processor->asksRestore($text), $text);
+        }
+        foreach (["Don't add it back.", 'Thanks for removing it, all good now and have a great weekend ahead with your family and friends', 'Please do not restore the page'] as $text) {
+            $this->assertFalse($processor->asksRestore($text), $text);
+        }
+    }
+
+    public function test_restore_reply_cannot_undo_an_admin_rejection_or_come_from_elsewhere(): void
+    {
+        $invite = $this->sendInvite();
+
+        // Not removed at all: nothing to put back.
+        $this->assertSame('review', $this->reply($invite, 'Add it back please'));
+
+        // Removed by the owner, but the reply comes from another address.
+        $this->post(route('listing.removal.destroy', $invite->token));
+        $this->assertSame('review', $this->reply($invite, 'Add it back please', ['from' => 'someone@else.com']));
+        $this->assertSame('rejected', $this->listing->fresh()->status);
+
+        // An admin rejected it for another reason: the owner's reply doesn't override that.
+        $this->listing->forceFill(['rejection_reason' => 'Closed permanently'])->save();
+        $this->assertSame('review', $this->reply($invite, 'Add it back please'));
+        $this->assertSame('rejected', $this->listing->fresh()->status);
+        Mail::assertNotSent(ListingRestoredConfirmation::class);
+    }
+
+    public function test_alert_and_restore_emails_render(): void
+    {
+        $invite = $this->sendInvite();
+        $email = new InboundListingEmail(['from_email' => 'hello@jettycafe.in', 'subject' => 'Re: x', 'excerpt' => 'Add listing', 'action' => 'restored']);
+
+        $this->assertStringContainsString('removal link', (new ListingInboxAlert('removed', $invite))->render());
+        $this->assertStringContainsString('Add listing', (new ListingInboxAlert('restored', $invite, $email))->render());
+        $this->assertStringContainsString('not matched', (new ListingInboxAlert('review', null, $email))->render());
+        $this->assertStringContainsString('claim it', (new ListingRestoredConfirmation($invite))->render());
     }
 }

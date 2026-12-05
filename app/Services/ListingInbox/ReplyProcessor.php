@@ -16,7 +16,11 @@ use Illuminate\Support\Str;
  *  - it comes from the exact address the invite was sent to;
  *  - the reply's own text (quoted history removed) clearly asks for removal
  *    and doesn't say "don't remove".
- * Anything else is left for an admin to read, and admins are told about it.
+ * Puts a listing back automatically when the same address, after the
+ * business removed it (by link or reply), clearly asks for it back
+ * ("add it back", "relist", "add listing"). An admin's own rejection is never
+ * undone this way.
+ * Anything else is left for an admin to read. Admins are told about every reply.
  */
 class ReplyProcessor
 {
@@ -28,9 +32,17 @@ class ReplyProcessor
 
     private const NEGATED = '/\b(?:don\'?t|do\s+not|no\s+need\s+to|never|please\s+don\'?t|not\s+to)\s+(?:remove|delete|take|unlist)/i';
 
+    // Clear requests to put the page back.
+    private const RESTORE = '/\b(?:re-?list|restore|re-?add|re-?publish|re-?activate|re-?instate|un-?remove|(?:add|put|bring|list)\s+(?:it|us|me|this|that|the\s+(?:page|listing))\s+(?:back|again)|(?:add|put|bring)\s+(?:it\s+)?back|changed?\s+(?:my|our)\s+minds?|add\s+(?:the\s+|our\s+|my\s+)?(?:listing|page|business))\b/i';
+
+    // Very short replies ("Add", "Add it back please") count too.
+    private const SHORT_RESTORE = '/\b(add|back|relist|restore)\b/i';
+
+    private const NEGATED_RESTORE = '/\b(?:don\'?t|do\s+not|no\s+need\s+to|never|please\s+don\'?t|not\s+to)\s+(?:add|put|bring|list|relist|re-list|restore)/i';
+
     public function __construct(private ListingInviteService $invites) {}
 
-    /** @return string|null the action taken (removed|review), or null if already handled / ignored */
+    /** @return string|null the action taken (removed|restored|review), or null if already handled / ignored */
     public function process(InboundEmail $email): ?string
     {
         if (InboundListingEmail::where('message_id', $email->messageId)->exists()) {
@@ -45,13 +57,18 @@ class ReplyProcessor
 
         $invite = $this->matchInvite($email);
         $ownText = $this->ownText($email->text);
-        $asksRemoval = $this->asksRemoval($ownText . "
-" . $this->subjectWithoutPrefix($email->subject));
+        $said = $ownText . "\n" . $this->subjectWithoutPrefix($email->subject);
+        $asksRemoval = $this->asksRemoval($said);
 
-        $action = ($invite && $asksRemoval && $email->from === strtolower($invite->email)
-                && ! $this->isAutoReply($email))
-            ? 'removed'
-            : 'review';
+        $fromInvited = $invite
+            && $email->from === strtolower($invite->email)
+            && ! $this->isAutoReply($email);
+
+        $action = match (true) {
+            $fromInvited && ! $asksRemoval && $invite->listingRemovedByOwner() && $this->asksRestore($said) => 'restored',
+            $fromInvited && $asksRemoval => 'removed',
+            default => 'review',
+        };
 
         $record = InboundListingEmail::create([
             'message_id'        => Str::limit($email->messageId, 250, ''),
@@ -63,11 +80,17 @@ class ReplyProcessor
             'received_at'       => $email->date,
         ]);
 
-        if ($action === 'removed' && ! $this->invites->takeDown($invite, 'reply', $record->excerpt)) {
-            $record->update(['action' => 'review']); // already removed earlier
+        $done = match ($action) {
+            'removed'  => $this->invites->takeDown($invite, 'reply', $record->excerpt),
+            'restored' => $this->invites->restore($invite),
+            default    => true,
+        };
+        if (! $done) {
+            $record->update(['action' => 'review']); // already handled earlier, or no longer applies
         }
 
-        $this->invites->alertAdmins($record->fresh('invite.listing'));
+        $record->load('invite.listing');
+        $this->invites->alertAdmins($record->invite, $record->action, $record);
 
         return $record->action;
     }
@@ -80,6 +103,16 @@ class ReplyProcessor
 
         return preg_match(self::REMOVAL, $text)
             || (str_word_count($text) <= 12 && preg_match(self::SHORT_REMOVAL, $text));
+    }
+
+    public function asksRestore(string $text): bool
+    {
+        if (preg_match(self::NEGATED_RESTORE, $text)) {
+            return false;
+        }
+
+        return preg_match(self::RESTORE, $text)
+            || (str_word_count($text) <= 12 && preg_match(self::SHORT_RESTORE, $text));
     }
 
     private function matchInvite(InboundEmail $email): ?ListingInvite
@@ -124,8 +157,9 @@ class ReplyProcessor
 
     private function subjectWithoutPrefix(string $subject): string
     {
-        // "Re: X is now on Hello Alibaug [HA-...]" is our own subject: only a changed subject counts.
-        return str_contains($subject, 'is now on Hello Alibaug') ? '' : $subject;
+        // "Re: X is now on Hello Alibaug [HA-...]", "Re: We've removed X from Hello Alibaug [HA-...]"
+        // are our own subjects: only a subject the sender wrote counts.
+        return preg_match('/Hello Alibaug \[HA-/i', $subject) ? '' : $subject;
     }
 
     private function isAutoReply(InboundEmail $email): bool

@@ -1,28 +1,35 @@
 <x-mail::message>
-@if($email->action === 'removed')
+@php $listing = $invite?->listing; @endphp
+@if($action === 'removed')
 # Listing removed at the owner's request
 
-**{{ $email->invite->listing->title }}** was taken down automatically after a reply asking us to remove it. It is hidden (status "rejected"), not deleted: approve it again in the admin panel to restore it.
+**{{ $listing->title }}** was taken down automatically {{ $email ? 'after a reply asking us to remove it' : 'when the business used the removal link in our invite' }}. It is hidden (status "rejected"), not deleted. If they ask for it back, a reply saying so restores it, or approve it again in the admin panel.
+@elseif($action === 'restored')
+# Listing put back at the owner's request
+
+**{{ $listing->title }}** had been removed by the business, and they replied asking for it back, so it is live again.
 @else
 # A reply needs reading
 
-Someone replied to a claim invite and it wasn't an automatic removal. Read it in the listings@ mailbox and act on it.
+Someone replied to a claim invite and it wasn't an automatic removal or restore. Read it in the listings@ mailbox and act on it.
 @endif
 
+@if($email)
 - **From:** {{ $email->from_email }}
 - **Subject:** {{ $email->subject }}
-@if($email->invite)
-- **Listing:** {{ $email->invite->listing->title }} (invite {{ $email->invite->ref }}, sent to {{ $email->invite->email }})
+@endif
+@if($invite)
+- **Listing:** {{ $listing->title }} (invite {{ $invite->ref }}, sent to {{ $invite->email }})
 @else
 - **Listing:** not matched to an invite
 @endif
 
-@if($email->excerpt)
+@if($email?->excerpt)
 > {{ $email->excerpt }}
 @endif
 
-@if($email->invite)
-<x-mail::button :url="route('admin.listings.edit', $email->invite->listing->slug)">
+@if($listing)
+<x-mail::button :url="route('admin.listings.edit', $listing->slug)">
 Open listing in admin
 </x-mail::button>
 @endif

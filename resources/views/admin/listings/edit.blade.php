@@ -183,6 +183,8 @@
                             @endif
                             @if($invite->removal_requested_at)
                                 <p class="text-red-600 font-bold">Removed at owner's request ({{ $invite->removal_source }}), {{ $invite->removal_requested_at->format('j M Y') }}</p>
+                            @elseif($invite->restored_at)
+                                <p class="text-green-700 font-bold">Put back at owner's request, {{ $invite->restored_at->format('j M Y') }}</p>
                             @endif
                         </div>
                     @endforeach

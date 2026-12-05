@@ -10,12 +10,13 @@ class ListingInvite extends Model
 {
     protected $fillable = [
         'listing_id', 'email', 'token', 'ref', 'sent_by', 'sent_at', 'send_error',
-        'removal_requested_at', 'removal_source', 'removal_note',
+        'removal_requested_at', 'removal_source', 'removal_note', 'restored_at',
     ];
 
     protected $casts = [
         'sent_at' => 'datetime',
         'removal_requested_at' => 'datetime',
+        'restored_at' => 'datetime',
     ];
 
     protected static function booted(): void
@@ -40,6 +41,14 @@ class ListingInvite extends Model
     public function messageId(): string
     {
         return "invite-{$this->token}@helloalibaug.com";
+    }
+
+    /** The listing is hidden because the business asked us (not an admin rejection). */
+    public function listingRemovedByOwner(): bool
+    {
+        return $this->removal_requested_at !== null
+            && $this->listing?->status === 'rejected'
+            && str_starts_with((string) $this->listing->rejection_reason, \App\Services\ListingInviteService::REMOVAL_REASON);
     }
 
     public function listing(): BelongsTo
