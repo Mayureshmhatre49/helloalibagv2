@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Mail\ListingEnquiryForBusiness;
 use App\Mail\NewInquiryMail;
 use App\Models\Inquiry;
 use App\Models\Listing;
@@ -51,6 +52,19 @@ class InquiryController extends Controller
             Log::warning("Inquiry #{$inquiry->id} on listing #{$listing->id} has no owner email to notify.");
         }
 
+        // A page the team added and the business hasn't claimed: pass the
+        // enquiry to the business's own published email too, so it reaches them.
+        $recipient = $listing->is_verified || ! $listing->creator?->isAdmin() ? 'owner' : 'team';
+        if ($recipient === 'team' && filter_var($listing->email, FILTER_VALIDATE_EMAIL)) {
+            try {
+                Mail::mailer(config('listing_invites.mailer') ?: config('mail.default'))
+                    ->to($listing->email)->send(new ListingEnquiryForBusiness($inquiry));
+                $recipient = 'business';
+            } catch (\Throwable $e) {
+                Log::warning("Forwarding inquiry #{$inquiry->id} to the business failed: " . $e->getMessage());
+            }
+        }
+
         // In-app notification for the owner
         if ($listing->created_by) {
             try {
@@ -73,7 +87,8 @@ class InquiryController extends Controller
         // form reads as if nothing happened.
         return redirect()
             ->route('listing.inquiry.thankyou', $listing)
-            ->with('inquiry_sent', $inquiry->id);
+            ->with('inquiry_sent', $inquiry->id)
+            ->with('inquiry_recipient', $recipient);
     }
 
     /**
@@ -89,6 +104,9 @@ class InquiryController extends Controller
 
         $listing->load(['category', 'area', 'images', 'creator']);
 
-        return view('listing.inquiry-thank-you', compact('listing'));
+        return view('listing.inquiry-thank-you', [
+            'listing'   => $listing,
+            'recipient' => $request->session()->get('inquiry_recipient', 'owner'),
+        ]);
     }
 }
