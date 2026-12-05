@@ -97,6 +97,23 @@ class ListingInviteTest extends TestCase
         $this->get($page)->assertOk()->assertDontSee('Send claim invite')->assertSee($invite->ref);
     }
 
+    public function test_invite_wording_fits_the_kind_of_business(): void
+    {
+        $services = Listing::create([
+            'title' => 'Villa Builders', 'category_id' => Category::create(['name' => 'Services', 'slug' => 'services'])->id,
+            'status' => 'approved', 'created_by' => $this->admin->id,
+        ]);
+
+        $eat = (new ListingClaimInvite($this->listing->invites()->create(['email' => 'a@b.in'])))->render();
+        $svc = (new ListingClaimInvite($services->invites()->create(['email' => 'c@d.in'])))->render();
+
+        $this->assertStringContainsString('photos and menu', $eat);
+        $this->assertStringContainsString('restaurants and cafes', $eat);
+        $this->assertStringNotContainsString('menu', $svc);
+        $this->assertStringContainsString('photos of your work', $svc);
+        $this->assertStringContainsString('sends clients straight to you', $svc);
+    }
+
     public function test_invite_needs_confirmation_and_a_configured_mailbox(): void
     {
         $this->actingAs($this->admin)

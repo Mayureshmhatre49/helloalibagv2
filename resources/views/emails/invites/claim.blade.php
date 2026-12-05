@@ -1,18 +1,18 @@
 <x-mail::message>
 Hello {{ $listing->title }} team,
 
-We run **Hello Alibaug** (helloalibaug.com), a curated guide to the best places to stay, eat and explore in Alibaug. We've picked **{{ $listing->title }}** as one of the places we feature:
+We run **Hello Alibaug** (helloalibaug.com), a curated guide to the best of Alibaug: places to stay, eat and explore, and the local businesses people rely on. We've picked **{{ $listing->title }}** as one of the {{ $wording['kind'] }} we feature:
 
 <x-mail::button :url="$listingUrl">
 See your page
 </x-mail::button>
 
-The page sends guests straight to you: your phone number, address and directions{{ $listing->instagramEmbeds() ? ', and some of your own Instagram posts, shown with the official Instagram embed so they stay credited and linked to you' : '' }}. We don't take bookings or commission.
+The page sends {{ $wording['people'] }} straight to you: your phone number, address and directions{{ $listing->instagramEmbeds() ? ', and some of your own Instagram posts, shown with the official Instagram embed so they stay credited and linked to you' : '' }}. We don't take bookings or commission.
 
 **Claim your listing for free** to manage it yourself:
 
-- upload your own photos and menu
-- keep timings, prices and details up to date
+- {{ $wording['manage'] }}
+- keep {{ $wording['details'] }} and other details up to date
 - show a **Verified** badge on your page
 
 <x-mail::button :url="$claimUrl" color="success">
