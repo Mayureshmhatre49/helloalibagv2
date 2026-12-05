@@ -353,4 +353,25 @@ class ListingInviteTest extends TestCase
         $this->assertStringContainsString('not matched', (new ListingInboxAlert('review', null, $email))->render());
         $this->assertStringContainsString('claim it', (new ListingRestoredConfirmation($invite))->render());
     }
+
+    public function test_business_can_put_its_page_back_from_the_removal_page(): void
+    {
+        $invite = $this->sendInvite();
+        auth()->logout();
+        $this->post(route('listing.removal.destroy', $invite->token));
+
+        Mail::assertSent(ListingRemovedConfirmation::class, fn ($m) => str_contains($m->render(), 'Put my page back'));
+        $this->get($invite->removalUrl())->assertSee('Put my page back');
+
+        $this->followingRedirects()->post(route('listing.removal.restore', $invite->token))->assertSee('Your page is back');
+
+        $this->assertSame('approved', $this->listing->fresh()->status);
+        Mail::assertSent(ListingRestoredConfirmation::class);
+        Mail::assertSent(ListingInboxAlert::class, fn ($m) => $m->action === 'restored' && str_contains($m->render(), 'Put my page back'));
+
+        // A second press (or an admin-rejected listing) changes nothing.
+        $this->listing->forceFill(['status' => 'rejected', 'rejection_reason' => 'Closed permanently'])->save();
+        $this->post(route('listing.removal.restore', $invite->token));
+        $this->assertSame('rejected', $this->listing->fresh()->status);
+    }
 }
