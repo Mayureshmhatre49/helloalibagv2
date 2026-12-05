@@ -17,9 +17,19 @@
 
             <h1 class="text-2xl sm:text-3xl font-serif font-bold text-slate-900 mb-3">Your request has been sent</h1>
             <p class="text-slate-600 leading-relaxed max-w-md mx-auto">
-                We've passed your details straight to
-                <strong class="text-slate-900">{{ $listing->title }}</strong>.
-                They'll contact you directly to confirm.
+                @if($recipient === 'team')
+                    We've received your request for
+                    <strong class="text-slate-900">{{ $listing->title }}</strong>.
+                    The Hello Alibaug team will pass it on and put you in touch.
+                @elseif($recipient === 'business')
+                    We've emailed your request to
+                    <strong class="text-slate-900">{{ $listing->title }}</strong>.
+                    They'll reply to you directly.
+                @else
+                    We've passed your details straight to
+                    <strong class="text-slate-900">{{ $listing->title }}</strong>.
+                    They'll contact you directly to confirm.
+                @endif
             </p>
 
             {{-- The listing they contacted --}}
@@ -38,6 +48,28 @@
                     </p>
                 </div>
             </div>
+
+            {{-- Talk to them now --}}
+            @if($listing->phone || $listing->whatsapp)
+                <p class="text-sm text-slate-500 mt-6 mb-3">Prefer to talk now?</p>
+                <div class="flex flex-col sm:flex-row justify-center gap-3">
+                    @if($listing->phone)
+                        <a href="tel:{{ preg_replace('/[^0-9+]/', '', $listing->phone) }}"
+                           class="flex items-center justify-center gap-2 px-5 py-3 rounded-xl bg-primary/10 text-primary font-bold text-sm hover:bg-primary/20 transition-colors">
+                            <span class="material-symbols-outlined text-[18px]" aria-hidden="true">call</span>
+                            Call {{ $listing->phone }}
+                        </a>
+                    @endif
+                    @if($listing->whatsapp)
+                        <a href="https://wa.me/91{{ substr(preg_replace('/\D/', '', $listing->whatsapp), -10) }}?text={{ urlencode('Hi, I found ' . $listing->title . ' on Hello Alibaug and have just sent you an enquiry.') }}"
+                           target="_blank" rel="noopener"
+                           class="flex items-center justify-center gap-2 px-5 py-3 rounded-xl bg-[#25D366]/10 text-[#25D366] font-bold text-sm hover:bg-[#25D366]/20 transition-colors">
+                            <span class="material-symbols-outlined text-[18px]" aria-hidden="true">chat</span>
+                            WhatsApp
+                        </a>
+                    @endif
+                </div>
+            @endif
         </div>
 
         {{-- What happens next --}}
@@ -45,8 +77,12 @@
             <h2 class="text-sm font-bold text-slate-900 uppercase tracking-wider mb-5">What happens next</h2>
             <ol class="space-y-4">
                 @foreach ([
-                    ['mark_email_read', 'The owner has been notified', 'They received your request by email and in their dashboard the moment you sent it.'],
-                    ['schedule', 'They\'ll get back to you', 'Most owners reply within a day. Replies come to the email and phone number you gave.'],
+                    match ($recipient) {
+                        'team'     => ['mark_email_read', 'We\'ve got your request', 'The Hello Alibaug team will pass it to the business and help you get in touch.'],
+                        'business' => ['mark_email_read', 'The business has been emailed', 'We sent your request to the business\'s own email address the moment you sent it.'],
+                        default    => ['mark_email_read', 'The owner has been notified', 'They received your request by email and in their dashboard the moment you sent it.'],
+                    },
+                    ['schedule', 'They\'ll get back to you', 'Most businesses reply within a day. Replies come to the email and phone number you gave.'],
                     ['handshake', 'You arrange the details directly', 'Pricing, availability and payment are agreed between you and the business — Hello Alibaug doesn\'t take payment or commission.'],
                 ] as $i => [$icon, $heading, $body])
                     <li class="flex gap-4">
