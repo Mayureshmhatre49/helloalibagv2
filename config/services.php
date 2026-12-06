@@ -83,6 +83,14 @@ return [
             'enabled' => (bool) env('AI_LISTING_WRITER', true),
             'per_user_daily' => (int) env('AI_LISTING_WRITER_PER_USER_DAILY', 10),
         ],
+        // "Ask AI" chat for visitors, on every page. AI_SITE_ASSISTANT=false hides it.
+        // It has its own daily cap inside the site-wide one, so a busy day of
+        // chats can't use up the budget the listing writer needs.
+        'site_assistant' => [
+            'enabled' => (bool) env('AI_SITE_ASSISTANT', true),
+            'daily_budget_usd' => (float) env('AI_SITE_ASSISTANT_DAILY_USD', 0.30),
+            'per_visitor_daily' => (int) env('AI_SITE_ASSISTANT_PER_VISITOR_DAILY', 40),
+        ],
     ],
 
 ];

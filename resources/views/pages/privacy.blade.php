@@ -91,6 +91,7 @@
                 <tr><td><strong>Hosting provider</strong></td><td>Stores the site and database on our behalf.</td></tr>
                 <tr><td><strong>Email delivery provider</strong></td><td>Delivers transactional email and newsletters.</td></tr>
                 <tr><td><strong>Geoapify</strong></td><td>Address search and geocoding. When you search for an address in the location picker, the text you type is sent to Geoapify to return matching places.</td></tr>
+                <tr><td><strong>Anthropic (Claude AI)</strong></td><td>Powers the “Ask AI” chat and the listing writing assistant. When you use them, what you type (and, for the chat, the page you are on and the recent messages of that chat) is sent to Anthropic to produce the answer. We do not store the chat or link it to your account; we keep only a count of how much the AI was used. Please don't type personal details you don't want to share.</td></tr>
                 <tr><td><strong>OpenStreetMap</strong></td><td>Supplies map tiles. Your browser requests tiles directly from their servers when a map is displayed.</td></tr>
                 <tr><td><strong>Advertising &amp; analytics providers</strong></td><td>As described in sections 4 and 5.</td></tr>
                 <tr><td><strong>Legal authorities</strong></td><td>Where we are required by law, or to establish, exercise or defend legal claims.</td></tr>

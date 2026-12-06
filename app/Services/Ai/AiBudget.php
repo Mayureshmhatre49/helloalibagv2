@@ -12,9 +12,11 @@ use App\Models\AiUsage;
  */
 class AiBudget
 {
-    public function spentTodayUsd(): float
+    public function spentTodayUsd(?string $feature = null): float
     {
-        return (float) AiUsage::where('created_at', '>=', now()->startOfDay())->sum('cost_usd');
+        return (float) AiUsage::where('created_at', '>=', now()->startOfDay())
+            ->when($feature, fn ($q) => $q->where('feature', $feature))
+            ->sum('cost_usd');
     }
 
     public function spentThisMonthUsd(): float

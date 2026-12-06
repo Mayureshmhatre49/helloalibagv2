@@ -25,6 +25,12 @@ Route::post('/plans/{plan}/interest', [\App\Http\Controllers\SubscriptionControl
     ->middleware('throttle:5,1')
     ->name('subscription.interest');
 
+// "Ask AI" visitor chat (partials/floating-help). CSRF-protected; per-visitor
+// daily cap and spend caps are enforced in the controller/service.
+Route::post('/assistant/chat', [\App\Http\Controllers\AssistantController::class, 'chat'])
+    ->middleware('throttle:8,1')
+    ->name('assistant.chat');
+
 // WhatsApp / Call taps on a listing, sent by navigator.sendBeacon (partials/lead-beacon).
 // No CSRF token: beacons from cached pages can't carry a fresh one; the
 // controller checks the request came from our own pages instead.
