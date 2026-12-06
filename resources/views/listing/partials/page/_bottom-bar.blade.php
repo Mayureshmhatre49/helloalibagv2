@@ -13,12 +13,12 @@
         </div>
         <div class="flex items-center gap-2 flex-shrink-0">
             @if($telHref)
-                <a href="{{ $telHref }}" data-lead="call" aria-label="Call" class="flex items-center justify-center w-11 h-11 rounded-xl bg-primary/10 text-primary">
+                <a href="{{ $telHref }}" data-lead="call" data-lead-id="{{ $listing->id }}" aria-label="Call" class="flex items-center justify-center w-11 h-11 rounded-xl bg-primary/10 text-primary">
                     <span class="material-symbols-outlined text-[20px]" aria-hidden="true">call</span>
                 </a>
             @endif
             @if($waHref)
-                <a href="{{ $waHref }}" data-lead="whatsapp" target="_blank" rel="noopener" aria-label="WhatsApp"
+                <a href="{{ $waHref }}" data-lead="whatsapp" data-lead-id="{{ $listing->id }}" target="_blank" rel="noopener" aria-label="WhatsApp"
                    class="flex items-center justify-center w-11 h-11 rounded-xl bg-[#25D366]/10 text-[#25D366]">
                     <span class="material-symbols-outlined text-[20px]" aria-hidden="true">chat</span>
                 </a>

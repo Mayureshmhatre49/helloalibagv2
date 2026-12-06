@@ -18,7 +18,7 @@
 
             {{-- Call --}}
             @if($listing->phone)
-                <a href="{{ $telHref }}" data-lead="call"
+                <a href="{{ $telHref }}" data-lead="call" data-lead-id="{{ $listing->id }}"
                    class="flex items-center gap-2 px-4 py-2.5 rounded-xl bg-slate-100 text-slate-700 font-bold text-sm hover:bg-slate-200 transition-colors">
                     <span class="material-symbols-outlined text-[18px] text-primary" aria-hidden="true">call</span>
                     Call Now
@@ -27,7 +27,7 @@
 
             {{-- WhatsApp --}}
             @if($waHref)
-                <a href="{{ $waHref }}" data-lead="whatsapp" rel="noopener"
+                <a href="{{ $waHref }}" data-lead="whatsapp" data-lead-id="{{ $listing->id }}" rel="noopener"
                    target="_blank"
                    class="flex items-center gap-2 px-4 py-2.5 rounded-xl bg-[#25D366]/10 text-[#25D366] font-bold text-sm hover:bg-[#25D366]/20 transition-colors">
                     <span class="material-symbols-outlined text-[18px]" aria-hidden="true">chat</span>

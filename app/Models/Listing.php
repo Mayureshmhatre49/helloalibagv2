@@ -144,6 +144,11 @@ class Listing extends Model implements Auditable
         return $this->hasMany(ListingAttributeValue::class);
     }
 
+    public function leads(): HasMany
+    {
+        return $this->hasMany(ListingLead::class);
+    }
+
     public function images(): HasMany
     {
         return $this->hasMany(ListingImage::class)->orderBy('sort_order');

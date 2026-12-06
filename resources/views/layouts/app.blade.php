@@ -486,6 +486,7 @@
         </div>
     </footer>
 
+    @include('partials.lead-beacon')
     @include('partials.analytics', ['part' => 'body'])
     @stack('scripts')
 </body>

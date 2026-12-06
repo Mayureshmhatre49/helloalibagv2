@@ -6,6 +6,7 @@ use App\Models\Category;
 use App\Models\Inquiry;
 use App\Models\Listing;
 use App\Models\ListingClaim;
+use App\Models\ListingLead;
 use App\Models\ListingViewLog;
 use App\Models\MapApiUsageLog;
 use App\Models\NewsletterSubscriber;
@@ -69,10 +70,22 @@ class AdminOverview
             ->where('viewed_on', '<', $b->toDateString())
             ->sum('views'));
 
+        // WhatsApp / call taps recorded by our own beacon (counts without cookie consent).
+        $taps = fn (string $method) => $this->compare(fn ($a, $b) => ListingLead::where('method', $method)
+            ->where('created_at', '>=', $a)->where('created_at', '<', $b)->count());
+        $whatsapp = $taps('whatsapp');
+        $calls = $taps('call');
+        $total = $this->compare(fn ($a, $b) => Inquiry::where('created_at', '>=', $a)->where('created_at', '<', $b)->count()
+            + ListingLead::where('created_at', '>=', $a)->where('created_at', '<', $b)->count());
+
         return [
             'enquiries' => $enquiries,
+            'whatsapp' => $whatsapp,
+            'calls' => $calls,
+            'total' => $total,
             'views' => $views,
             'rate' => $views['value'] > 0 ? round($enquiries['value'] / $views['value'] * 100, 1) : null,
+            'total_rate' => $views['value'] > 0 ? round($total['value'] / $views['value'] * 100, 1) : null,
         ];
     }
 

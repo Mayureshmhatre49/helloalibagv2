@@ -93,6 +93,42 @@
         @endif
     </div>
 
+    {{-- Leads: WhatsApp / call taps (our own count, no cookies) + enquiries --}}
+    <div class="bg-white rounded-2xl border border-border-light p-6 mb-6" id="owner-leads">
+        <h3 class="text-sm font-bold text-text-main mb-1 flex items-center gap-2">
+            <span class="material-symbols-outlined text-primary text-[18px]">call</span>
+            Leads — Last 30 Days
+        </h3>
+        <p class="text-xs text-text-secondary mb-4">Taps on your listing's WhatsApp and Call buttons, plus enquiries sent through the form. A tap shows interest; we can't see whether the chat or call went ahead.</p>
+        @if($leadsByListing->isNotEmpty())
+            <div class="overflow-x-auto">
+                <table class="w-full text-sm">
+                    <thead>
+                        <tr class="text-left text-xs text-text-secondary border-b border-border-light">
+                            <th class="py-2 pr-3 font-semibold">Listing</th>
+                            <th class="py-2 px-3 font-semibold text-right">WhatsApp</th>
+                            <th class="py-2 px-3 font-semibold text-right">Calls</th>
+                            <th class="py-2 px-3 font-semibold text-right">Enquiries</th>
+                            <th class="py-2 pl-3 font-semibold text-right">Total</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach($leadsByListing as $row)
+                            <tr class="border-b border-border-light/60 last:border-0">
+                                <td class="py-2.5 pr-3 font-medium text-text-main">{{ $row['listing']->title }}</td>
+                                <td class="py-2.5 px-3 text-right tabular-nums">{{ number_format($row['whatsapp']) }}</td>
+                                <td class="py-2.5 px-3 text-right tabular-nums">{{ number_format($row['call']) }}</td>
+                                <td class="py-2.5 px-3 text-right tabular-nums">{{ number_format($row['enquiry']) }}</td>
+                                <td class="py-2.5 pl-3 text-right tabular-nums font-bold">{{ number_format($row['total']) }}</td>
+                            </tr>
+                        @endforeach
+                    </tbody>
+                </table>
+            </div>
+        @else
+            <p class="text-sm text-text-secondary py-4 text-center">No leads in the last 30 days yet. WhatsApp and call taps are counted from now on.</p>
+        @endif
+    </div>
 
     <div class="grid grid-cols-1 lg:grid-cols-2 gap-6 mb-6">
         {{-- Top Listing --}}
