@@ -9,7 +9,7 @@
             <span class="material-symbols-outlined text-4xl">storefront</span>
         </div>
         <h2 class="text-3xl font-serif font-bold text-slate-900 mb-4">Welcome to Hello Alibaug!</h2>
-        <p class="text-slate-500 mb-8 text-lg">You don't have any listings yet. Create your first listing to start reaching thousands of visitors.</p>
+        <p class="text-slate-500 mb-8 text-lg">You don't have any listings yet. Create your first listing to get your own page on Hello Alibaug.</p>
         <a href="{{ route('owner.onboarding.start') }}" class="inline-flex items-center gap-2 bg-primary hover:bg-primary/90 text-white px-8 py-4 rounded-xl font-bold transition-all shadow-lg shadow-primary/20 text-lg">
             <span class="material-symbols-outlined font-normal">add_circle</span>
             Add Your First Listing

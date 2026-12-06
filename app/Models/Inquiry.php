@@ -11,12 +11,14 @@ class Inquiry extends Model
         'listing_id', 'user_id', 'name', 'email', 'phone',
         'message', 'check_in', 'check_out', 'guests',
         'status', 'owner_reply', 'replied_at',
+        'consented_at', 'consent_version',
     ];
 
     protected $casts = [
         'check_in' => 'date',
         'check_out' => 'date',
         'replied_at' => 'datetime',
+        'consented_at' => 'datetime',
     ];
 
     public function listing(): BelongsTo

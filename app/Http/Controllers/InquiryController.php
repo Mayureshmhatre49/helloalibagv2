@@ -26,6 +26,7 @@ class InquiryController extends Controller
             'check_in' => 'nullable|date|after_or_equal:today',
             'check_out' => 'nullable|date|after:check_in',
             'guests' => 'nullable|integer|min:1|max:5000',
+            'consent' => 'accepted',
             'cf-turnstile-response' => [\Illuminate\Validation\Rule::requiredIf(fn () => filled(config('services.turnstile.secret_key'))), new \App\Rules\Captcha()],
         ]);
 
@@ -39,6 +40,8 @@ class InquiryController extends Controller
             'check_in' => $request->check_in,
             'check_out' => $request->check_out,
             'guests' => $request->guests,
+            'consented_at' => now(),
+            'consent_version' => config('legal.privacy_updated'),
         ]);
 
         // Email the listing owner — never let a mail failure break the submission.

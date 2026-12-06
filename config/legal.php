@@ -20,4 +20,10 @@ return [
 
     'contact_email' => env('LEGAL_CONTACT_EMAIL', 'hello@helloalibaug.com'),
 
+    // Date each policy was last changed. Shown on the page, and the privacy
+    // date is stored with every enquiry as the version the sender agreed to.
+    // Change it whenever the wording changes.
+    'privacy_updated' => '2026-12-06',
+    'terms_updated' => '2026-08-02',
+
 ];

@@ -8,6 +8,11 @@ class GuideController extends Controller
 {
     public function index()
     {
+        // No guides yet: send visitors to the blog rather than an empty page.
+        if (! Guide::published()->exists()) {
+            return redirect()->route('blog.index');
+        }
+
         $featured = Guide::published()
             ->featured()
             ->latest('published_at')

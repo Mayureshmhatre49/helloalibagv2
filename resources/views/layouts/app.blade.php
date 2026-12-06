@@ -123,9 +123,11 @@
                             </button>
                             <div x-show="moreOpen" x-transition style="display:none;"
                                  class="absolute left-1/2 -translate-x-1/2 mt-3 w-56 bg-white rounded-xl shadow-2xl border border-slate-100 py-2 z-50 origin-top">
+                                @if($hasGuides ?? true)
                                 <a href="{{ route('guides.index') }}" class="flex items-center gap-2.5 px-4 py-2.5 text-sm font-medium {{ request()->routeIs('guides.*') ? 'text-primary bg-primary/5' : 'text-slate-700 hover:bg-slate-50' }} transition-colors">
                                     <span class="material-symbols-outlined text-[18px] text-slate-400" aria-hidden="true">menu_book</span> Guides
                                 </a>
+                                @endif
                                 <a href="{{ route('blog.index') }}" class="flex items-center gap-2.5 px-4 py-2.5 text-sm font-medium {{ request()->routeIs('blog.*') ? 'text-primary bg-primary/5' : 'text-slate-700 hover:bg-slate-50' }} transition-colors">
                                     <span class="material-symbols-outlined text-[18px] text-slate-400" aria-hidden="true">article</span> Blog
                                 </a>
@@ -291,11 +293,13 @@
                         Map
                     </a>
                     @endif
+                    @if($hasGuides ?? true)
                     <a href="{{ route('guides.index') }}"
                         class="flex shrink-0 items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-semibold whitespace-nowrap transition-all {{ request()->routeIs('guides.*') ? 'bg-white/20 text-white backdrop-blur-md shadow-inner' : 'text-white/80 hover:bg-white/10 hover:text-white' }}">
                         <span class="material-symbols-outlined text-[14px]" aria-hidden="true">menu_book</span>
                         Guides
                     </a>
+                    @endif
                     <a href="{{ route('blog.index') }}"
                         class="flex shrink-0 items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-semibold whitespace-nowrap transition-all {{ request()->routeIs('blog.*') ? 'bg-white/20 text-white backdrop-blur-md shadow-inner' : 'text-white/80 hover:bg-white/10 hover:text-white' }}">
                         Blog
@@ -420,8 +424,12 @@
                         @if($mapEnabled ?? false)
                         <li><a href="{{ route('map.index') }}" class="hover:text-primary transition-colors">Explore on Map</a></li>
                         @endif
+                        @if(isset($navCategories) && $navCategories->contains('slug', 'events'))
                         <li><a href="{{ route('events.calendar') }}" class="hover:text-primary transition-colors">Events Calendar</a></li>
+                        @endif
+                        @if($hasGuides ?? true)
                         <li><a href="{{ route('guides.index') }}" class="hover:text-primary transition-colors">Travel Guides</a></li>
+                        @endif
                         <li><a href="{{ route('blog.index') }}" class="hover:text-primary transition-colors">Blog</a></li>
                         <li><a href="{{ route('weather.index') }}" class="hover:text-primary transition-colors">Weather & Best Time</a></li>
                         <li><a href="{{ route('page.how-to-reach') }}" class="hover:text-primary transition-colors">How to Reach</a></li>
