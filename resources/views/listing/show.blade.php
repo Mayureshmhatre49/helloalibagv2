@@ -64,3 +64,12 @@
 @include($template)
 
 @endsection
+
+@if(!($isPreview ?? false) && \App\Support\Analytics::shouldTrack())
+@push('scripts')
+<script>
+    window.haListing = @json(\App\Support\Analytics::listingParams($listing));
+    window.haTrack && window.haTrack('view_listing', window.haListing);
+</script>
+@endpush
+@endif

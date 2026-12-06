@@ -112,6 +112,8 @@ class PageController extends Controller
             \Illuminate\Support\Facades\Log::warning('Newsletter confirmation email failed to send: ' . $e->getMessage());
         }
 
+        \App\Support\Analytics::queue('newsletter_signup');
+
         return back()->with('newsletter_success', 'Almost there! Check your inbox to confirm your subscription.');
     }
 

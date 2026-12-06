@@ -54,6 +54,7 @@ class RegisteredUserController extends Controller
         ]);
 
         event(new Registered($user));
+        \App\Support\Analytics::queue('sign_up', ['method' => 'email', 'account_type' => $roleSlug]);
 
         try {
             Mail::to($user->email)->send(new WelcomeMail($user));

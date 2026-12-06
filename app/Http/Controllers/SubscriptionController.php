@@ -60,6 +60,8 @@ class SubscriptionController extends Controller
             'user_id' => $user?->id,
         ]);
 
+        \App\Support\Analytics::queue('plan_interest', ['plan' => $plan]);
+
         return back()->with('success', "Thanks! We'll email you as soon as the " . Subscription::$plans[$plan]['name'] . ' plan launches.');
     }
 

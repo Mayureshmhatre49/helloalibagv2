@@ -56,6 +56,7 @@
 
     @vite(['resources/css/app.css', 'resources/js/app.js'])
     @stack('styles')
+    @include('partials.analytics', ['part' => 'head'])
 </head>
 <body class="bg-background-light text-slate-900 font-display antialiased overflow-x-hidden">
     <a href="#main-content" class="sr-only focus:not-sr-only focus:fixed focus:top-2 focus:left-2 focus:z-[10000] focus:px-4 focus:py-2 focus:rounded-lg focus:bg-white focus:text-primary focus:font-semibold focus:shadow-lg">Skip to content</a>
@@ -467,6 +468,9 @@
                     <ul class="space-y-2.5 text-sm text-slate-400">
                         <li><a href="{{ route('page.privacy') }}" class="hover:text-primary transition-colors">Privacy Policy</a></li>
                         <li><a href="{{ route('page.terms') }}" class="hover:text-primary transition-colors">Terms of Service</a></li>
+                        @if(\App\Support\Analytics::shouldTrack())
+                        <li><button type="button" onclick="window.haCookieSettings && window.haCookieSettings()" class="hover:text-primary transition-colors">Cookie settings</button></li>
+                        @endif
                     </ul>
                 </div>
             </div>
@@ -482,6 +486,7 @@
         </div>
     </footer>
 
+    @include('partials.analytics', ['part' => 'body'])
     @stack('scripts')
 </body>
 </html>

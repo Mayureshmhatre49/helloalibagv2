@@ -50,6 +50,7 @@ class OnboardingController extends Controller
         ]);
 
         $request->session()->put('onboarding_category_id', $request->category_id);
+        \App\Support\Analytics::queue('list_business_start', ['listing_category' => Category::whereKey($request->category_id)->value('slug')]);
 
         return redirect()->route('owner.onboarding.wizard');
     }
@@ -201,6 +202,7 @@ class OnboardingController extends Controller
         $this->listingService->notifyAdminsOfSubmission($listing);
 
         $category = Category::find($request->category_id);
+        \App\Support\Analytics::queue('list_business_submit', ['listing_category' => $category?->slug]);
         $message = $category?->isPaid()
             ? "Your {$category->name} listing has been submitted. {$category->name} is a paid category — our team will contact you to arrange payment, and it goes live once an admin approves."
             : '🎉 Your listing has been submitted for review! Approval usually takes 24 hours.';
