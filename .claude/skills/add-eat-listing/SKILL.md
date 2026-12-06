@@ -21,6 +21,8 @@ Recommend yes or no to the user, with reasons, and wait for their choice. A good
 
 Skip chains/franchise outlets with nothing local about them, places with recent "closed" or hygiene complaints, and anything we would not happily send a friend to. Check it is not already listed: `Listing::where('title', 'like', '%name%')->get()` locally and on live.
 
+Confirm it really belongs in Eat using the `listing-categories` skill (for example, a private chef who cooks at villas is Services, a resort with a restaurant is Stay). If it belongs elsewhere, tell the user which category and why before going further. In the seed script, look the category up by slug (`Category::where('slug', 'eat')->value('id')`) rather than hard-coding the id.
+
 ## 2. Research the facts
 
 Use several public sources and cross-check: Zomato, Google Maps, Tripadvisor, District, Curly Tales, LBB, the business's own site and Instagram bio. Record which sources you used in the seed file's header comment. Collect:
