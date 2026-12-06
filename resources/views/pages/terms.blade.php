@@ -13,7 +13,7 @@
 @section('content')
 <div class="max-w-3xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
     <h1 class="text-3xl font-serif font-bold text-text-main mb-2">Terms of Service</h1>
-    <p class="text-sm text-slate-600 mb-8">Last updated: {{ now()->format('F Y') }}</p>
+    <p class="text-sm text-slate-600 mb-8">Last updated: {{ \Carbon\Carbon::parse(config('legal.terms_updated'))->format('j F Y') }}</p>
 
     <div class="prose prose-sm max-w-none text-slate-600 [&_h2]:text-text-main [&_h2]:text-lg [&_h2]:font-bold [&_h2]:mt-8 [&_h2]:mb-3 [&_h3]:text-text-main [&_h3]:text-base [&_h3]:font-bold [&_h3]:mt-5 [&_h3]:mb-2 [&_a]:text-primary hover:[&_a]:underline">
 

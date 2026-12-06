@@ -110,7 +110,7 @@ class ListingLayoutsTest extends TestCase
 
         $this->post(route('listing.inquiry.store', $l), [
             'name' => 'Asha', 'email' => 'asha@example.com', 'message' => 'Wedding for our family in February.',
-            'check_in' => now()->addMonth()->toDateString(), 'guests' => 350,
+            'check_in' => now()->addMonth()->toDateString(), 'guests' => 350, 'consent' => '1',
         ])->assertRedirect();
 
         $this->assertSame(350, (int) Inquiry::first()->guests);

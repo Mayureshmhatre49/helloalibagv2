@@ -46,7 +46,7 @@ class InquiryRoutingTest extends TestCase
     {
         return $this->followingRedirects()->post(route('listing.inquiry.store', $listing), [
             'name' => 'Asha Patil', 'email' => 'asha@example.com', 'phone' => '9876543210',
-            'message' => 'Hello, I would like a quote for a villa project.',
+            'message' => 'Hello, I would like a quote for a villa project.', 'consent' => '1',
         ]);
     }
 

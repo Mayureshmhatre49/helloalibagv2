@@ -41,12 +41,19 @@ class AppServiceProvider extends ServiceProvider
         // footer). Resolving them here means one cached lookup per request
         // instead of two DB queries on every single page view. Invalidated by
         // CategoryObserver, so the long TTL never serves stale categories.
+        // Categories with no approved listings are left out of the menus, so
+        // visitors never land on an empty "No listings found" page from the nav.
         View::composer('layouts.app', function ($view) {
             $view->with('navCategories', Cache::remember(
                 Category::NAV_CACHE_KEY,
                 now()->addDay(),
-                fn () => Category::where('is_active', true)->orderBy('sort_order')->get()
+                fn () => Category::where('is_active', true)
+                    ->withCount(['listings' => fn ($q) => $q->where('status', 'approved')])
+                    ->orderBy('sort_order')->get()
+                    ->filter(fn ($c) => $c->listings_count > 0)->values()
             ));
+            $view->with('hasGuides', Cache::remember('nav.has_guides', now()->addMinutes(10),
+                fn () => \App\Models\Guide::published()->exists()));
             $view->with('mapEnabled', app(MapApiService::class)->isEnabled());
         });
     }

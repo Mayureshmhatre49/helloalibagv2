@@ -13,7 +13,7 @@
 @section('content')
 <div class="max-w-3xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
     <h1 class="text-3xl font-serif font-bold text-text-main mb-2">Privacy Policy</h1>
-    <p class="text-sm text-slate-600 mb-8">Last updated: {{ now()->format('F Y') }}</p>
+    <p class="text-sm text-slate-600 mb-8">Last updated: {{ \Carbon\Carbon::parse(config('legal.privacy_updated'))->format('j F Y') }}</p>
 
     <div class="prose prose-sm max-w-none text-slate-600 [&_h2]:text-text-main [&_h2]:text-lg [&_h2]:font-bold [&_h2]:mt-8 [&_h2]:mb-3 [&_h3]:text-text-main [&_h3]:text-base [&_h3]:font-bold [&_h3]:mt-5 [&_h3]:mb-2 [&_a]:text-primary hover:[&_a]:underline [&_table]:text-xs [&_th]:text-left [&_th]:font-bold [&_th]:text-text-main [&_th]:py-2 [&_td]:py-2 [&_td]:align-top [&_td]:border-t [&_td]:border-slate-100">
 
@@ -81,7 +81,7 @@
             <thead><tr><th>Recipient</th><th>What &amp; why</th></tr></thead>
             <tbody>
                 <tr><td><strong>Publicly on the site</strong></td><td>Listing details you submit — including business name, address, map location, phone, email and photos — are published deliberately, so customers can find and contact you. Do not enter personal contact details you do not want visible.</td></tr>
-                <tr><td><strong>Listing owners</strong></td><td>When you send an inquiry or booking request, your name, email, phone and message are sent to that listing's owner so they can respond.</td></tr>
+                <tr><td><strong>Listing owners</strong></td><td>When you send an inquiry or booking request, your name, email, phone and message are sent to that listing's owner so they can respond. If the business has not claimed its page yet, we pass the inquiry to the business's own published email. You agree to this with a tick box on the form, and we record when you did so with the inquiry.</td></tr>
                 <tr><td><strong>Hosting provider</strong></td><td>Stores the site and database on our behalf.</td></tr>
                 <tr><td><strong>Email delivery provider</strong></td><td>Delivers transactional email and newsletters.</td></tr>
                 <tr><td><strong>Geoapify</strong></td><td>Address search and geocoding. When you search for an address in the location picker, the text you type is sent to Geoapify to return matching places.</td></tr>

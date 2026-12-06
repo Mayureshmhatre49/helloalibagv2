@@ -2,7 +2,7 @@
 @section('title', 'Alibaug Villas, Restaurants, Ferry Timings & Things to Do')
 @section('meta_desc', 'Discover curated stays, premium real estate, dining, events and local experiences in Alibaug. Hello Alibaug is your gateway to coastal luxury.')
 
-@section('meta_description', 'Alibaug\'s local marketplace for villas & stays, restaurants, experiences, events and real estate. Browse verified listings and plan your Alibaug trip.')
+@section('meta_description', 'Alibaug\'s curated local guide to villas, restaurants and local businesses, with ferry timings, beaches and travel tips to plan your trip.')
 
 @section('jsonld')
 @include('partials.schema.website')
@@ -39,7 +39,7 @@
 
         {{-- Eyebrow label --}}
         <div class="text-white/90 text-xs font-bold mb-5 tracking-wider uppercase">
-            Alibaug's #1 Local Marketplace
+            Alibaug's Curated Local Guide
         </div>
 
         <h1 class="font-serif text-4xl sm:text-5xl md:text-6xl font-bold text-white mb-4 drop-shadow-lg leading-tight max-w-3xl">
@@ -118,7 +118,7 @@
                 <span class="material-symbols-outlined text-primary text-[18px]" style="font-variation-settings:'FILL' 1">verified</span>
             </div>
             <div>
-                <p class="text-sm font-bold text-slate-900 leading-none">{{ $totalListings > 0 ? $totalListings . '+' : 'All' }} Listings</p>
+                <p class="text-sm font-bold text-slate-900 leading-none">{{ $totalListings }} {{ Str::plural('Listing', $totalListings) }}</p>
                 <p class="text-[11px] text-slate-500 mt-0.5">Verified & curated</p>
             </div>
         </div>
@@ -127,7 +127,7 @@
                 <span class="material-symbols-outlined text-emerald-600 text-[18px]" style="font-variation-settings:'FILL' 1">location_on</span>
             </div>
             <div>
-                <p class="text-sm font-bold text-slate-900 leading-none">{{ $totalAreas }}+ Areas</p>
+                <p class="text-sm font-bold text-slate-900 leading-none">{{ $totalAreas }} Areas</p>
                 <p class="text-[11px] text-slate-500 mt-0.5">Across the coast</p>
             </div>
         </div>
@@ -319,7 +319,7 @@ $catConfig = [
                     Find Your Coastal<br>Dream Home
                 </h2>
                 <p class="text-slate-300 text-sm sm:text-base mb-8 leading-relaxed max-w-md">
-                    Exclusive access to Alibaug's most coveted land parcels and luxury villas. Whether a vacation retreat or a long-term investment — our local experts guide you every step.
+                    Thinking of a home in Alibaug? Find the local builders, interior firms and property advisers who know the area, and contact them directly. Hello Alibaug introduces you; it does not sell property or give legal advice.
                 </p>
                 <div class="flex flex-col sm:flex-row gap-3">
                     <a href="{{ route('category.show', 'real-estate') }}"
@@ -328,13 +328,13 @@ $catConfig = [
                     </a>
                     <a href="{{ route('page.contact') }}"
                        class="border border-slate-500 hover:border-white text-white px-7 py-3 rounded-xl font-bold transition-all text-center text-sm">
-                        Talk to an Expert
+                        Ask Us a Question
                     </a>
                 </div>
 
                 {{-- Feature list --}}
                 <div class="mt-8 grid grid-cols-2 gap-3">
-                    @foreach(['Verified land records','Local legal guidance','Coastal zoning expertise','Transparent pricing'] as $f)
+                    @foreach(['Local builders and interior firms','Contact them directly','No fee to enquire','Check MahaRERA before you buy'] as $f)
                     <div class="flex items-center gap-2 text-sm text-slate-300">
                         <span class="material-symbols-outlined text-emerald-400 text-[16px]" style="font-variation-settings:'FILL' 1">check_circle</span>
                         {{ $f }}
@@ -594,7 +594,7 @@ $catConfig = [
         </div>
         <h2 class="text-2xl sm:text-4xl font-serif font-bold text-slate-900 mb-4">Own a piece of paradise?</h2>
         <p class="text-sm sm:text-lg text-slate-600 mb-8 max-w-xl mx-auto leading-relaxed">
-            Join our exclusive network of premium stays, restaurants, and real estate listings. Reach thousands of travellers and buyers — for free.
+            Join a small, hand-picked guide to Alibaug's best stays, restaurants and local businesses. Get your own page and enquiries sent straight to you — free while we grow.
         </p>
         <div class="flex flex-col sm:flex-row items-center justify-center gap-3">
             <a href="{{ auth()->guest() ? route('subscription.plans') : ((auth()->user()->isOwner() || auth()->user()->isAdmin()) ? route('owner.dashboard') : route('subscription.plans')) }}"

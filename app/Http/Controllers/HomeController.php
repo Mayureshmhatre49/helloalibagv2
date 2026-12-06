@@ -17,7 +17,9 @@ class HomeController extends Controller
 
     public function index()
     {
-        $categories      = $this->categoryService->getCategoryWithCounts();
+        // Only categories that have something to show.
+        $categories      = $this->categoryService->getCategoryWithCounts()
+            ->filter(fn ($c) => $c->listings_count > 0)->values();
         $featuredListings = $this->listingService->getFeaturedListings(8);
         $featuredListings->loadCount('approvedReviews');
 

@@ -20,6 +20,19 @@
     @endif
 </div>
 
+{{-- When the page was checked and last changed, so visitors can judge how current it is. --}}
+<p class="flex flex-wrap items-center gap-x-3 gap-y-1 mt-2 text-xs text-slate-500">
+    @if($listing->is_verified && $listing->verified_at)
+        <span class="inline-flex items-center gap-1 text-primary font-semibold">
+            <span class="material-symbols-outlined text-[15px]" style="font-variation-settings:'FILL' 1" aria-hidden="true">verified</span>
+            Verified by Hello Alibaug on {{ $listing->verified_at->timezone('Asia/Kolkata')->format('j M Y') }}
+        </span>
+    @endif
+    @if($listing->updated_at)
+        <span>Details last updated {{ $listing->updated_at->timezone('Asia/Kolkata')->format('j M Y') }}</span>
+    @endif
+</p>
+
 @if(! empty($chips))
     <div class="flex flex-wrap gap-2.5 mt-5">
         @foreach($chips as $chip)
