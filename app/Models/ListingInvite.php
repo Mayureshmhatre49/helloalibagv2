@@ -30,8 +30,13 @@ class ListingInvite extends Model
     /** Short code for the subject line, e.g. HA-7K3Q9P (no 0/O/1/I to misread). */
     public static function newRef(): string
     {
+        $alphabet = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+
         do {
-            $ref = 'HA-' . substr(str_shuffle(str_repeat('ABCDEFGHJKLMNPQRSTUVWXYZ23456789', 3)), 0, 6);
+            $ref = 'HA-';
+            for ($i = 0; $i < 6; $i++) {
+                $ref .= $alphabet[random_int(0, strlen($alphabet) - 1)];
+            }
         } while (self::where('ref', $ref)->exists());
 
         return $ref;

@@ -60,6 +60,13 @@ return [
     'asset_url' => env('ASSET_URL'),
 
     /*
+    | Proxies (e.g. the CDN in front of the site) whose X-Forwarded-* headers
+    | are believed. Comma-separated IPs/CIDRs; empty means trust no proxy, so
+    | a client cannot spoof its IP to dodge rate limits.
+    */
+    'trusted_proxies' => env('TRUSTED_PROXIES'),
+
+    /*
     |--------------------------------------------------------------------------
     | Application Timezone
     |--------------------------------------------------------------------------

@@ -19,11 +19,12 @@ class ListingService
     public function getApprovedListings(array $filters = [], int $perPage = 12): LengthAwarePaginator
     {
         $query = Listing::approved()
-            ->with(['category', 'area', 'images', 'amenities', 'creator']);
+            ->with(['category', 'area', 'images', 'amenities', 'creator'])
+            ->withCount('approvedReviews')->withAvg('approvedReviews', 'rating');
 
         $this->applyFilters($query, $filters);
 
-        return $query->latest()->paginate($perPage)->withQueryString();
+        return $query->paginate($perPage)->withQueryString();
     }
 
     public function getFeaturedListings(int $limit = 8)
@@ -46,7 +47,7 @@ class ListingService
 
         $this->applyFilters($query, $filters);
 
-        return $query->latest()->paginate($perPage)->withQueryString();
+        return $query->paginate($perPage)->withQueryString();
     }
 
     public function getListingBySlug(string $slug): ?Listing
@@ -275,6 +276,54 @@ class ListingService
         }
     }
 
+    /**
+     * Which of title / category / description an owner edit materially
+     * changed (ignoring case and whitespace-only differences). Returns labels
+     * such as ['title', 'description']; empty when nothing material changed.
+     */
+    public function materialContentChanges(array $before, Listing $after): array
+    {
+        $norm = fn ($text) => mb_strtolower(trim(preg_replace('/\s+/u', ' ', strip_tags((string) $text))));
+
+        $changes = [];
+        if ($norm($before['title'] ?? '') !== $norm($after->title)) {
+            $changes[] = 'title';
+        }
+        if ((int) ($before['category_id'] ?? 0) !== (int) $after->category_id) {
+            $changes[] = 'category';
+        }
+        if ($norm($before['description'] ?? '') !== $norm($after->description)) {
+            $changes[] = 'description';
+        }
+
+        return $changes;
+    }
+
+    /**
+     * Tell every admin (in-app bell) that an owner changed the content of a
+     * listing that is live. The listing stays approved; this is a heads-up so
+     * an admin can check the new wording after the fact.
+     */
+    public function notifyAdminsOfLiveEdit(Listing $listing, User $owner, array $changedFields): void
+    {
+        $admins = User::whereHas('role', fn ($q) => $q->where('slug', 'admin'))->get();
+
+        foreach ($admins as $admin) {
+            try {
+                \App\Models\UserNotification::create([
+                    'user_id' => $admin->id,
+                    'type' => 'listing_edited',
+                    'title' => 'Live Listing Edited',
+                    'message' => $owner->name . ' edited "' . $listing->title . '": ' . implode('/', $changedFields) . ' changed.',
+                    'data' => ['listing_id' => $listing->id, 'changed' => $changedFields],
+                    'action_url' => route('admin.listings.edit', $listing),
+                ]);
+            } catch (\Throwable $e) {
+                \Illuminate\Support\Facades\Log::warning('Admin listing-edit notification failed: ' . $e->getMessage());
+            }
+        }
+    }
+
     public function getUserListings(User $user, ?string $status = null, int $perPage = 10): LengthAwarePaginator
     {
         $query = Listing::where('created_by', $user->id)
@@ -287,8 +336,73 @@ class ListingService
         return $query->latest()->paginate($perPage);
     }
 
+    /** Sort options the public listing pages accept. */
+    public const SORTS = ['newest', 'price_asc', 'price_desc', 'rating', 'popular'];
+
+    /**
+     * Coerce raw query-string filters into the types the queries (and the
+     * filter forms that echo them back) expect, so a hand-edited or junk URL
+     * like ?amenities=abc or ?category_id[]=1 is ignored instead of a 500.
+     */
+    public static function sanitizeFilters(array $filters): array
+    {
+        $id = fn ($v) => (is_scalar($v) && ctype_digit((string) $v) && (int) $v > 0) ? (int) $v : null;
+        $num = fn ($v) => (is_scalar($v) && is_numeric($v) && $v >= 0) ? $v + 0 : null;
+        $str = fn ($v) => is_string($v) ? trim($v) : '';
+        $ids = function ($v) use ($id) {
+            if (is_string($v)) {
+                $v = explode(',', $v);
+            }
+            if (!is_array($v)) {
+                return [];
+            }
+
+            return array_values(array_unique(array_filter(array_map($id, $v))));
+        };
+
+        $clean = [];
+        foreach ($filters as $key => $value) {
+            $clean[$key] = match ($key) {
+                'search', 'q' => $str($value),
+                'category_id', 'area_id' => $id($value),
+                'min_price', 'max_price' => $num($value),
+                'amenities', 'tags' => $ids($value),
+                'sort' => in_array($value, self::SORTS, true) ? $value : null,
+                'verified_only' => is_scalar($value) && filter_var($value, FILTER_VALIDATE_BOOLEAN) ? 1 : null,
+                default => is_scalar($value) ? $value : null,
+            };
+        }
+
+        return array_filter($clean, fn ($v) => $v !== null && $v !== '' && $v !== []);
+    }
+
+    /**
+     * Featured listings first, then the visitor's chosen sort. "rating" is
+     * the average approved review rating (unrated listings last), "popular"
+     * is page views. Expects withAvg('approvedReviews', 'rating') on the query.
+     */
+    public static function applySort(Builder $query, ?string $sort): void
+    {
+        $query->orderByDesc('is_featured');
+
+        match ($sort) {
+            'price_asc' => $query->orderBy('price', 'asc'),
+            'price_desc' => $query->orderBy('price', 'desc'),
+            'rating' => $query->orderByRaw('approved_reviews_avg_rating IS NULL')
+                ->orderByDesc('approved_reviews_avg_rating')
+                ->orderByDesc('approved_reviews_count'),
+            'popular' => $query->orderByDesc('views_count'),
+            default => null,
+        };
+
+        // Newest as the final tie-break, with id for a stable page order.
+        $query->latest()->orderByDesc('id');
+    }
+
     protected function applyFilters(Builder $query, array $filters): void
     {
+        $filters = self::sanitizeFilters($filters);
+
         if (!empty($filters['search'])) {
             $query->search($filters['search']);
         }
@@ -315,14 +429,6 @@ class ListingService
             });
         }
 
-        if (!empty($filters['sort'])) {
-            match ($filters['sort']) {
-                'price_asc' => $query->orderBy('price', 'asc'),
-                'price_desc' => $query->orderBy('price', 'desc'),
-                'rating' => $query->orderBy('views_count', 'desc'),
-                'newest' => $query->latest(),
-                default => $query->latest(),
-            };
-        }
+        self::applySort($query, $filters['sort'] ?? null);
     }
 }

@@ -48,6 +48,16 @@ class ProfileController extends Controller
 
         $user = $request->user();
 
+        // Deleting the account would cascade-delete every listing it owns.
+        $listingCount = $user->listings()->count();
+        if ($listingCount > 0) {
+            return back()->withErrors([
+                'listings' => "Your account still owns {$listingCount} listing" . ($listingCount === 1 ? '' : 's')
+                    . '. Please delete ' . ($listingCount === 1 ? 'it' : 'them') . ' from your dashboard first, or contact support to transfer '
+                    . ($listingCount === 1 ? 'it' : 'them') . ' to someone else.',
+            ], 'userDeletion');
+        }
+
         Auth::logout();
 
         $user->delete();

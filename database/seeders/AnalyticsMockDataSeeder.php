@@ -12,6 +12,11 @@ class AnalyticsMockDataSeeder extends Seeder
      */
     public function run(): void
     {
+        // Creates fake users and leads: never on the live site.
+        if (app()->environment('production')) {
+            throw new \RuntimeException('AnalyticsMockDataSeeder refuses to run in production.');
+        }
+
         // Generate past 6 months of data
         for ($i = 0; $i < 40; $i++) {
             $date = now()->subDays(rand(1, 180));

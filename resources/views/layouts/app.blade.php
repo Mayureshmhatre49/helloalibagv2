@@ -330,7 +330,7 @@
                 <form action="{{ route('search') }}" method="GET" class="max-w-[1280px] mx-auto flex flex-col sm:flex-row gap-3">
                     <div class="relative flex-1 bg-white rounded-xl shadow-inner overflow-hidden flex items-center h-12 sm:h-14">
                         <span class="material-symbols-outlined absolute left-4 text-primary/60 text-[24px]" aria-hidden="true">search</span>
-                        <input type="text" name="q" value="{{ request('q') }}" placeholder="Search villas, restaurants, experiences..."
+                        <input type="text" name="q" value="{{ is_string(request('q')) ? request('q') : '' }}" placeholder="Search villas, restaurants, experiences..."
                             class="w-full h-full pl-12 pr-4 text-sm sm:text-base border-0 focus:ring-0 outline-none placeholder:text-slate-500 text-slate-900 font-medium">
                     </div>
                     <button type="submit" class="bg-[#e8831a] hover:bg-[#d06b10] transition-colors shadow-lg shadow-orange-900/30 text-white px-8 h-12 sm:h-14 rounded-xl text-base font-bold flex shrink-0 items-center justify-center gap-2">

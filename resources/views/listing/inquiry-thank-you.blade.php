@@ -54,14 +54,14 @@
                 <p class="text-sm text-slate-500 mt-6 mb-3">Prefer to talk now?</p>
                 <div class="flex flex-col sm:flex-row justify-center gap-3">
                     @if($listing->phone)
-                        <a href="tel:{{ preg_replace('/[^0-9+]/', '', $listing->phone) }}"
+                        <a href="tel:{{ preg_replace('/[^0-9+]/', '', $listing->phone) }}" data-lead="call" data-lead-listing="{{ $listing->title }}"
                            class="flex items-center justify-center gap-2 px-5 py-3 rounded-xl bg-primary/10 text-primary font-bold text-sm hover:bg-primary/20 transition-colors">
                             <span class="material-symbols-outlined text-[18px]" aria-hidden="true">call</span>
                             Call {{ $listing->phone }}
                         </a>
                     @endif
                     @if($listing->whatsapp)
-                        <a href="https://wa.me/91{{ substr(preg_replace('/\D/', '', $listing->whatsapp), -10) }}?text={{ urlencode('Hi, I found ' . $listing->title . ' on Hello Alibaug and have just sent you an enquiry.') }}"
+                        <a href="https://wa.me/91{{ substr(preg_replace('/\D/', '', $listing->whatsapp), -10) }}?text={{ urlencode('Hi, I found ' . $listing->title . ' on Hello Alibaug and have just sent you an enquiry.') }}" data-lead="whatsapp" data-lead-listing="{{ $listing->title }}"
                            target="_blank" rel="noopener"
                            class="flex items-center justify-center gap-2 px-5 py-3 rounded-xl bg-[#25D366]/10 text-[#25D366] font-bold text-sm hover:bg-[#25D366]/20 transition-colors">
                             <span class="material-symbols-outlined text-[18px]" aria-hidden="true">chat</span>

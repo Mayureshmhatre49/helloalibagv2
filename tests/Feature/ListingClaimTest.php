@@ -117,16 +117,28 @@ class ListingClaimTest extends TestCase
         $this->assertDatabaseCount('listing_claims', 0);
     }
 
-    public function test_second_claim_is_blocked_while_one_is_pending(): void
+    public function test_same_user_cannot_send_a_second_pending_claim(): void
     {
         $this->actingAs($this->member)->post(route('listing.claim.store', $this->listing), $this->validClaim());
 
-        $other = User::factory()->create(['role_id' => $this->member->role_id]);
-        $this->actingAs($other)
+        $this->actingAs($this->member)
             ->post(route('listing.claim.store', $this->listing), $this->validClaim())
             ->assertSessionHasErrors('claim');
 
         $this->assertDatabaseCount('listing_claims', 1);
+    }
+
+    public function test_another_users_pending_claim_does_not_block_a_new_claim(): void
+    {
+        $this->actingAs($this->member)->post(route('listing.claim.store', $this->listing), $this->validClaim());
+
+        $other = User::factory()->create(['role_id' => $this->member->role_id]);
+        $this->actingAs($other)->get(route('listing.claim', $this->listing))->assertOk()->assertSee('Send claim');
+        $this->actingAs($other)
+            ->post(route('listing.claim.store', $this->listing), $this->validClaim())
+            ->assertSessionHasNoErrors();
+
+        $this->assertDatabaseCount('listing_claims', 2);
     }
 
     public function test_owner_created_or_verified_listings_cannot_be_claimed(): void
@@ -168,7 +180,7 @@ class ListingClaimTest extends TestCase
         $this->assertFalse($listing->isClaimable());
     }
 
-    public function test_owner_edit_keeps_claim_badge_but_goes_back_to_review(): void
+    public function test_owner_edit_keeps_claim_badge_and_stays_live(): void
     {
         $this->actingAs($this->member)->post(route('listing.claim.store', $this->listing), $this->validClaim());
         app(\App\Services\ListingClaimService::class)->approve(ListingClaim::firstOrFail(), $this->admin);
@@ -180,8 +192,10 @@ class ListingClaimTest extends TestCase
             ])
             ->assertSessionHasNoErrors();
 
+        // A live listing stays live when its owner edits it (admins are told
+        // about the new wording instead), and the claim badge survives.
         $listing = $this->listing->fresh();
-        $this->assertSame('pending', $listing->status);
+        $this->assertSame('approved', $listing->status);
         $this->assertTrue($listing->is_verified);
     }
 

@@ -24,7 +24,7 @@ class ListingClaimController extends Controller
             'listing'      => $listing,
             'myClaim'      => $myClaim,
             'claimable'    => $listing->isClaimable(),
-            'pendingOther' => ! $myClaim?->isPending() && $listing->hasPendingClaim(),
+            // Another person's pending claim no longer blocks this one (nor is it revealed).
             'roles'        => ListingClaim::ROLES,
         ]);
     }

@@ -90,7 +90,7 @@ Route::middleware(['auth', 'role:owner,admin'])->prefix('onboarding')->name('own
     Route::get('/wizard', [\App\Http\Controllers\Owner\OnboardingController::class, 'wizard'])->name('wizard');
     Route::post('/submit', [\App\Http\Controllers\Owner\OnboardingController::class, 'submit'])->name('submit');
     Route::post('/ai-write', \App\Http\Controllers\Owner\ListingWriterController::class)
-        ->middleware('throttle:6,1')->name('ai-write');
+        ->middleware(['verified', 'throttle:6,1'])->name('ai-write');
 });
 
 // Owner Dashboard Routes
@@ -329,7 +329,8 @@ Route::get('/privacy-policy', [\App\Http\Controllers\PageController::class, 'pri
 Route::get('/terms-of-service', [\App\Http\Controllers\PageController::class, 'terms'])->name('page.terms');
 Route::post('/newsletter/subscribe', [\App\Http\Controllers\PageController::class, 'newsletterSubscribe'])->middleware('throttle:3,1')->name('newsletter.subscribe');
 Route::get('/newsletter/confirm/{token}', [\App\Http\Controllers\PageController::class, 'newsletterConfirm'])->name('newsletter.confirm');
-Route::get('/newsletter/unsubscribe/{token}', [\App\Http\Controllers\PageController::class, 'newsletterUnsubscribe'])->name('newsletter.unsubscribe');
+Route::get('/newsletter/unsubscribe/{token}', [\App\Http\Controllers\PageController::class, 'newsletterUnsubscribeConfirm'])->name('newsletter.unsubscribe');
+Route::post('/newsletter/unsubscribe/{token}', [\App\Http\Controllers\PageController::class, 'newsletterUnsubscribe'])->middleware('throttle:10,1')->name('newsletter.unsubscribe.confirm');
 Route::get('/emergency', [\App\Http\Controllers\PageController::class, 'emergency'])->name('page.emergency');
 Route::get('/local-markets', [\App\Http\Controllers\PageController::class, 'localMarkets'])->name('page.local-markets');
 Route::get('/how-to-reach', [\App\Http\Controllers\PageController::class, 'howToReach'])->name('page.how-to-reach');

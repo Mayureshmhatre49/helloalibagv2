@@ -14,6 +14,8 @@ use Illuminate\Support\Str;
  *  - the reply is matched to an invite (Message-ID it replies to, or the
  *    [HA-XXXXXX] reference in the subject or body);
  *  - it comes from the exact address the invite was sent to;
+ *  - our mail host authenticated that address (DMARC pass, or DKIM pass for
+ *    the From domain), so a forged From header can't take a listing down;
  *  - the reply's own text (quoted history removed) clearly asks for removal
  *    and doesn't say "don't remove".
  * Puts a listing back automatically when the same address, after the
@@ -62,6 +64,7 @@ class ReplyProcessor
 
         $fromInvited = $invite
             && $email->from === strtolower($invite->email)
+            && $email->senderAuthenticated()
             && ! $this->isAutoReply($email);
 
         $action = match (true) {

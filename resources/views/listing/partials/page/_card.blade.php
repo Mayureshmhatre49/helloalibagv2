@@ -106,12 +106,12 @@
                     <span class="text-sm font-semibold text-slate-700">Prefer to talk?</span>
                     <div class="flex gap-2">
                         @if($telHref)
-                            <a href="{{ $telHref }}" aria-label="Call" class="w-10 h-10 rounded-full bg-primary/10 text-primary hover:bg-primary/20 flex items-center justify-center">
+                            <a href="{{ $telHref }}" data-lead="call" aria-label="Call" class="w-10 h-10 rounded-full bg-primary/10 text-primary hover:bg-primary/20 flex items-center justify-center">
                                 <span class="material-symbols-outlined text-[19px]" aria-hidden="true">call</span>
                             </a>
                         @endif
                         @if($waHref)
-                            <a href="{{ $waHref }}" target="_blank" rel="noopener" aria-label="WhatsApp"
+                            <a href="{{ $waHref }}" data-lead="whatsapp" target="_blank" rel="noopener" aria-label="WhatsApp"
                                class="w-10 h-10 rounded-full bg-[#25D366]/10 text-[#25D366] hover:bg-[#25D366]/20 flex items-center justify-center">
                                 <span class="material-symbols-outlined text-[19px]" aria-hidden="true">chat</span>
                             </a>

@@ -16,7 +16,11 @@ class LocalizeListingImages extends Command
 
     protected $description = 'Download externally-hotlinked listing images into local public storage and repoint the DB path.';
 
-    private const ALLOWED_EXT = ['jpg', 'jpeg', 'png', 'webp', 'gif', 'avif'];
+    // Detected type of the downloaded bytes => extension it is saved with.
+    private const IMAGE_MIMES = [
+        'image/jpeg' => 'jpg', 'image/png' => 'png', 'image/webp' => 'webp',
+        'image/gif' => 'gif', 'image/avif' => 'avif',
+    ];
 
     public function handle(): int
     {
@@ -63,11 +67,20 @@ class LocalizeListingImages extends Command
                     continue;
                 }
 
-                $ext = $this->extensionFor($url, $response->header('Content-Type'));
+                // Trust the bytes, not the URL or Content-Type: only save real images.
+                $body = $response->body();
+                $mime = (new \finfo(FILEINFO_MIME_TYPE))->buffer($body) ?: '';
+                if (! isset(self::IMAGE_MIMES[$mime])) {
+                    $this->warn("  ✗ #{$image->id} not an image ({$mime}) — {$url}");
+                    $failed++;
+                    continue;
+                }
+
+                $ext = self::IMAGE_MIMES[$mime];
                 $dir = 'listings/' . $image->listing_id;
                 $filename = $dir . '/' . Str::random(20) . '.' . $ext;
 
-                Storage::disk('public')->put($filename, $response->body());
+                Storage::disk('public')->put($filename, $body);
 
                 $image->update(['path' => $filename]);
                 $this->line("  ✓ #{$image->id} → storage/{$filename}");
@@ -86,24 +99,5 @@ class LocalizeListingImages extends Command
         }
 
         return $failed > 0 && $ok === 0 ? self::FAILURE : self::SUCCESS;
-    }
-
-    /**
-     * Pick a safe file extension from the URL, falling back to the response Content-Type.
-     */
-    private function extensionFor(string $url, ?string $contentType): string
-    {
-        $ext = strtolower(pathinfo(parse_url($url, PHP_URL_PATH) ?? '', PATHINFO_EXTENSION));
-        if (in_array($ext, self::ALLOWED_EXT, true)) {
-            return $ext === 'jpeg' ? 'jpg' : $ext;
-        }
-
-        $map = [
-            'image/jpeg' => 'jpg', 'image/jpg' => 'jpg', 'image/png' => 'png',
-            'image/webp' => 'webp', 'image/gif' => 'gif', 'image/avif' => 'avif',
-        ];
-        $type = strtolower(trim(explode(';', (string) $contentType)[0]));
-
-        return $map[$type] ?? 'jpg';
     }
 }
