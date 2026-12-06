@@ -27,14 +27,14 @@
                     <p class="text-xs font-semibold text-slate-500 uppercase tracking-wide mb-3">Contact the restaurant</p>
                     <div class="space-y-2.5">
                         @if($listing->phone)
-                            <a href="tel:{{ preg_replace('/[^0-9+]/', '', $listing->phone) }}" data-lead="call"
+                            <a href="tel:{{ preg_replace('/[^0-9+]/', '', $listing->phone) }}" data-lead="call" data-lead-id="{{ $listing->id }}"
                                class="w-full flex items-center justify-center gap-2 bg-slate-900 hover:bg-slate-800 text-white py-3 rounded-xl text-sm font-bold transition-colors shadow-md">
                                 <span class="material-symbols-outlined text-[18px]" aria-hidden="true">call</span>
                                 Call {{ $listing->phone }}
                             </a>
                         @endif
                         @if($waHref)
-                            <a href="{{ $waHref }}" data-lead="whatsapp"
+                            <a href="{{ $waHref }}" data-lead="whatsapp" data-lead-id="{{ $listing->id }}"
                                target="_blank" rel="noopener"
                                class="w-full flex items-center justify-center gap-2 bg-[#25D366]/10 text-[#128C4A] hover:bg-[#25D366]/20 py-3 rounded-xl text-sm font-bold transition-colors">
                                 <span class="material-symbols-outlined text-[18px]" aria-hidden="true">chat</span>

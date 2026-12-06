@@ -52,6 +52,28 @@
 
 {{-- ── Leads ─────────────────────────────────────────────────────────── --}}
 <h2 class="{{ $h2 }}"><span class="material-symbols-outlined text-[20px] text-primary">trending_up</span> Visitors to leads</h2>
+<div class="grid grid-cols-2 lg:grid-cols-4 gap-4 mb-4">
+    <div class="{{ $card }}">
+        <p class="text-xs font-semibold text-text-secondary uppercase tracking-wider">All leads</p>
+        <p class="text-3xl font-bold text-slate-900 mt-1">{{ number_format($leads['total']['value']) }}</p>
+        <p class="mt-1">{!! $change($leads['total']) !!}</p>
+    </div>
+    <div class="{{ $card }}">
+        <p class="text-xs font-semibold text-text-secondary uppercase tracking-wider">WhatsApp taps</p>
+        <p class="text-3xl font-bold text-slate-900 mt-1">{{ number_format($leads['whatsapp']['value']) }}</p>
+        <p class="mt-1">{!! $change($leads['whatsapp']) !!}</p>
+    </div>
+    <div class="{{ $card }}">
+        <p class="text-xs font-semibold text-text-secondary uppercase tracking-wider">Call taps</p>
+        <p class="text-3xl font-bold text-slate-900 mt-1">{{ number_format($leads['calls']['value']) }}</p>
+        <p class="mt-1">{!! $change($leads['calls']) !!}</p>
+    </div>
+    <div class="{{ $card }}">
+        <p class="text-xs font-semibold text-text-secondary uppercase tracking-wider">Enquiries sent</p>
+        <p class="text-3xl font-bold text-slate-900 mt-1">{{ number_format($leads['enquiries']['value']) }}</p>
+        <p class="mt-1">{!! $change($leads['enquiries']) !!}</p>
+    </div>
+</div>
 <div class="grid grid-cols-1 sm:grid-cols-3 gap-4 mb-4">
     <div class="{{ $card }}">
         <p class="text-xs font-semibold text-text-secondary uppercase tracking-wider">Listing page views</p>
@@ -59,14 +81,14 @@
         <p class="mt-1">{!! $change($leads['views']) !!}</p>
     </div>
     <div class="{{ $card }}">
-        <p class="text-xs font-semibold text-text-secondary uppercase tracking-wider">Enquiries sent</p>
-        <p class="text-3xl font-bold text-slate-900 mt-1">{{ number_format($leads['enquiries']['value']) }}</p>
-        <p class="mt-1">{!! $change($leads['enquiries']) !!}</p>
+        <p class="text-xs font-semibold text-text-secondary uppercase tracking-wider">Leads per 100 views</p>
+        <p class="text-3xl font-bold text-slate-900 mt-1">{{ $leads['total_rate'] !== null ? $leads['total_rate'] : '—' }}</p>
+        <p class="mt-1 text-xs text-slate-400">WhatsApp, call and enquiry together</p>
     </div>
     <div class="{{ $card }}">
         <p class="text-xs font-semibold text-text-secondary uppercase tracking-wider">Enquiries per 100 views</p>
         <p class="text-3xl font-bold text-slate-900 mt-1">{{ $leads['rate'] !== null ? $leads['rate'] : '—' }}</p>
-        <p class="mt-1 text-xs text-slate-400">WhatsApp and call taps are under "Actions visitors took" above</p>
+        <p class="mt-1 text-xs text-slate-400">Taps are counted by our own server, so they include visitors who declined cookies</p>
     </div>
 </div>
 <div class="{{ $card }} mb-8">

@@ -25,6 +25,14 @@ Route::post('/plans/{plan}/interest', [\App\Http\Controllers\SubscriptionControl
     ->middleware('throttle:5,1')
     ->name('subscription.interest');
 
+// WhatsApp / Call taps on a listing, sent by navigator.sendBeacon (partials/lead-beacon).
+// No CSRF token: beacons from cached pages can't carry a fresh one; the
+// controller checks the request came from our own pages instead.
+Route::post('/leads', [\App\Http\Controllers\ListingLeadController::class, 'store'])
+    ->withoutMiddleware(\App\Http\Middleware\VerifyCsrfToken::class)
+    ->middleware('throttle:20,1')
+    ->name('leads.store');
+
 // Auth Routes (Breeze)
 Route::middleware('auth')->group(function () {
     // Address autocomplete for the listing location picker. Authenticated +

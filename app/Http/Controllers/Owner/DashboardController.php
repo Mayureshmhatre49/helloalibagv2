@@ -6,6 +6,7 @@ use App\Http\Controllers\Controller;
 use App\Models\Booking;
 use App\Models\Listing;
 use App\Models\Inquiry;
+use App\Models\ListingLead;
 use App\Models\Review;
 use App\Services\ListingService;
 use Illuminate\Support\Facades\DB;
@@ -67,11 +68,44 @@ class DashboardController extends Controller
         // implying nobody visited.
         $hasViewHistory = $chartData->sum() > 0;
 
+        $leadsByListing = $this->leadsByListing($listingIds);
+
         return view('dashboard.index', compact(
             'totalListings', 'approvedListings', 'pendingListings', 'totalViews',
             'totalInquiries', 'newInquiries', 'totalReviews', 'avgRating',
             'topListing', 'recentInquiries', 'pendingBookings',
-            'chartLabels', 'chartData', 'hasViewHistory'
+            'chartLabels', 'chartData', 'hasViewHistory', 'leadsByListing'
         ));
+    }
+
+    /**
+     * Last 30 days, per listing: WhatsApp taps, call taps and enquiries.
+     * Only listings with at least one lead are returned, busiest first.
+     */
+    private function leadsByListing($listingIds)
+    {
+        $since = now()->subDays(29)->startOfDay();
+
+        $taps = ListingLead::whereIn('listing_id', $listingIds)->where('created_at', '>=', $since)
+            ->selectRaw('listing_id, method, COUNT(*) as n')->groupBy('listing_id', 'method')->get()
+            ->groupBy('listing_id');
+        $enquiries = Inquiry::whereIn('listing_id', $listingIds)->where('created_at', '>=', $since)
+            ->selectRaw('listing_id, COUNT(*) as n')->groupBy('listing_id')->pluck('n', 'listing_id');
+
+        $ids = $taps->keys()->merge($enquiries->keys())->unique();
+
+        return Listing::whereIn('id', $ids)->get(['id', 'title'])
+            ->map(function (Listing $l) use ($taps, $enquiries) {
+                $byMethod = ($taps[$l->id] ?? collect())->pluck('n', 'method');
+                $row = [
+                    'listing' => $l,
+                    'whatsapp' => (int) ($byMethod['whatsapp'] ?? 0),
+                    'call' => (int) ($byMethod['call'] ?? 0),
+                    'enquiry' => (int) ($enquiries[$l->id] ?? 0),
+                ];
+
+                return $row + ['total' => $row['whatsapp'] + $row['call'] + $row['enquiry']];
+            })
+            ->sortByDesc('total')->values();
     }
 }
