@@ -11,7 +11,6 @@ use App\Services\Ai\AiBudget;
 use App\Services\Ai\ClaudeListingWriter;
 use App\Services\Ai\ListingWriterException;
 use Illuminate\Foundation\Testing\RefreshDatabase;
-use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\RateLimiter;
 use Tests\TestCase;
 
@@ -26,7 +25,6 @@ class ListingWriterTest extends TestCase
     protected function setUp(): void
     {
         parent::setUp();
-        Cache::flush();
         $this->category = Category::firstOrCreate(['slug' => 'eat'], ['name' => 'Eat', 'is_active' => true]);
         $this->area = Area::firstOrCreate(['name' => 'Nagaon'], ['slug' => 'nagaon', 'is_active' => true]);
     }
@@ -177,13 +175,37 @@ class ListingWriterTest extends TestCase
             ->assertSee('Check every detail before you submit.');
     }
 
-    public function test_budget_records_estimated_cost(): void
+    public function test_each_call_is_saved_with_its_cost_and_counts_toward_the_cap(): void
     {
+        config(['services.anthropic.daily_budget_usd' => 0.001]);
+        $owner = $this->owner();
         $budget = app(AiBudget::class);
-        $usd = $budget->record(1_500, 1_000); // 0.00015 + 0.0005
+
+        $usd = $budget->record(1_500, 1_000, userId: $owner->id, model: 'claude-haiku-5-5'); // 0.00015 + 0.0005
 
         $this->assertEqualsWithDelta(0.00065, $usd, 1e-9);
+        $this->assertDatabaseHas('ai_usage', [
+            'feature' => 'listing_writer', 'user_id' => $owner->id, 'model' => 'claude-haiku-5-5',
+            'input_tokens' => 1500, 'output_tokens' => 1000, 'outcome' => 'ok',
+        ]);
         $this->assertEqualsWithDelta(0.00065, $budget->spentTodayUsd(), 1e-6);
+        $this->assertEqualsWithDelta(0.00065, $budget->spentThisMonthUsd(), 1e-6);
         $this->assertTrue($budget->hasRoom());
+
+        $budget->record(1_500, 1_000);
+        $this->assertFalse($budget->hasRoom()); // 0.0013 >= 0.001 cap
+    }
+
+    public function test_admin_dashboard_shows_ai_spend(): void
+    {
+        config(['services.anthropic.key' => 'test-key']);
+        app(AiBudget::class)->record(2_000, 1_000);
+        $admin = User::factory()->create(['role_id' => Role::firstOrCreate(['slug' => 'admin'], ['name' => 'Admin'])->id]);
+
+        $this->actingAs($admin)->get(route('admin.dashboard'))
+            ->assertOk()
+            ->assertSee('AI writing assistant')
+            ->assertSee('$0.0007')
+            ->assertSee('1 draft');
     }
 }

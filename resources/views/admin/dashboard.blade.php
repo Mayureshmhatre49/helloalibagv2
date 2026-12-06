@@ -45,6 +45,30 @@
     @endforeach
 </div>
 
+{{-- Claude API spend: the credit is shared with other sites, so keep an eye on it. --}}
+@if($aiSpend['enabled'] || $aiSpend['month_calls'] > 0)
+<div class="bg-white rounded-2xl border border-border-light p-5 shadow-sm mb-8 flex flex-wrap items-center gap-x-8 gap-y-3">
+    <div class="flex items-center gap-3">
+        <div class="w-11 h-11 rounded-xl bg-sky-50 text-sky-600 flex items-center justify-center">
+            <span class="material-symbols-outlined text-[22px]">auto_awesome</span>
+        </div>
+        <div>
+            <p class="text-sm font-bold text-slate-900">AI writing assistant</p>
+            <p class="text-xs text-text-secondary">Claude API · {{ $aiSpend['enabled'] ? 'on' : 'off (no API key)' }}</p>
+        </div>
+    </div>
+    <div>
+        <p class="text-lg font-bold text-slate-900 leading-none">${{ number_format($aiSpend['today'], 4) }}</p>
+        <p class="text-xs text-text-secondary mt-1">today (stops at ${{ number_format($aiSpend['cap'], 2) }})</p>
+    </div>
+    <div>
+        <p class="text-lg font-bold text-slate-900 leading-none">${{ number_format($aiSpend['month'], 4) }}</p>
+        <p class="text-xs text-text-secondary mt-1">this month · {{ $aiSpend['month_calls'] }} {{ Str::plural('draft', $aiSpend['month_calls']) }}</p>
+    </div>
+    <p class="text-xs text-text-secondary basis-full sm:basis-auto sm:ml-auto">Estimated from token counts. Exact billing is in the Anthropic Console.</p>
+</div>
+@endif
+
 {{-- Analytics Charts --}}
 <div class="grid grid-cols-1 lg:grid-cols-2 gap-8 mb-8">
     {{-- Growth Chart --}}
