@@ -51,7 +51,18 @@ class SiteHonestyTest extends TestCase
         $this->assertStringContainsString('href="' . route('category.show', 'stay') . '"', $html);
         $this->assertStringNotContainsString('href="' . route('category.show', $empty) . '"', $html);
         $this->assertStringNotContainsString('href="' . route('guides.index') . '"', $html);
+        $this->assertStringNotContainsString('href="' . route('marketplace.index') . '"', $html);
         $this->get(route('guides.index'))->assertRedirect(route('blog.index'));
+    }
+
+    public function test_listing_copy_makes_no_forever_promises(): void
+    {
+        $this->listing('stay');
+
+        $this->get(route('home'))->assertOk()
+            ->assertDontSee('Always free to list')
+            ->assertDontSee('No commission')
+            ->assertSee('Free to list while we grow');
     }
 
     public function test_enquiry_needs_consent_and_records_it(): void

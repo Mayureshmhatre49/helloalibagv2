@@ -606,7 +606,7 @@ $catConfig = [
                 Learn More
             </a>
         </div>
-        <p class="text-xs text-slate-500 mt-4">No credit card. No commission. Always free to list.</p>
+        <p class="text-xs text-slate-500 mt-4">Free to list while we grow. No credit card needed.</p>
     </div>
 </section>
 
