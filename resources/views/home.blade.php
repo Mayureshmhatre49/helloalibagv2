@@ -241,62 +241,35 @@ $catConfig = [
 </section>
 
 {{-- ═══════════════════════════════════════════════════════════════
-     TRENDING COLLECTIONS  (3 editorial cards — category links)
+     COLLECTIONS  (one card per category with a real listing photo)
 ═══════════════════════════════════════════════════════════════ --}}
+@if($collections->isNotEmpty())
 <section class="py-12 sm:py-16 max-w-[1280px] mx-auto px-4">
     <div class="mb-8">
         <p class="text-xs font-bold text-primary uppercase tracking-widest mb-1">Collections</p>
-        <h2 class="text-2xl sm:text-3xl font-serif font-bold text-slate-900">Trending in Alibaug</h2>
-        <p class="text-slate-500 text-sm mt-1">Curated collections for every kind of trip.</p>
+        <h2 class="text-2xl sm:text-3xl font-serif font-bold text-slate-900">Start Exploring</h2>
+        <p class="text-slate-500 text-sm mt-1">Places we have picked so far, with their own photos.</p>
     </div>
 
-    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5">
-        {{-- Stays --}}
-        <a href="{{ route('category.show', 'stay') }}"
-           class="group relative h-64 sm:h-80 rounded-2xl overflow-hidden block">
-            <img src="https://images.unsplash.com/photo-1571003123894-1f0594d2b5d9?w=800&auto=format&fit=crop&q=80"
-                 alt="Beachfront Villas" class="w-full h-full object-cover transition-transform duration-700 group-hover:scale-105" loading="lazy">
+    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-{{ min(3, $collections->count()) }} gap-5">
+        @foreach($collections as $c)
+        <a href="{{ route('category.show', $c['slug']) }}"
+           class="group relative h-64 sm:h-80 rounded-2xl overflow-hidden block {{ $loop->last && $loop->count === 3 ? 'sm:col-span-2 lg:col-span-1' : '' }}">
+            <img src="{{ $c['image'] }}"
+                 alt="{{ $c['alt'] }}" class="w-full h-full object-cover transition-transform duration-700 group-hover:scale-105" loading="lazy">
             <div class="absolute inset-0 bg-gradient-to-t from-black/75 via-black/10 to-transparent"></div>
             <div class="absolute bottom-0 left-0 p-5 sm:p-6">
-                <span class="inline-block bg-white/20 backdrop-blur-sm text-white text-[10px] font-bold uppercase tracking-wider px-2.5 py-1 rounded-full mb-2">Stays</span>
-                <h3 class="text-white text-lg sm:text-xl font-bold font-serif">Beachfront Villas</h3>
+                <span class="inline-block bg-white/20 backdrop-blur-sm text-white text-[10px] font-bold uppercase tracking-wider px-2.5 py-1 rounded-full mb-2">{{ $c['label'] }}</span>
+                <h3 class="text-white text-lg sm:text-xl font-bold font-serif">{{ $c['title'] }}</h3>
                 <p class="text-white/70 text-xs mt-1 flex items-center gap-1">
-                    Explore collection <span class="material-symbols-outlined text-[14px] group-hover:translate-x-1 transition-transform">arrow_forward</span>
+                    {{ $c['count'] }} {{ Str::plural('place', $c['count']) }} <span class="material-symbols-outlined text-[14px] group-hover:translate-x-1 transition-transform">arrow_forward</span>
                 </p>
             </div>
         </a>
-
-        {{-- Dining --}}
-        <a href="{{ route('category.show', 'eat') }}"
-           class="group relative h-64 sm:h-80 rounded-2xl overflow-hidden block">
-            <img src="https://images.unsplash.com/photo-1414235077428-338989a2e8c0?w=800&auto=format&fit=crop&q=80"
-                 alt="Dining & Restaurants" class="w-full h-full object-cover transition-transform duration-700 group-hover:scale-105" loading="lazy">
-            <div class="absolute inset-0 bg-gradient-to-t from-black/75 via-black/10 to-transparent"></div>
-            <div class="absolute bottom-0 left-0 p-5 sm:p-6">
-                <span class="inline-block bg-white/20 backdrop-blur-sm text-white text-[10px] font-bold uppercase tracking-wider px-2.5 py-1 rounded-full mb-2">Dining</span>
-                <h3 class="text-white text-lg sm:text-xl font-bold font-serif">Seafood & Fine Dining</h3>
-                <p class="text-white/70 text-xs mt-1 flex items-center gap-1">
-                    Explore collection <span class="material-symbols-outlined text-[14px] group-hover:translate-x-1 transition-transform">arrow_forward</span>
-                </p>
-            </div>
-        </a>
-
-        {{-- Real Estate --}}
-        <a href="{{ route('category.show', 'real-estate') }}"
-           class="group relative h-64 sm:h-80 rounded-2xl overflow-hidden block sm:col-span-2 lg:col-span-1">
-            <img src="https://images.unsplash.com/photo-1600585154340-be6161a56a0c?w=800&auto=format&fit=crop&q=80"
-                 alt="Coastal Properties" class="w-full h-full object-cover transition-transform duration-700 group-hover:scale-105" loading="lazy">
-            <div class="absolute inset-0 bg-gradient-to-t from-black/75 via-black/10 to-transparent"></div>
-            <div class="absolute bottom-0 left-0 p-5 sm:p-6">
-                <span class="inline-block bg-white/20 backdrop-blur-sm text-white text-[10px] font-bold uppercase tracking-wider px-2.5 py-1 rounded-full mb-2">Real Estate</span>
-                <h3 class="text-white text-lg sm:text-xl font-bold font-serif">Coastal Dream Homes</h3>
-                <p class="text-white/70 text-xs mt-1 flex items-center gap-1">
-                    Explore collection <span class="material-symbols-outlined text-[14px] group-hover:translate-x-1 transition-transform">arrow_forward</span>
-                </p>
-            </div>
-        </a>
+        @endforeach
     </div>
 </section>
+@endif
 
 {{-- ═══════════════════════════════════════════════════════════════
      REAL ESTATE SPOTLIGHT  (dark editorial section)
@@ -346,14 +319,12 @@ $catConfig = [
             {{-- Image collage --}}
             <div class="lg:w-1/2 w-full">
                 <div class="grid grid-cols-2 gap-3 sm:gap-4">
-                    <img src="https://images.unsplash.com/photo-1613977257363-707ba9348227?w=600&auto=format&fit=crop&q=80"
-                         alt="Luxury coastal villa"
-                         class="rounded-2xl w-full h-44 sm:h-64 object-cover translate-y-5 sm:translate-y-10 shadow-2xl"
+                    @foreach($spotlightImages as $img)
+                    <img src="{{ $img->url }}"
+                         alt="{{ $img->alt_text ?: 'Villa in Alibaug' }}"
+                         class="rounded-2xl w-full h-44 sm:h-64 object-cover shadow-2xl {{ $loop->first ? 'translate-y-5 sm:translate-y-10' : '' }}"
                          loading="lazy">
-                    <img src="https://images.unsplash.com/photo-1512917774080-9991f1c4c750?w=600&auto=format&fit=crop&q=80"
-                         alt="Modern coastal home"
-                         class="rounded-2xl w-full h-44 sm:h-64 object-cover shadow-2xl"
-                         loading="lazy">
+                    @endforeach
                 </div>
             </div>
         </div>

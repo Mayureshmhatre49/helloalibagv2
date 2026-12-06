@@ -32,6 +32,36 @@ class HomeController extends Controller
             ->get();
 
         $totalListings = Listing::where('status', 'approved')->count();
+
+        // Collections: one card per category that has an approved listing with a
+        // photo, shown with that listing's own photo (no stock images of places
+        // we don't list). Featured and verified listings are picked first.
+        $collectionDefs = [
+            'stay'        => ['label' => 'Stays',       'title' => 'Villas & Stays'],
+            'eat'         => ['label' => 'Dining',      'title' => 'Restaurants & Cafés'],
+            'explore'     => ['label' => 'Experiences', 'title' => 'Things to Do'],
+            'real-estate' => ['label' => 'Real Estate', 'title' => 'Builders, Interiors & Advisers'],
+        ];
+        $collections = collect($collectionDefs)->map(function ($def, $slug) {
+            $listing = Listing::approved()
+                ->whereHas('category', fn ($q) => $q->where('slug', $slug))
+                ->whereHas('images')
+                ->with('images')
+                ->orderByDesc('is_featured')->orderByDesc('is_verified')->latest()
+                ->first();
+            $count = Listing::approved()->whereHas('category', fn ($q) => $q->where('slug', $slug))->count();
+
+            return $listing ? $def + [
+                'slug' => $slug, 'image' => $listing->getPrimaryImageUrl(),
+                'alt' => $listing->getPrimaryImage()?->alt_text ?: $listing->title, 'count' => $count,
+            ] : null;
+        })->filter()->values();
+
+        // Real estate spotlight: photos from real estate listings, not stock images.
+        $spotlightImages = \App\Models\ListingImage::whereHas('listing', fn ($q) => $q->approved()
+                ->whereHas('category', fn ($c) => $c->where('slug', 'real-estate')))
+            ->orderByDesc('is_primary')->orderBy('sort_order')
+            ->take(2)->get();
         $totalAreas    = Area::where('is_active', true)->count();
 
         return view('home', compact(
@@ -41,6 +71,8 @@ class HomeController extends Controller
             'recentPosts',
             'totalListings',
             'totalAreas',
+            'collections',
+            'spotlightImages',
         ));
     }
 }
