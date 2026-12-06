@@ -7,7 +7,7 @@
 @if ($events->total() > 0)
 <script type="application/ld+json">
 {
-    "@context": "https://schema.org",
+    "@@context": "https://schema.org",
     "@type": "ItemList",
     "itemListOrder": "https://schema.org/ItemListOrderAscending",
     "numberOfItems": {{ $events->total() }},

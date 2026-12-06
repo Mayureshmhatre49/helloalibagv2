@@ -6,7 +6,7 @@
 @push('styles')
 <script type="application/ld+json">
 {
-    "@context": "https://schema.org",
+    "@@context": "https://schema.org",
     "@type": "WebPage",
     "name": "Alibaug Weather Forecast",
     "description": "Live weather, 7-day forecast, and seasonal travel guide for Alibaug, Maharashtra.",
@@ -333,7 +333,7 @@
 {{-- FAQ Schema for rich snippets --}}
 <script type="application/ld+json">
 {
-    "@context": "https://schema.org",
+    "@@context": "https://schema.org",
     "@type": "FAQPage",
     "mainEntity": [
         {"@type":"Question","name":"What is the best month to visit Alibaug?","acceptedAnswer":{"@type":"Answer","text":"November through February is the peak season. The weather is dry, breezy, and pleasant — perfect for villa stays, beaches, watersports, and outdoor dining."}},

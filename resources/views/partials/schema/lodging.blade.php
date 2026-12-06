@@ -10,7 +10,7 @@
 @endphp
 <script type="application/ld+json">
 {
-  "@context": "https://schema.org",
+  "@@context": "https://schema.org",
   "@type": "LodgingBusiness",
   "@id": "{{ route('listing.show', [$listing->category->slug, $listing->slug]) }}#lodging",
   "name": {!! json_encode($listing->title, $jsonLdFlags) !!},

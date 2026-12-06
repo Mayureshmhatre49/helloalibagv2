@@ -7,7 +7,7 @@
 @endphp
 <script type="application/ld+json">
 {
-  "@context": "https://schema.org",
+  "@@context": "https://schema.org",
   "@type": "Restaurant",
   "name": {!! json_encode($listing->title, $jsonLdFlags) !!},
   "url": "{{ route('listing.show', [$listing->category->slug, $listing->slug]) }}",

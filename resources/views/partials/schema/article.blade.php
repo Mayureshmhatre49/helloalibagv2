@@ -6,7 +6,7 @@
 @endphp
 <script type="application/ld+json">
 {
-  "@context": "https://schema.org",
+  "@@context": "https://schema.org",
   "@type": "Article",
   "headline": {!! json_encode($post->title, $jsonLdFlags) !!},
   "description": {!! json_encode(\Illuminate\Support\Str::limit(strip_tags($post->meta_description ?: ($post->excerpt ?: $post->content)), 200), $jsonLdFlags) !!},

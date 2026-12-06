@@ -47,7 +47,8 @@ class Booking extends Model
     public function getNights(): int
     {
         if (!$this->check_in || !$this->check_out) return 0;
-        return $this->check_in->diffInDays($this->check_out);
+        // Carbon 3 returns a signed float; keep the old whole, positive count.
+        return (int) abs($this->check_in->diffInDays($this->check_out));
     }
 
     public function getStatusBadgeClass(): string

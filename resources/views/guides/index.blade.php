@@ -6,7 +6,7 @@
 @push('styles')
 <script type="application/ld+json">
 {
-    "@context": "https://schema.org",
+    "@@context": "https://schema.org",
     "@type": "CollectionPage",
     "name": "Alibaug Travel Guides",
     "description": "Curated, editorial guides to stays, dining, and experiences in Alibaug.",
