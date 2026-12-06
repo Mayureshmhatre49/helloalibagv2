@@ -26,7 +26,13 @@
 @endphp
 
 @section('content')
-<p class="text-sm text-text-secondary -mt-2 mb-6">Last {{ $days }} days, from the site's own records. Visitor traffic from Google Analytics comes in the next step.</p>
+<p class="text-sm text-text-secondary -mt-2 mb-6">
+    Last {{ $days }} days. Website traffic and Google Search come from Google; everything else from the site's own records.
+    @if(($traffic['fetched_at'] ?? null) || ($search['fetched_at'] ?? null))
+        Google numbers updated {{ ($traffic['fetched_at'] ?? $search['fetched_at'])->diffForHumans() }} ·
+        <a href="{{ route('admin.analytics', ['days' => $days, 'refresh' => 1]) }}" class="font-semibold text-primary hover:underline">Refresh</a>
+    @endif
+</p>
 
 {{-- ── To do ─────────────────────────────────────────────────────────── --}}
 <h2 class="{{ $h2 }}"><span class="material-symbols-outlined text-[20px] text-amber-500">checklist</span> Needs your attention</h2>
@@ -39,6 +45,10 @@
         </a>
     @endforeach
 </div>
+
+{{-- ── Google ─────────────────────────────────────────────────────────── --}}
+@include('admin.analytics._traffic')
+@include('admin.analytics._search')
 
 {{-- ── Leads ─────────────────────────────────────────────────────────── --}}
 <h2 class="{{ $h2 }}"><span class="material-symbols-outlined text-[20px] text-primary">trending_up</span> Visitors to leads</h2>
@@ -56,7 +66,7 @@
     <div class="{{ $card }}">
         <p class="text-xs font-semibold text-text-secondary uppercase tracking-wider">Enquiries per 100 views</p>
         <p class="text-3xl font-bold text-slate-900 mt-1">{{ $leads['rate'] !== null ? $leads['rate'] : '—' }}</p>
-        <p class="mt-1 text-xs text-slate-400">WhatsApp and call taps will show in Google Analytics</p>
+        <p class="mt-1 text-xs text-slate-400">WhatsApp and call taps are under "Actions visitors took" above</p>
     </div>
 </div>
 <div class="{{ $card }} mb-8">
@@ -139,23 +149,8 @@
     </div>
 </div>
 
-{{-- ── Google and costs ─────────────────────────────────────────────── --}}
+{{-- ── Costs ─────────────────────────────────────────────────────────── --}}
 <div class="grid grid-cols-1 xl:grid-cols-3 gap-6 mb-8">
-    <div class="{{ $card }}">
-        <h2 class="{{ $h2 }}"><span class="material-symbols-outlined text-[20px] text-orange-500">monitoring</span> Website traffic</h2>
-        @if($gaId)
-            <p class="text-sm text-slate-700"><span class="inline-flex items-center gap-1 font-semibold text-emerald-700"><span class="material-symbols-outlined text-[16px]">check_circle</span> Google Analytics is installed</span> ({{ $gaId }}).</p>
-            <p class="text-sm text-text-secondary mt-2">Visitors, traffic sources, devices and cities will show here once the Google Analytics Data API is connected (next step). Until then, see them in Google Analytics.</p>
-        @else
-            <p class="text-sm text-slate-700"><span class="font-semibold text-amber-700">Not set up yet.</span> Add <code class="text-xs bg-slate-100 px-1 rounded">GA4_MEASUREMENT_ID</code> to the server's .env to switch on Google Analytics.</p>
-        @endif
-        <a href="https://analytics.google.com/" target="_blank" rel="noopener" class="inline-flex items-center gap-1 mt-3 text-sm font-semibold text-primary hover:underline">Open Google Analytics <span class="material-symbols-outlined text-[16px]">open_in_new</span></a>
-    </div>
-    <div class="{{ $card }}">
-        <h2 class="{{ $h2 }}"><span class="material-symbols-outlined text-[20px] text-sky-600">travel_explore</span> Google Search</h2>
-        <p class="text-sm text-text-secondary">Search terms people find you with, clicks and ranking will show here once Search Console is connected (next step).</p>
-        <a href="https://search.google.com/search-console" target="_blank" rel="noopener" class="inline-flex items-center gap-1 mt-3 text-sm font-semibold text-primary hover:underline">Open Search Console <span class="material-symbols-outlined text-[16px]">open_in_new</span></a>
-    </div>
     <div class="{{ $card }}">
         <h2 class="{{ $h2 }}"><span class="material-symbols-outlined text-[20px] text-slate-500">receipt_long</span> Running costs this month</h2>
         @if($costs['ai'])
@@ -164,6 +159,22 @@
         <p class="text-sm {{ $costs['ai'] ? 'mt-2' : '' }}"><span class="font-semibold">Map API calls:</span>
             @forelse($costs['map_hits'] as $type => $n){{ str_replace('_', ' ', $type) }} {{ number_format($n) }}@if(!$loop->last) · @endif @empty none @endforelse
         </p>
+        <p class="text-sm mt-2"><span class="font-semibold">Google Analytics and Search Console:</span> free</p>
+    </div>
+    <div class="{{ $card }} xl:col-span-2">
+        <h2 class="{{ $h2 }}"><span class="material-symbols-outlined text-[20px] text-slate-500">open_in_new</span> Google tools</h2>
+        <p class="text-sm text-slate-700">
+            @if($gaId)
+                <span class="inline-flex items-center gap-1 font-semibold text-emerald-700"><span class="material-symbols-outlined text-[16px]">check_circle</span> Google Analytics tag is on</span> ({{ $gaId }}).
+            @else
+                <span class="font-semibold text-amber-700">Google Analytics tag is off.</span> Add <code class="text-xs bg-slate-100 px-1 rounded">GA4_MEASUREMENT_ID</code> to the server's .env to switch it on.
+            @endif
+        </p>
+        <div class="flex flex-wrap gap-4 mt-3">
+            <a href="https://analytics.google.com/" target="_blank" rel="noopener" class="inline-flex items-center gap-1 text-sm font-semibold text-primary hover:underline">Google Analytics <span class="material-symbols-outlined text-[16px]">open_in_new</span></a>
+            <a href="https://search.google.com/search-console" target="_blank" rel="noopener" class="inline-flex items-center gap-1 text-sm font-semibold text-primary hover:underline">Search Console <span class="material-symbols-outlined text-[16px]">open_in_new</span></a>
+            <a href="https://business.google.com/" target="_blank" rel="noopener" class="inline-flex items-center gap-1 text-sm font-semibold text-primary hover:underline">Google Business Profile <span class="material-symbols-outlined text-[16px]">open_in_new</span></a>
+        </div>
     </div>
 </div>
 
@@ -191,6 +202,35 @@ document.addEventListener('DOMContentLoaded', function () {
             { opposite: true, title: { text: narrow ? '' : 'Enquiries' }, min: 0, forceNiceScale: true, labels: { formatter: function (v) { return Math.round(v); } } }
         ]
     }).render();
+
+    // Google charts: two series on separate axes, same look as above.
+    function twoSeries(el, d, a, b, colors) {
+        if (!document.querySelector(el)) return;
+        new ApexCharts(document.querySelector(el), {
+            chart: { height: 256, type: 'line', toolbar: { show: false }, fontFamily: 'inherit' },
+            series: [
+                { name: a.name, type: 'column', data: d[a.key] },
+                { name: b.name, type: 'line', data: d[b.key] }
+            ],
+            labels: d.labels,
+            colors: colors,
+            stroke: { width: [0, 3], curve: 'smooth' },
+            dataLabels: { enabled: false },
+            legend: { position: 'top', horizontalAlign: 'left' },
+            grid: { borderColor: '#f1f5f9', strokeDashArray: 4 },
+            xaxis: { tickAmount: Math.min(d.labels.length, narrow ? 4 : 10), labels: { rotate: 0, hideOverlappingLabels: true, style: { fontSize: '11px' } } },
+            yaxis: [
+                { title: { text: narrow ? '' : a.name }, min: 0, forceNiceScale: true, labels: { formatter: function (v) { return Math.round(v); } } },
+                { opposite: true, title: { text: narrow ? '' : b.name }, min: 0, forceNiceScale: true, labels: { formatter: function (v) { return Math.round(v); } } }
+            ]
+        }).render();
+    }
+    @if(isset($traffic['data']))
+        twoSeries('#trafficChart', @json($traffic['data']['daily']), { name: 'Visits', key: 'sessions' }, { name: 'Visitors', key: 'users' }, ['#fdba74', '#c2410c']);
+    @endif
+    @if(isset($search['data']))
+        twoSeries('#searchChart', @json($search['data']['daily']), { name: 'Shown in Google', key: 'impressions' }, { name: 'Clicks', key: 'clicks' }, ['#bae6fd', '#0369a1']);
+    @endif
 });
 </script>
 @endsection
