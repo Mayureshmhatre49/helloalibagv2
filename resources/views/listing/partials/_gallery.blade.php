@@ -39,7 +39,38 @@
             $side     = $images->skip(1)->take(4)->values();
             $sideCols = match ($side->count()) { 0 => 0, 1, 2 => 1, default => 2 };
         @endphp
-        <div class="relative grid gap-2 rounded-2xl overflow-hidden h-[260px] sm:h-[380px] lg:h-[460px]
+        {{-- Phone: swipe through every photo, with a counter. Never auto-advances. --}}
+        <div class="sm:hidden relative -mx-4" x-data="{ idx: 0 }">
+            <div class="flex overflow-x-auto snap-x snap-mandatory [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
+                 @scroll.debounce.50ms="idx = Math.round($el.scrollLeft / $el.clientWidth)">
+                @foreach($images as $k => $image)
+                    <button type="button" @click="open = true; current = {{ $k }}" aria-label="Open photo {{ $k + 1 }} of {{ $totalImages }}"
+                            class="snap-center flex-shrink-0 w-full aspect-[4/3]">
+                        <img src="{{ $image->url }}" alt="{{ $altFor($image, $k) }}" @if($k === 0) fetchpriority="high" @else loading="lazy" @endif decoding="async"
+                             class="w-full h-full object-cover">
+                    </button>
+                @endforeach
+            </div>
+            @if(! empty($galleryBadges))
+                <div class="absolute top-3 left-4 flex flex-wrap gap-2 pointer-events-none">
+                    @foreach($galleryBadges as $badge)
+                        <span class="inline-flex items-center gap-1.5 bg-white/95 text-slate-900 text-xs font-semibold px-3 py-1.5 rounded-full shadow-sm">
+                            @if(! empty($badge['icon']))
+                                <span class="material-symbols-outlined text-[15px]" style="font-variation-settings:'FILL' 1" aria-hidden="true">{{ $badge['icon'] }}</span>
+                            @endif
+                            {{ $badge['label'] }}
+                        </span>
+                    @endforeach
+                </div>
+            @endif
+            @if($totalImages > 1)
+                <span class="absolute bottom-3 right-4 bg-black/60 text-white text-xs font-semibold px-2.5 py-1 rounded-full pointer-events-none">
+                    <span x-text="idx + 1">1</span>/{{ $totalImages }}
+                </span>
+            @endif
+        </div>
+
+        <div class="hidden sm:grid relative gap-2 rounded-2xl overflow-hidden h-[380px] lg:h-[460px]
                     {{ $sideCols === 0 ? 'grid-cols-1' : ($sideCols === 1 ? 'sm:grid-cols-3' : 'sm:grid-cols-4') }} grid-rows-2">
             <button type="button" @click="open = true; current = 0" aria-label="Open photo 1 of {{ $totalImages }}"
                     class="relative row-span-2 overflow-hidden group {{ $sideCols === 0 ? '' : 'sm:col-span-2' }}">

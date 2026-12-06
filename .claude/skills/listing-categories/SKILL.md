@@ -65,3 +65,7 @@ ListingAttribute::updateOrCreate(['listing_id' => $listing->id, 'attribute_key' 
 ## Owner-submitted listings
 
 Owners pick their own category on the dashboard. When reviewing one for approval, apply the same rules; if the category is wrong, fix it (and the type) before approving and tell the user what you changed.
+
+## Page layout per category
+
+Each category has its own page layout, based on how people expect that kind of listing to look: which key facts show, the order of sections, and the main button. See `docs/listing-layouts.md`. The type attribute and the fields that layout uses (for example guests and bedrooms for Stay, cost for two and hours for Eat) are what fill the page, so set them in every seed script.
