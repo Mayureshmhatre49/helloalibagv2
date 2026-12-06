@@ -46,7 +46,16 @@ class SecurityHeaders
             ])
         );
 
-        // Remove fingerprinting headers
+        // Browsers only honour HSTS over HTTPS; never send it on plain HTTP.
+        if ($request->isSecure()) {
+            $response->headers->set('Strict-Transport-Security', 'max-age=31536000; includeSubDomains');
+        }
+
+        // Remove fingerprinting headers. PHP adds X-Powered-By itself, outside
+        // the response object, so it has to be removed at the PHP level too.
+        if (! headers_sent()) {
+            header_remove('X-Powered-By');
+        }
         $response->headers->remove('X-Powered-By');
         $response->headers->remove('Server');
 

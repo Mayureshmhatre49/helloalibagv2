@@ -54,14 +54,16 @@
         window.haQueue = [];
     }
 
-    // WhatsApp and phone taps anywhere on the site count as leads.
+    // Only a listing's own Call / WhatsApp buttons count as leads — they carry
+    // data-lead="call|whatsapp". Other tel:/wa.me links (emergency numbers,
+    // marketplace sellers, "share on WhatsApp") are not business leads.
     document.addEventListener('click', function (ev) {
-        var a = ev.target.closest && ev.target.closest('a[href]');
+        var a = ev.target.closest && ev.target.closest('[data-lead]');
         if (!a) return;
-        var href = a.getAttribute('href') || '';
-        var method = /^https:\/\/(wa\.me|api\.whatsapp\.com)\//.test(href) ? 'whatsapp' : (href.indexOf('tel:') === 0 ? 'call' : null);
-        if (!method) return;
-        var ctx = window.haListing || {};
+        var method = a.getAttribute('data-lead');
+        if (method !== 'whatsapp' && method !== 'call') return;
+        var ctx = Object.assign({}, window.haListing || {});
+        if (!ctx.listing_name && a.getAttribute('data-lead-listing')) ctx.listing_name = a.getAttribute('data-lead-listing');
         window.haTrack('generate_lead', Object.assign({ method: method }, ctx));
     });
 

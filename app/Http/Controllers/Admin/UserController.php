@@ -74,6 +74,15 @@ class UserController extends Controller
             return back()->with('error', 'Cannot delete an administrator.');
         }
 
+        // listings.created_by cascades on delete, so deleting the user would
+        // silently wipe every listing they own. Make the admin deal with them
+        // first.
+        $listingCount = $user->listings()->count();
+        if ($listingCount > 0) {
+            return back()->with('error', "{$user->name} owns {$listingCount} listing" . ($listingCount === 1 ? '' : 's')
+                . ". Reassign or delete their {$listingCount} listing" . ($listingCount === 1 ? '' : 's') . ' first.');
+        }
+
         $this->deleteUserAndFiles($user);
 
         return back()->with('success', 'User deleted successfully.');
@@ -111,23 +120,36 @@ class UserController extends Controller
             ->whereIn('id', $data['ids'])
             ->where('id', '!=', auth()->id())
             ->whereDoesntHave('role', fn ($q) => $q->where('slug', 'admin'))
+            ->withCount('listings')
             ->get();
 
+        // Users who still own listings are skipped — deleting them would
+        // cascade-delete those listings too.
+        [$withListings, $deleted] = $deleted->partition(fn ($u) => $u->listings_count > 0);
+
         $count = $deleted->count();
-        $skipped = count($data['ids']) - $count;
+        $skipped = count($data['ids']) - $count - $withListings->count();
 
         foreach ($deleted as $user) {
             $this->deleteUserAndFiles($user);
         }
 
+        $ownersNote = $withListings->isEmpty() ? '' : ' Not deleted because they own listings: '
+            . $withListings->map(fn ($u) => "{$u->name} ({$u->listings_count})")->implode(', ')
+            . ' — reassign or delete their ' . $withListings->sum('listings_count') . ' listing'
+            . ($withListings->sum('listings_count') === 1 ? '' : 's') . ' first.';
+
         if ($count === 0) {
-            return back()->with('error', 'No users were deleted (administrators and your own account are protected).');
+            return back()->with('error', 'No users were deleted'
+                . ($skipped > 0 || $withListings->isEmpty() ? ' (administrators and your own account are protected).' : '.')
+                . $ownersNote);
         }
 
         $msg = "{$count} user" . ($count === 1 ? '' : 's') . ' deleted.';
         if ($skipped > 0) {
             $msg .= " {$skipped} skipped (administrators or your own account).";
         }
+        $msg .= $ownersNote;
 
         return back()->with('success', $msg);
     }

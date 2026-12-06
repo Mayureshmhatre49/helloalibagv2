@@ -72,15 +72,16 @@ class TwoFactorController extends Controller
 
         $google2fa = app('pragmarx.google2fa');
 
-        $valid = $google2fa->verifyKey($secret, $request->input('one_time_password'));
+        $timestamp = $google2fa->verifyKeyNewer($secret, $request->input('one_time_password'), 0); // 0, not null: null makes it return true instead of the time-step
 
-        if (!$valid) {
+        if ($timestamp === false) {
             return back()->withErrors(['one_time_password' => 'Invalid code. Please try again.']);
         }
 
         $user->update([
             'two_factor_secret' => $secret,
             'two_factor_confirmed_at' => now(),
+            'two_factor_last_used_at' => $timestamp,
         ]);
         $request->session()->forget('2fa.pending_secret');
         $request->session()->regenerate();
@@ -106,11 +107,7 @@ class TwoFactorController extends Controller
             return redirect()->route('2fa.setup');
         }
 
-        $google2fa = app('pragmarx.google2fa');
-
-        $valid = $google2fa->verifyKey($user->two_factor_secret, $request->input('one_time_password'));
-
-        if (!$valid) {
+        if (!$this->acceptCode($user, $request->input('one_time_password'))) {
             return back()->withErrors(['one_time_password' => 'Invalid code. Please try again.']);
         }
 
@@ -137,20 +134,44 @@ class TwoFactorController extends Controller
             return redirect()->route('2fa.challenge');
         }
 
-        $google2fa = app('pragmarx.google2fa');
-
-        $valid = $google2fa->verifyKey($user->two_factor_secret, $request->input('one_time_password'));
-
-        if (!$valid) {
+        if (!$this->acceptCode($user, $request->input('one_time_password'))) {
             return back()->withErrors(['one_time_password' => 'Invalid code. Please try again.']);
         }
 
         $user->update([
             'two_factor_secret' => null,
             'two_factor_confirmed_at' => null,
+            'two_factor_last_used_at' => null,
         ]);
         session()->forget('2fa.verified');
 
         return redirect()->back()->with('success', '2FA has been disabled.');
+    }
+
+    /**
+     * Check a code against the user's secret and burn it: a code (or an older
+     * one) that was already accepted is refused, so a captured code can't be
+     * replayed within its validity window.
+     */
+    private function acceptCode($user, ?string $code): bool
+    {
+        $timestamp = app('pragmarx.google2fa')->verifyKeyNewer(
+            $user->two_factor_secret,
+            (string) $code,
+            (int) $user->two_factor_last_used_at // (int): null would make it return true, not the time-step
+        );
+
+        if ($timestamp === false) {
+            return false;
+        }
+
+        // Conditional update, so two simultaneous requests can't both use it.
+        $claimed = $user->newQuery()->whereKey($user->getKey())
+            ->where(fn ($q) => $q->whereNull('two_factor_last_used_at')->orWhere('two_factor_last_used_at', '<', $timestamp))
+            ->update(['two_factor_last_used_at' => $timestamp]);
+        $user->two_factor_last_used_at = $timestamp;
+        $user->syncOriginalAttribute('two_factor_last_used_at');
+
+        return $claimed > 0;
     }
 }

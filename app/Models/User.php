@@ -20,13 +20,14 @@ class User extends Authenticatable implements MustVerifyEmail, Auditable
         'password',
         'remember_token',
         'two_factor_secret',
+        'two_factor_last_used_at',
     ];
 
     protected $fillable = [
         'name', 'email', 'password', 'phone', 'role_id', 'city_id',
         'bio', 'avatar', 'instagram', 'facebook', 'user_website',
         'google_id', 'facebook_id', 'two_factor_secret', 'two_factor_confirmed_at', 'two_factor_enabled',
-        'is_active',
+        'two_factor_last_used_at', 'is_active',
     ];
 
     protected $hidden = [

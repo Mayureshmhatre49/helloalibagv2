@@ -10,6 +10,8 @@ use App\Models\Category;
 use App\Models\Listing;
 use App\Models\ListingImage;
 use App\Models\Tag;
+use App\Rules\IndianPhone;
+use App\Services\ImageService;
 use App\Services\ListingClaimService;
 use App\Services\ListingService;
 use Illuminate\Http\Request;
@@ -63,7 +65,7 @@ class ListingController extends Controller
         return view('dashboard.listings.edit', compact('listing', 'categories', 'areas', 'amenities', 'tags', 'galleryImages', 'menuImages'));
     }
 
-    public function update(Request $request, Listing $listing)
+    public function update(Request $request, Listing $listing, ImageService $imageService)
     {
         $this->authorize('update', $listing);
 
@@ -76,11 +78,11 @@ class ListingController extends Controller
             'address' => 'nullable|string|max:255',
             'latitude' => 'nullable|numeric|between:-90,90',
             'longitude' => 'nullable|numeric|between:-180,180',
-            'phone' => 'nullable|string|max:20',
+            'phone' => IndianPhone::rulesFor($request->input('phone'), $listing->phone, allowLandline: true),
             'email' => 'nullable|email|max:255',
             'website' => 'nullable|url|max:255',
             'google_business_url' => ['nullable', 'url', 'max:255', 'regex:/^https?:\\/\\/([a-z0-9-]+\\.)*(google\\.[a-z.]+|goo\\.gl|g\\.page)\\//i'],
-            'whatsapp' => 'nullable|string|max:20',
+            'whatsapp' => IndianPhone::rulesFor($request->input('whatsapp'), $listing->whatsapp),
             'amenities' => 'nullable|array',
             'amenities.*' => 'exists:amenities,id',
             'attributes' => 'nullable|array',
@@ -101,40 +103,65 @@ class ListingController extends Controller
             }
         }
 
-        $this->listingService->update($listing, $validated);
+        // Store numbers in one clean form (WhatsApp as a bare 10-digit mobile)
+        // so the call and wa.me buttons always work.
+        foreach (['phone' => true, 'whatsapp' => false] as $field => $allowLandline) {
+            if (array_key_exists($field, $validated)) {
+                $validated[$field] = IndianPhone::normalizeInput($validated[$field], $listing->{$field}, $allowLandline);
+            }
+        }
+
+        $wasApproved = $listing->status === 'approved';
+        $contentBefore = $listing->only(['title', 'category_id', 'description']);
+
+        $listing = $this->listingService->update($listing, $validated);
         $listing->tags()->sync($request->input('tags', []));
 
-        // Editing resubmits the listing for review — the (possibly changed)
-        // content must be re-approved before it goes live again. Any prior
-        // "Verified" trust badge is cleared too, since it vouched for the old
-        // content, not whatever the owner just changed it to.
-        // Exception: a badge earned through an approved business claim vouches
-        // for who runs the business, not for the wording, so it survives edits.
-        $wasApproved = $listing->status === 'approved';
+        $changedContent = $this->listingService->materialContentChanges($contentBefore, $listing);
+
+        // A "Verified" trust badge vouched for the old wording, so it goes when
+        // the title/category/description change. Exception: a badge earned
+        // through an approved business claim vouches for who runs the business,
+        // not for the wording, so it survives edits.
         $ownerVerifiedByClaim = $listing->is_verified
             && str_starts_with((string) $listing->verification_note, ListingClaimService::VERIFICATION_NOTE_PREFIX);
-
-        $listing->update(array_merge([
-            'status' => 'pending',
-            'rejection_reason' => null,
-            'approved_at' => null,
-            'approved_by' => null,
-        ], $ownerVerifiedByClaim ? [] : [
+        $clearVerification = $ownerVerifiedByClaim ? [] : [
             'is_verified' => false,
             'verified_at' => null,
             'verification_note' => null,
             'verified_by' => null,
-        ]));
+        ];
 
-        $this->listingService->notifyAdminsOfSubmission($listing, isResubmission: true);
+        if ($wasApproved) {
+            // A live listing stays live. Contact/practical edits (phone, hours,
+            // price, photos…) need no review at all; a changed title, category
+            // or description is flagged to admins to check after the fact,
+            // rather than taking the listing offline until someone approves it.
+            if ($changedContent) {
+                $listing->update($clearVerification);
+                $this->listingService->notifyAdminsOfLiveEdit($listing, $request->user(), $changedContent);
+            }
+        } else {
+            // Pending/rejected listings: editing (re)submits them for review.
+            $listing->update(array_merge([
+                'status' => 'pending',
+                'rejection_reason' => null,
+                'approved_at' => null,
+                'approved_by' => null,
+            ], $clearVerification));
 
-        // Handle uploaded gallery images
+            $this->listingService->notifyAdminsOfSubmission($listing, isResubmission: true);
+        }
+
+        // Uploaded photos go through ImageService, like the onboarding wizard:
+        // re-encoding to WebP strips EXIF (including GPS location) and resizes.
         if ($request->hasFile('images')) {
             foreach ($request->file('images') as $idx => $image) {
-                $path = $image->store('listings/' . $listing->id, 'public');
+                $stored = $imageService->store($image, 'listings/' . $listing->id);
                 ListingImage::create([
                     'listing_id' => $listing->id,
-                    'path' => $path,
+                    'path' => $stored['path'],
+                    'thumbnail' => $stored['thumbnail'],
                     'alt_text' => $listing->title,
                     'sort_order' => $listing->images->count() + $idx,
                     'is_primary' => false,
@@ -147,10 +174,11 @@ class ListingController extends Controller
         if ($request->hasFile('menu_images')) {
             $existingMenuCount = $listing->images->where('image_type', 'menu')->count();
             foreach ($request->file('menu_images') as $idx => $image) {
-                $path = $image->store('listings/' . $listing->id . '/menu', 'public');
+                $stored = $imageService->store($image, 'listings/' . $listing->id . '/menu');
                 ListingImage::create([
                     'listing_id' => $listing->id,
-                    'path' => $path,
+                    'path' => $stored['path'],
+                    'thumbnail' => $stored['thumbnail'],
                     'alt_text' => $listing->title . ' - Menu',
                     'sort_order' => $existingMenuCount + $idx,
                     'is_primary' => false,
@@ -162,9 +190,11 @@ class ListingController extends Controller
         $addedCount = ($request->hasFile('images') ? count($request->file('images')) : 0)
                     + ($request->hasFile('menu_images') ? count($request->file('menu_images')) : 0);
 
-        $notice = $wasApproved
-            ? 'Listing updated and resubmitted for review — it will go live again once an admin approves the changes.'
-            : 'Listing updated and submitted for review.';
+        $notice = match (true) {
+            $wasApproved && (bool) $changedContent => 'Listing updated — your changes are live. Our team will take a quick look at the new ' . implode('/', $changedContent) . '.',
+            $wasApproved => 'Listing updated — your changes are live.',
+            default => 'Listing updated and submitted for review.',
+        };
 
         return redirect()->back()
             ->with('success', $notice . ($addedCount > 0 ? " {$addedCount} new photo(s) added." : ''));

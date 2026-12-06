@@ -23,10 +23,15 @@ class ListingClaimService
 
     /**
      * Record a claim. Throws a ValidationException (shown on the form) when
-     * the listing can't be claimed or a claim is already being reviewed.
+     * the user's email is unverified, the listing can't be claimed, or this
+     * user already has a claim being reviewed.
      */
     public function submit(Listing $listing, User $user, array $data): ListingClaim
     {
+        if (! $user->hasVerifiedEmail()) {
+            throw ValidationException::withMessages(['claim' => 'Please verify your email address before claiming a business. Use the link we emailed you, or request a new one from your account.']);
+        }
+
         $claim = DB::transaction(function () use ($listing, $user, $data) {
             // Lock the listing row so two simultaneous submissions can't both pass the checks.
             $listing = Listing::whereKey($listing->id)->lockForUpdate()->firstOrFail();
@@ -35,11 +40,11 @@ class ListingClaimService
                 throw ValidationException::withMessages(['claim' => 'This listing has already been claimed or verified.']);
             }
 
-            if ($listing->claims()->pending()->exists()) {
-                $mine = $listing->claims()->pending()->where('user_id', $user->id)->exists();
-                throw ValidationException::withMessages(['claim' => $mine
-                    ? 'You have already sent a claim for this listing. We will email you once it has been reviewed.'
-                    : 'Someone has already claimed this listing and it is being reviewed. Please contact us if you are the owner.']);
+            // One pending claim per person. Another person's pending claim must
+            // not block this one (a squatter could otherwise lock the real owner
+            // out): admins see competing claims side by side and approve one.
+            if ($listing->claims()->pending()->where('user_id', $user->id)->exists()) {
+                throw ValidationException::withMessages(['claim' => 'You have already sent a claim for this listing. We will email you once it has been reviewed.']);
             }
 
             return ListingClaim::create([
@@ -106,13 +111,28 @@ class ListingClaimService
                 'reviewed_at' => now(),
             ]);
 
-            return true;
+            // Competing claims on the same listing can no longer succeed.
+            $competing = ListingClaim::where('listing_id', $listing->id)->pending()->pluck('id');
+            ListingClaim::whereKey($competing)->update([
+                'status'      => 'rejected',
+                'admin_note'  => 'Another claim for this business was approved.',
+                'reviewed_by' => $admin->id,
+                'reviewed_at' => now(),
+            ]);
+
+            return $competing;
         });
 
-        if ($approved) {
+        if ($approved !== false) {
             ListingObserver::invalidateCaches();
             $claim->refresh();
             $this->notifyClaimant($claim, 'approved');
+
+            foreach (ListingClaim::whereKey($approved)->get() as $other) {
+                $this->notifyClaimant($other, 'rejected');
+            }
+
+            return true;
         }
 
         return $approved;

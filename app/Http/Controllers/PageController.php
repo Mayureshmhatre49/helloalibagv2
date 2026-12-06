@@ -100,10 +100,11 @@ class PageController extends Controller
             ['unsubscribe_token' => Str::random(64)],
         );
 
+        // Already confirmed: answer exactly as for a new signup, and never hand
+        // the submitter that subscriber's token (anyone typing an address could
+        // then unsubscribe it, and it reveals who is subscribed).
         if ($subscriber->confirmed_at) {
-            Cookie::queue('newsletter_subscribed', $subscriber->unsubscribe_token, 60 * 24 * 365);
-
-            return back()->with('newsletter_success', 'You\'re already subscribed!');
+            return back()->with('newsletter_success', 'Almost there! Check your inbox to confirm your subscription.');
         }
 
         try {
@@ -128,6 +129,15 @@ class PageController extends Controller
         Cookie::queue('newsletter_subscribed', $subscriber->unsubscribe_token, 60 * 24 * 365);
 
         return view('pages.newsletter-confirmed');
+    }
+
+    /**
+     * The emailed/footer unsubscribe link only shows a confirm button: mail
+     * scanners and link previews open GET links and must not unsubscribe anyone.
+     */
+    public function newsletterUnsubscribeConfirm(string $token)
+    {
+        return view('pages.newsletter-unsubscribe-confirm', ['token' => $token]);
     }
 
     public function newsletterUnsubscribe(string $token)

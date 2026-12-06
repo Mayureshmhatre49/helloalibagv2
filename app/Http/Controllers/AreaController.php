@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Models\Area;
 use App\Models\Category;
+use App\Services\ListingService;
 use App\Services\SearchService;
 
 class AreaController extends Controller
@@ -18,8 +19,10 @@ class AreaController extends Controller
             abort(404);
         }
 
-        $query = request('q', '');
-        $filters = request()->only(['category_id', 'min_price', 'max_price', 'amenities', 'sort']);
+        $query = is_string(request('q')) ? trim(request('q')) : '';
+        $filters = ListingService::sanitizeFilters(
+            request()->only(['category_id', 'min_price', 'max_price', 'amenities', 'sort'])
+        );
         
         // Force the area_id filter to scope the results
         $filters['area_id'] = $area->id;

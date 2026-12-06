@@ -18,13 +18,23 @@ class BlogSeeder extends Seeder
             ?? User::where('email', 'ankit@helloalibaug.com')->first();
 
         if (!$author) {
+            // Never create an admin account on the live site from a seeder.
+            if (app()->environment('production')) {
+                throw new \RuntimeException('BlogSeeder will not create an admin user in production; create the author account first.');
+            }
+
             $adminRole = \App\Models\Role::where('slug', 'admin')->first();
+            $password = Str::random(20);
             $author = User::create([
                 'name' => 'Ankit Deshmukh',
                 'email' => 'ankit@helloalibaug.com',
-                'password' => \Illuminate\Support\Facades\Hash::make('Admin@123'),
+                'password' => \Illuminate\Support\Facades\Hash::make($password),
                 'role_id' => $adminRole?->id,
             ]);
+
+            if (app()->environment('local')) {
+                $this->command?->info("Seeded blog author: ankit@helloalibaug.com / {$password}");
+            }
         } else {
             $author->update(['name' => 'Ankit Deshmukh']);
         }

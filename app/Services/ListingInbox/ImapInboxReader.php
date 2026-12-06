@@ -67,7 +67,19 @@ class ImapInboxReader implements InboxReader
             text: $this->plainText($conn, $uid),
             referencedIds: array_values(array_unique($m[1])),
             date: isset($h->date) ? rescue(fn () => CarbonImmutable::parse($h->date), null, false) : null,
+            authenticationResults: $this->authenticationResults($raw),
         );
+    }
+
+    /**
+     * The topmost Authentication-Results header, i.e. the one our own mail
+     * host added on receipt. Lower ones may have been written by the sender.
+     */
+    private function authenticationResults(string $raw): string
+    {
+        $unfolded = preg_replace('/\r?\n[ \t]+/', ' ', $raw);
+
+        return preg_match('/^Authentication-Results:[ \t]*(.*)$/mi', $unfolded, $m) ? trim($m[1]) : '';
     }
 
     private function decodeHeader(string $value): string

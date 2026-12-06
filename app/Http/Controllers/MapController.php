@@ -17,9 +17,13 @@ class MapController extends Controller
             return redirect()->route('home');
         }
 
-        // One increment per page render — the Maps JavaScript API bills per
-        // map initialization, and a render is exactly one initialization.
-        $this->mapApi->recordHit(MapApiUsageLog::TYPE_MAP_LOAD);
+        // The Maps JavaScript API bills per map initialization, but counting
+        // every render let anyone trip the auto-disable just by reloading /map.
+        // Count at most once per visitor session.
+        if (! session()->has('map.load_counted')) {
+            session()->put('map.load_counted', true);
+            $this->mapApi->recordHit(MapApiUsageLog::TYPE_MAP_LOAD);
+        }
 
         $markers = $this->mapService->getApprovedListingMarkers();
         $categories = $this->mapService->getCategoryLegend();

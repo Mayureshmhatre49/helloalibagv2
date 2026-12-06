@@ -92,7 +92,7 @@ class OnboardingController extends Controller
             'area_id'            => ['required', Rule::exists('areas', 'id')->where('is_active', true)],
             'description'        => 'required|string|min:20',
             'price'              => 'nullable|numeric|min:0',
-            'phone'              => 'nullable|string|max:20',
+            'phone'              => ['nullable', new \App\Rules\IndianPhone(allowLandline: true)],
             'email'              => 'nullable|email|max:255',
             'google_business_url' => ['nullable', 'url', 'max:255', 'regex:/^https?:\\/\\/([a-z0-9-]+\\.)*(google\\.[a-z.]+|goo\\.gl|g\\.page)\\//i'],
             'address'            => 'nullable|string|max:500',
@@ -139,7 +139,7 @@ class OnboardingController extends Controller
             $listing->area_id     = $request->area_id;
             $listing->description = $request->description;
             $listing->price       = $request->price;
-            $listing->phone       = $request->phone;
+            $listing->phone       = \App\Rules\IndianPhone::normalizeInput($request->phone, null, allowLandline: true);
             $listing->email       = $request->email;
             $listing->google_business_url = $request->google_business_url;
             $listing->address     = $request->address;

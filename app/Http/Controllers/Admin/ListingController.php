@@ -207,11 +207,11 @@ class ListingController extends Controller
             'address'      => 'nullable|string|max:255',
             'latitude'     => 'nullable|numeric|between:-90,90',
             'longitude'    => 'nullable|numeric|between:-180,180',
-            'phone'        => 'nullable|string|max:20',
+            'phone'        => \App\Rules\IndianPhone::rulesFor($request->input('phone'), $listing->phone, allowLandline: true),
             'email'        => 'nullable|email|max:255',
             'website'      => 'nullable|url|max:255',
             'google_business_url' => ['nullable', 'url', 'max:255', 'regex:/^https?:\\/\\/([a-z0-9-]+\\.)*(google\\.[a-z.]+|goo\\.gl|g\\.page)\\//i'],
-            'whatsapp'     => 'nullable|string|max:20',
+            'whatsapp'     => \App\Rules\IndianPhone::rulesFor($request->input('whatsapp'), $listing->whatsapp),
             'amenities'    => 'nullable|array',
             'amenities.*'  => 'exists:amenities,id',
             'attributes'   => 'nullable|array',
@@ -232,16 +232,23 @@ class ListingController extends Controller
             }
         }
 
+        foreach (['phone' => true, 'whatsapp' => false] as $field => $allowLandline) {
+            if (array_key_exists($field, $validated)) {
+                $validated[$field] = \App\Rules\IndianPhone::normalizeInput($validated[$field], $listing->{$field}, $allowLandline);
+            }
+        }
+
         $this->listingService->update($listing, $validated);
         $listing->tags()->sync($request->input('tags', []));
 
         // Handle uploaded gallery images
         if ($request->hasFile('images')) {
             foreach ($request->file('images') as $idx => $image) {
-                $path = $image->store('listings/' . $listing->id, 'public');
+                $stored = app(\App\Services\ImageService::class)->store($image, 'listings/' . $listing->id);
                 ListingImage::create([
                     'listing_id' => $listing->id,
-                    'path'       => $path,
+                    'path'       => $stored['path'],
+                    'thumbnail'  => $stored['thumbnail'],
                     'alt_text'   => $listing->title,
                     'sort_order' => $listing->images->count() + $idx,
                     'is_primary' => false,
@@ -254,10 +261,11 @@ class ListingController extends Controller
         if ($request->hasFile('menu_images')) {
             $existingMenuCount = $listing->images->where('image_type', 'menu')->count();
             foreach ($request->file('menu_images') as $idx => $image) {
-                $path = $image->store('listings/' . $listing->id . '/menu', 'public');
+                $stored = app(\App\Services\ImageService::class)->store($image, 'listings/' . $listing->id . '/menu');
                 ListingImage::create([
                     'listing_id' => $listing->id,
-                    'path'       => $path,
+                    'path'       => $stored['path'],
+                    'thumbnail'  => $stored['thumbnail'],
                     'alt_text'   => $listing->title . ' - Menu',
                     'sort_order' => $existingMenuCount + $idx,
                     'is_primary' => false,

@@ -41,11 +41,6 @@
             <h2 class="font-bold text-text-main mb-1">This listing is already managed by its owner</h2>
             <p class="text-sm text-text-secondary">If you believe this is wrong, please <a href="{{ route('page.contact') }}" class="text-primary underline">contact us</a>.</p>
         </div>
-    @elseif($pendingOther)
-        <div class="bg-white rounded-2xl border border-border-light p-6">
-            <h2 class="font-bold text-text-main mb-1">Someone has already claimed this listing</h2>
-            <p class="text-sm text-text-secondary">That claim is being reviewed. If you are the owner, please <a href="{{ route('page.contact') }}" class="text-primary underline">contact us</a> and we'll look into it.</p>
-        </div>
     @else
         @if($myClaim && $myClaim->status === 'rejected')
             <div class="bg-amber-50 border border-amber-200 text-amber-800 rounded-xl p-4 mb-6 text-sm">

@@ -60,6 +60,7 @@ class ListingInviteTest extends TestCase
             subject: $overrides['subject'] ?? "Re: Jetty Cafe is now on Hello Alibaug [{$invite->ref}]",
             text: $text,
             referencedIds: $overrides['refs'] ?? [$invite->messageId()],
+            authenticationResults: $overrides['auth'] ?? 'mx.hostinger.com; dkim=pass header.d=jettycafe.in; spf=pass; dmarc=pass header.from=jettycafe.in',
         ));
     }
 
@@ -195,7 +196,8 @@ class ListingInviteTest extends TestCase
     public function test_each_message_is_handled_once_and_command_reads_the_inbox(): void
     {
         $invite = $this->sendInvite();
-        $email = new InboundEmail('same@mail.example', $invite->email, 'Re: x', 'Remove us', [$invite->messageId()]);
+        $email = new InboundEmail('same@mail.example', $invite->email, 'Re: x', 'Remove us', [$invite->messageId()],
+            authenticationResults: 'mx.hostinger.com; dmarc=pass header.from=jettycafe.in');
 
         $this->app->instance(InboxReader::class, new class([$email, $email]) implements InboxReader {
             public function __construct(private array $emails) {}

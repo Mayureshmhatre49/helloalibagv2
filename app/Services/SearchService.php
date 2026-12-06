@@ -7,13 +7,17 @@ use Illuminate\Contracts\Pagination\LengthAwarePaginator;
 
 class SearchService
 {
-    public function search(string $query = '', array $filters = [], int $perPage = 12): LengthAwarePaginator
+    public function search(mixed $query = '', array $filters = [], int $perPage = 12): LengthAwarePaginator
     {
         $builder = Listing::approved()
             ->with(['category', 'area', 'images', 'amenities', 'tags'])
             // Card rating + review count without one query per card.
             ->withCount('approvedReviews')
             ->withAvg('approvedReviews', 'rating');
+
+        // Junk query strings (?q[]=x, ?amenities=abc…) are ignored, not a 500.
+        $query = is_string($query) ? trim($query) : '';
+        $filters = ListingService::sanitizeFilters($filters);
 
         if (!empty($query)) {
             $builder->search($query);
@@ -35,7 +39,7 @@ class SearchService
             $builder->where('price', '<=', $filters['max_price']);
         }
 
-        if (!empty($filters['amenities']) && is_array($filters['amenities'])) {
+        if (!empty($filters['amenities'])) {
             $builder->whereHas('amenities', function ($q) use ($filters) {
                 $q->whereIn('amenities.id', $filters['amenities']);
             });
@@ -45,20 +49,14 @@ class SearchService
             $builder->where('is_verified', true);
         }
 
-        if (!empty($filters['tags']) && is_array($filters['tags'])) {
+        if (!empty($filters['tags'])) {
             $builder->whereHas('tags', function ($q) use ($filters) {
                 $q->whereIn('tags.id', $filters['tags']);
             });
         }
 
-        // Sort
-        $sort = $filters['sort'] ?? 'newest';
-        match ($sort) {
-            'price_asc' => $builder->orderBy('price', 'asc'),
-            'price_desc' => $builder->orderBy('price', 'desc'),
-            'popular' => $builder->orderBy('views_count', 'desc'),
-            default => $builder->latest(),
-        };
+        // Featured first, then the chosen sort.
+        ListingService::applySort($builder, $filters['sort'] ?? null);
 
         return $builder->paginate($perPage)->withQueryString();
     }

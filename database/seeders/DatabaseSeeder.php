@@ -15,11 +15,17 @@ use Illuminate\Database\Seeder;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
+use Illuminate\Support\Str;
 
 class DatabaseSeeder extends Seeder
 {
     public function run(): void
     {
+        // Wipes every table and creates admin accounts: never on the live site.
+        if (app()->environment('production')) {
+            throw new \RuntimeException('DatabaseSeeder refuses to run in production.');
+        }
+
         // Disable foreign key checks for clean seeding
         Schema::disableForeignKeyConstraints();
 
@@ -46,11 +52,14 @@ class DatabaseSeeder extends Seeder
         $owner = Role::create(['name' => 'Owner', 'slug' => 'owner']);
         $user  = Role::create(['name' => 'User',  'slug' => 'user']);
 
+        // Random passwords; shown on the console only on a local machine.
+        $passwords = ['admin' => Str::random(20), 'owner' => Str::random(20), 'user' => Str::random(20)];
+
         // Admin user
         $adminUser = User::create([
             'name'     => 'Ankit Deshmukh',
             'email'    => 'ankit@helloalibaug.com',
-            'password' => Hash::make('Admin@123'),
+            'password' => Hash::make($passwords['admin']),
             'role_id'  => $admin->id,
         ]);
 
@@ -58,7 +67,7 @@ class DatabaseSeeder extends Seeder
         $ownerUser = User::create([
             'name'     => 'Nishat Mhatre',
             'email'    => 'owner@helloalibaug.com',
-            'password' => Hash::make('Owner@123'),
+            'password' => Hash::make($passwords['owner']),
             'role_id'  => $admin->id,   // admin role as requested
             'phone'    => '9082804115',
         ]);
@@ -67,9 +76,13 @@ class DatabaseSeeder extends Seeder
         $regularUser = User::create([
             'name'     => 'Priya Singh',
             'email'    => 'user@helloalibaug.com',
-            'password' => Hash::make('User@123'),
+            'password' => Hash::make($passwords['user']),
             'role_id'  => $user->id,
         ]);
+
+        if (app()->environment('local')) {
+            $this->command?->info("Seeded logins: ankit@helloalibaug.com / {$passwords['admin']}, owner@helloalibaug.com / {$passwords['owner']}, user@helloalibaug.com / {$passwords['user']}");
+        }
 
         // Categories
         $categoriesData = [

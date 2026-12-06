@@ -68,12 +68,12 @@
         </p>
         <div class="flex gap-2">
             @if($telHref)
-                <a href="{{ $telHref }}" class="inline-flex items-center gap-1.5 bg-slate-900 hover:bg-slate-800 text-white text-sm font-semibold px-4 py-2 rounded-lg transition-colors">
+                <a href="{{ $telHref }}" data-lead="call" class="inline-flex items-center gap-1.5 bg-slate-900 hover:bg-slate-800 text-white text-sm font-semibold px-4 py-2 rounded-lg transition-colors">
                     <span class="material-symbols-outlined text-[17px]" aria-hidden="true">call</span> Call
                 </a>
             @endif
             @if($waHref)
-                <a href="{{ $waHref }}" target="_blank" rel="noopener"
+                <a href="{{ $waHref }}" data-lead="whatsapp" target="_blank" rel="noopener"
                    class="inline-flex items-center gap-1.5 bg-[#25D366] hover:bg-[#1db954] text-white text-sm font-semibold px-4 py-2 rounded-lg transition-colors">
                     <span class="material-symbols-outlined text-[17px]" aria-hidden="true">chat</span> WhatsApp
                 </a>
