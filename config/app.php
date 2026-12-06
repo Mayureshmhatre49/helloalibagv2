@@ -67,6 +67,12 @@ return [
     'trusted_proxies' => env('TRUSTED_PROXIES'),
 
     /*
+    | Hello Alibaug's own WhatsApp number for the site-wide "Chat with us"
+    | button (international format, digits only). Empty = button hidden.
+    */
+    'whatsapp_chat' => env('SITE_WHATSAPP', '918010234802'),
+
+    /*
     |--------------------------------------------------------------------------
     | Application Timezone
     |--------------------------------------------------------------------------
