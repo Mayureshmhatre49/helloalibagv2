@@ -94,8 +94,8 @@
         </h1>
 
         <p class="text-blue-100/85 text-base sm:text-lg leading-relaxed max-w-2xl mx-auto mb-9">
-            One transparent plan to start. No credit card, no commission on your bookings,
-            and no hidden fees — ever.
+            Start free while we grow. No credit card needed, and you will always
+            see the price before you choose a paid plan.
         </p>
 
         {{-- Real platform stats --}}

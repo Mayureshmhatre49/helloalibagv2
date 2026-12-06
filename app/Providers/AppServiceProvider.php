@@ -54,6 +54,9 @@ class AppServiceProvider extends ServiceProvider
             ));
             $view->with('hasGuides', Cache::remember('nav.has_guides', now()->addMinutes(10),
                 fn () => \App\Models\Guide::published()->exists()));
+            // Buy & Sell stays out of the menus until someone has an item up.
+            $view->with('hasMarketplace', Cache::remember('nav.has_marketplace', now()->addMinutes(10),
+                fn () => \App\Models\Classified::active()->exists()));
             $view->with('mapEnabled', app(MapApiService::class)->isEnabled());
         });
     }

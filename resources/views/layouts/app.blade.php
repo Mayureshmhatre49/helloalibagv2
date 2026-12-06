@@ -131,9 +131,11 @@
                                 <a href="{{ route('blog.index') }}" class="flex items-center gap-2.5 px-4 py-2.5 text-sm font-medium {{ request()->routeIs('blog.*') ? 'text-primary bg-primary/5' : 'text-slate-700 hover:bg-slate-50' }} transition-colors">
                                     <span class="material-symbols-outlined text-[18px] text-slate-400" aria-hidden="true">article</span> Blog
                                 </a>
+                                @if($hasMarketplace ?? true)
                                 <a href="{{ route('marketplace.index') }}" class="flex items-center gap-2.5 px-4 py-2.5 text-sm font-medium {{ request()->routeIs('marketplace.*') ? 'text-primary bg-primary/5' : 'text-slate-700 hover:bg-slate-50' }} transition-colors">
                                     <span class="material-symbols-outlined text-[18px] text-slate-400" aria-hidden="true">storefront</span> Buy &amp; Sell
                                 </a>
+                                @endif
                                 <div class="my-1.5 border-t border-slate-100"></div>
                                 <a href="{{ route('page.beaches') }}" class="flex items-center gap-2.5 px-4 py-2.5 text-sm font-medium {{ request()->routeIs('page.beaches') ? 'text-primary bg-primary/5' : 'text-slate-700 hover:bg-slate-50' }} transition-colors">
                                     <span class="material-symbols-outlined text-[18px] text-slate-400" aria-hidden="true">beach_access</span> Beaches
@@ -304,11 +306,13 @@
                         class="flex shrink-0 items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-semibold whitespace-nowrap transition-all {{ request()->routeIs('blog.*') ? 'bg-white/20 text-white backdrop-blur-md shadow-inner' : 'text-white/80 hover:bg-white/10 hover:text-white' }}">
                         Blog
                     </a>
+                    @if($hasMarketplace ?? true)
                     <a href="{{ route('marketplace.index') }}"
                         class="flex shrink-0 items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-semibold whitespace-nowrap transition-all {{ request()->routeIs('marketplace.*') ? 'bg-white/20 text-white backdrop-blur-md shadow-inner' : 'text-white/80 hover:bg-white/10 hover:text-white' }}">
                         <span class="material-symbols-outlined text-[14px]" aria-hidden="true">storefront</span>
                         Buy &amp; Sell
                     </a>
+                    @endif
                 </div>
             </div>
 
