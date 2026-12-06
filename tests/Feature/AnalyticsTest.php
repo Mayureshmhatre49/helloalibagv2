@@ -138,7 +138,7 @@ class AnalyticsTest extends TestCase
             ->assertSee('Sea Breeze Villa')
             ->assertSee('+300%')
             ->assertSee('Revenue signals')
-            ->assertSee('Not set up yet.');
+            ->assertSee('Google Analytics tag is off.');
     }
 
     public function test_analytics_page_is_admin_only_and_rejects_odd_periods(): void

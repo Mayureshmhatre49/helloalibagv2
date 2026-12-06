@@ -59,6 +59,16 @@ return [
         'measurement_id' => env('GA4_MEASUREMENT_ID'),
     ],
 
+    // Google Analytics and Search Console numbers on the admin Analytics page (read-only).
+    // GOOGLE_SERVICE_ACCOUNT_JSON is the absolute path to the key file, kept OUTSIDE public_html.
+    'google_data' => [
+        'credentials' => env('GOOGLE_SERVICE_ACCOUNT_JSON'),
+        'ga4_property_id' => env('GA4_PROPERTY_ID'),
+        'search_console_site' => env('SEARCH_CONSOLE_SITE'),
+        'timezone' => 'Asia/Kolkata',
+        'cache_minutes' => 60,
+    ],
+
     // Claude API (runtime features only). The key lives in the server's .env.
     // Leave ANTHROPIC_API_KEY empty to switch every AI feature off.
     'anthropic' => [
