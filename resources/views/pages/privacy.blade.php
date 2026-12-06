@@ -73,7 +73,13 @@
         </ul>
 
         <h2>5. Analytics</h2>
-        <p>We measure how the site is used so we can improve it. Analytics data is aggregated and used to understand traffic patterns rather than to identify individuals. Where a third-party analytics provider is used, that provider processes data under its own privacy policy, and you can limit collection through your browser's cookie settings or by enabling “Do Not Track”.</p>
+        <p>We use <strong>Google Analytics 4</strong> to understand how the site is used, for example which pages are visited, how people find us, and how many enquiries, WhatsApp taps and calls each listing receives. This helps us improve the guide and show businesses how their listing performs.</p>
+        <ul>
+            <li><strong>Only with your consent.</strong> Google Analytics does not load, and nothing is sent to Google, until you click <em>Accept</em> on the cookie banner. If you click <em>Decline</em>, it stays off.</li>
+            <li><strong>Change your mind any time</strong> with the <em>Cookie settings</em> link at the bottom of every page. You can also clear this site's data in your browser.</li>
+            <li><strong>What is collected:</strong> pages viewed, approximate location (city level), device and browser type, how you arrived (for example from Google or Instagram), and actions such as sending an enquiry. We do not send your name, email address or phone number to Google Analytics.</li>
+            <li>Google processes this data under its own privacy policy (<a href="https://policies.google.com/privacy" target="_blank" rel="noopener">policies.google.com/privacy</a>). We keep analytics data for 14 months.</li>
+        </ul>
 
         <h2>6. Who We Share Data With</h2>
         <p><strong>We do not sell your personal data.</strong> We share it only in these situations:</p>

@@ -47,6 +47,7 @@ class ListingClaimController extends Controller
         ]);
 
         $this->claims->submit($listing, $request->user(), $data);
+        \App\Support\Analytics::queue('claim_listing', \App\Support\Analytics::listingParams($listing));
 
         return redirect()->route('listing.claim', $listing)
             ->with('success', 'Thank you! Your claim has been sent. We usually verify claims within 2 working days and will email you the outcome.');

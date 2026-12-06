@@ -84,6 +84,9 @@
                         <a href="{{ route('admin.dashboard') }}" class="{{ $navBase }} {{ request()->routeIs('admin.dashboard') ? $navActive : $navIdle }}">
                             <span class="{{ $navIcon }}">dashboard</span> Overview
                         </a>
+                        <a href="{{ route('admin.analytics') }}" class="{{ $navBase }} {{ request()->routeIs('admin.analytics') ? $navActive : $navIdle }}">
+                            <span class="{{ $navIcon }}">insights</span> Analytics
+                        </a>
                         <a href="{{ route('admin.listings.index', ['status' => 'pending']) }}" class="{{ $navBase }} {{ request()->routeIs('admin.listings.*') && !request()->routeIs('admin.listings.approved') ? $navActive : $navIdle }}">
                             <span class="{{ $navIcon }}">approval</span> Approval Queue
                             @php $pc = \App\Models\Listing::pending()->count(); @endphp

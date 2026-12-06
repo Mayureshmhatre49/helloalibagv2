@@ -88,6 +88,8 @@ class InquiryController extends Controller
         // form with a flash banner — after filling in a form people need an
         // unmistakable "it worked", and a small toast above a still-populated
         // form reads as if nothing happened.
+        \App\Support\Analytics::queue('generate_lead', ['method' => 'enquiry'] + \App\Support\Analytics::listingParams($listing));
+
         return redirect()
             ->route('listing.inquiry.thankyou', $listing)
             ->with('inquiry_sent', $inquiry->id)

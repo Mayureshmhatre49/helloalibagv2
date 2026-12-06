@@ -101,6 +101,7 @@ class SocialAuthController extends Controller
                 $providerIdField => $socialUser->getId(),
                 'avatar' => $socialUser->getAvatar(),
             ]);
+            \App\Support\Analytics::queue('sign_up', ['method' => $provider, 'account_type' => $roleSlug]);
         }
 
         if ($user->is_active === false) {

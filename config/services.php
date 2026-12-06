@@ -54,6 +54,11 @@ return [
         'redirect' => env('FACEBOOK_REDIRECT_URI', 'http://localhost:8000/auth/facebook/callback'),
     ],
 
+    // Google Analytics 4. Empty = no tag, no cookie banner.
+    'ga4' => [
+        'measurement_id' => env('GA4_MEASUREMENT_ID'),
+    ],
+
     // Claude API (runtime features only). The key lives in the server's .env.
     // Leave ANTHROPIC_API_KEY empty to switch every AI feature off.
     'anthropic' => [
