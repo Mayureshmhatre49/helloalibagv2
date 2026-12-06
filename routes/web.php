@@ -89,6 +89,8 @@ Route::middleware(['auth', 'role:owner,admin'])->prefix('onboarding')->name('own
     Route::post('/start', [\App\Http\Controllers\Owner\OnboardingController::class, 'processStart']);
     Route::get('/wizard', [\App\Http\Controllers\Owner\OnboardingController::class, 'wizard'])->name('wizard');
     Route::post('/submit', [\App\Http\Controllers\Owner\OnboardingController::class, 'submit'])->name('submit');
+    Route::post('/ai-write', \App\Http\Controllers\Owner\ListingWriterController::class)
+        ->middleware('throttle:6,1')->name('ai-write');
 });
 
 // Owner Dashboard Routes

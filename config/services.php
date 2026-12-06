@@ -54,4 +54,20 @@ return [
         'redirect' => env('FACEBOOK_REDIRECT_URI', 'http://localhost:8000/auth/facebook/callback'),
     ],
 
+    // Claude API (runtime features only). The key lives in the server's .env.
+    // Leave ANTHROPIC_API_KEY empty to switch every AI feature off.
+    'anthropic' => [
+        'key' => env('ANTHROPIC_API_KEY'),
+        'model' => env('ANTHROPIC_MODEL', 'claude-haiku-5-5'),
+        // USD per million tokens, used only to keep the daily spend guard honest.
+        'price_input_per_mtok' => (float) env('ANTHROPIC_PRICE_INPUT', 0.10),
+        'price_output_per_mtok' => (float) env('ANTHROPIC_PRICE_OUTPUT', 0.50),
+        // Hard stop for the whole site per day, across all AI features.
+        'daily_budget_usd' => (float) env('AI_DAILY_BUDGET_USD', 0.50),
+        'listing_writer' => [
+            'enabled' => (bool) env('AI_LISTING_WRITER', true),
+            'per_user_daily' => (int) env('AI_LISTING_WRITER_PER_USER_DAILY', 10),
+        ],
+    ],
+
 ];
