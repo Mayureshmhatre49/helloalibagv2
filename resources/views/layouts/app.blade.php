@@ -489,7 +489,7 @@
         </div>
     </footer>
 
-    @include('partials.site-whatsapp')
+    @include('partials.floating-help')
     @include('partials.lead-beacon')
     @include('partials.analytics', ['part' => 'body'])
     @stack('scripts')

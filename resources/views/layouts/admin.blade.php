@@ -87,6 +87,9 @@
                         <a href="{{ route('admin.analytics') }}" class="{{ $navBase }} {{ request()->routeIs('admin.analytics') ? $navActive : $navIdle }}">
                             <span class="{{ $navIcon }}">insights</span> Analytics
                         </a>
+                        <a href="{{ route('admin.ai-chats.index') }}" class="{{ $navBase }} {{ request()->routeIs('admin.ai-chats.*') ? $navActive : $navIdle }}">
+                            <span class="{{ $navIcon }}">forum</span> AI chats
+                        </a>
                         <a href="{{ route('admin.listings.index', ['status' => 'pending']) }}" class="{{ $navBase }} {{ request()->routeIs('admin.listings.*') && !request()->routeIs('admin.listings.approved') ? $navActive : $navIdle }}">
                             <span class="{{ $navIcon }}">approval</span> Approval Queue
                             @php $pc = \App\Models\Listing::pending()->count(); @endphp
