@@ -80,25 +80,25 @@ class User extends Authenticatable implements MustVerifyEmail, Auditable
 
     /**
      * Listings that count toward the plan limit — everything except rejected
-     * ones (they shouldn't permanently use a slot) and real-estate listings
-     * (billed separately/offline, so they don't consume a plan slot).
+     * ones (they shouldn't permanently use a slot) and paid-category listings
+     * (stay, events, real estate: billed offline, so they don't use a slot).
      */
     public function activeListingCount(): int
     {
         return $this->listings()
             ->where('status', '!=', 'rejected')
-            ->whereHas('category', fn ($q) => $q->where('slug', '!=', 'real-estate'))
+            ->whereHas('category', fn ($q) => $q->whereNotIn('slug', Category::PAID_SLUGS))
             ->count();
     }
 
     /**
-     * Whether the user can create another listing under their plan. Real estate
-     * is a paid, offline category and is always allowed (admin approves after
-     * payment), regardless of the listing limit.
+     * Whether the user can create another listing under their plan. Paid
+     * categories (stay, events, real estate) are settled offline and always
+     * allowed (admin approves after payment), regardless of the listing limit.
      */
     public function canCreateListing(?string $categorySlug = null): bool
     {
-        if ($categorySlug === 'real-estate') {
+        if (Category::isPaidSlug($categorySlug)) {
             return true;
         }
 

@@ -60,7 +60,7 @@
                                                         <span class="material-symbols-outlined text-[12px]">paid</span> Paid
                                                     </span>
                                                 @elseif($listing->status !== 'approved')
-                                                    <span class="inline-flex items-center gap-1 text-[10px] font-bold px-2 py-0.5 rounded-full bg-amber-50 text-amber-700 border border-amber-200 uppercase tracking-wide" title="Real Estate is paid — collect offline payment before approving">
+                                                    <span class="inline-flex items-center gap-1 text-[10px] font-bold px-2 py-0.5 rounded-full bg-amber-50 text-amber-700 border border-amber-200 uppercase tracking-wide" title="{{ $listing->category->name }} is paid — collect offline payment before approving">
                                                         <span class="material-symbols-outlined text-[12px]">payments</span> Collect payment
                                                     </span>
                                                 @endif
@@ -108,7 +108,7 @@
                                             $needsPayment = $listing->awaitingOfflinePayment();
                                         @endphp
                                         @if($needsPayment)
-                                            {{-- Real Estate is paid offline — approval is gated behind recording payment. --}}
+                                            {{-- Paid categories (stay, events, real estate) — approval is gated behind recording payment. --}}
                                             <button type="button" @click="showPaymentModal = true"
                                                     class="flex items-center gap-1 text-xs font-medium text-amber-700 bg-amber-50 hover:bg-amber-100 px-3 py-1.5 rounded-lg transition-colors" title="Confirm payment, then approve">
                                                 <span class="material-symbols-outlined text-[16px]">payments</span>
@@ -118,7 +118,7 @@
                                             <div x-show="showPaymentModal" class="fixed inset-0 bg-black/50 z-50 flex items-center justify-center text-left" style="display: none;" x-transition.opacity>
                                                 <div @click.away="showPaymentModal = false" class="bg-white rounded-2xl p-6 w-full max-w-md mx-4 shadow-xl">
                                                     <h3 class="text-lg font-bold text-slate-900 mb-1">Confirm offline payment</h3>
-                                                    <p class="text-sm text-slate-500 mb-4">“{{ $listing->title }}” is a Real Estate listing. It only goes live once payment has been collected.</p>
+                                                    <p class="text-sm text-slate-500 mb-4">“{{ $listing->title }}” is a paid {{ $listing->category->name }} listing. It only goes live once payment has been collected.</p>
                                                     <form method="POST" action="{{ route('admin.listings.approve', $listing) }}">
                                                         @csrf
                                                         <label class="flex items-start gap-2.5 mb-3 cursor-pointer">

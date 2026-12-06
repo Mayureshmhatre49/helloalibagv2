@@ -28,7 +28,7 @@ Start Exploring Alibaug →
 
 If you own a villa, restaurant, or offer experiences in the Alibaug area, we'd love to have you on the platform!
 
-[List for Free →]({{ route('owner.onboarding') }})
+[List Your Business →]({{ route('owner.onboarding.start') }})
 
 ---
 

@@ -264,7 +264,7 @@
                             <a href="{{ route('login') }}" class="hidden sm:flex bg-white/95 hover:bg-white text-[#0b3d91] shadow-[0_2px_10px_rgba(0,0,0,0.1)] px-5 py-2 sm:py-2.5 rounded-xl text-sm font-bold transition-all">Log In</a>
                             <a href="{{ route('subscription.plans') }}" class="bg-[#e8831a] hover:bg-[#d06b10] text-white px-4 sm:px-5 py-2 sm:py-2.5 rounded-xl text-sm font-bold transition-all shadow-[0_4px_14px_rgba(232,131,26,0.3)] flex items-center gap-1.5 focus:ring-2 focus:ring-orange-400 focus:ring-offset-2 focus:ring-offset-[#0b3d91]">
                                 <span class="material-symbols-outlined text-[16px]" aria-hidden="true">add_business</span>
-                                <span class="hidden sm:inline">List for Free</span>
+                                <span class="hidden sm:inline">List Your Business</span>
                                 <span class="sm:hidden">Join</span>
                             </a>
                         @endauth

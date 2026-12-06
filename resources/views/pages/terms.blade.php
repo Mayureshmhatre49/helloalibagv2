@@ -65,8 +65,8 @@
             <li>We may change pricing with reasonable notice. Changes do not affect the period already paid for.</li>
         </ul>
 
-        <h3>5.1 Real Estate listings</h3>
-        <p>Real Estate is a <strong>paid category settled offline</strong>. You may submit a listing at any time, but it will not be published until our team has contacted you, payment has been collected, and an administrator has recorded that payment. Real Estate listings do not consume your plan's listing allowance. We record who confirmed each payment and when.</p>
+        <h3>5.1 Paid categories: Stay, Events and Real Estate</h3>
+        <p>Restaurants and cafés (Eat), experiences (Explore), and services and shops (Services) are free to list. Stay, Events and Real Estate are <strong>paid categories settled offline</strong>. You may submit a listing in them at any time, but it will not be published until our team has contacted you, payment has been collected, and an administrator has recorded that payment. Listings in paid categories do not consume your plan's listing allowance. We record who confirmed each payment and when.</p>
 
         <h2>6. Marketplace Classifieds</h2>
         <p>Classified items are reviewed before publication and expire automatically after 30 days, after which you may repost. You are responsible for the accuracy and legality of what you offer. Prohibited items include anything unlawful to sell, counterfeit goods, live animals, weapons, and regulated substances. Deal safely — meet in public, inspect before paying, and be sceptical of advance-payment requests. We are not party to these transactions and cannot recover money or goods.</p>

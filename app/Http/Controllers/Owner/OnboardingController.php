@@ -198,9 +198,9 @@ class OnboardingController extends Controller
 
         $this->listingService->notifyAdminsOfSubmission($listing);
 
-        $isRealEstate = optional(Category::find($request->category_id))->slug === 'real-estate';
-        $message = $isRealEstate
-            ? '🏡 Your Real Estate listing has been submitted. It\'s a paid (offline) category — our team will contact you to arrange payment, and it goes live once an admin approves.'
+        $category = Category::find($request->category_id);
+        $message = $category?->isPaid()
+            ? "Your {$category->name} listing has been submitted. {$category->name} is a paid category — our team will contact you to arrange payment, and it goes live once an admin approves."
             : '🎉 Your listing has been submitted for review! Approval usually takes 24 hours.';
 
         return redirect()->route('owner.dashboard')->with('success', $message);
