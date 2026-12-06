@@ -32,6 +32,55 @@
             <span class="material-symbols-outlined text-6xl mb-2">image</span>
             <p class="text-sm">No photos yet</p>
         </div>
+    @elseif(($galleryLayout ?? 'grid') === 'mosaic')
+        {{-- One large photo with up to four beside it, badges on top and a
+             "View all photos" button (real estate pages). --}}
+        @php
+            $side     = $images->skip(1)->take(4)->values();
+            $sideCols = match ($side->count()) { 0 => 0, 1, 2 => 1, default => 2 };
+        @endphp
+        <div class="relative grid gap-2 rounded-2xl overflow-hidden h-[260px] sm:h-[380px] lg:h-[460px]
+                    {{ $sideCols === 0 ? 'grid-cols-1' : ($sideCols === 1 ? 'sm:grid-cols-3' : 'sm:grid-cols-4') }} grid-rows-2">
+            <button type="button" @click="open = true; current = 0" aria-label="Open photo 1 of {{ $totalImages }}"
+                    class="relative row-span-2 overflow-hidden group {{ $sideCols === 0 ? '' : 'sm:col-span-2' }}">
+                <img src="{{ $mainImage->url }}" alt="{{ $altFor($mainImage, 0) }}" fetchpriority="high" decoding="async"
+                     class="w-full h-full object-cover group-hover:scale-[1.03] transition-transform duration-500">
+            </button>
+            @foreach($side as $j => $image)
+                @php
+                    // With three side photos, the last one spans the bottom row.
+                    $span = ($side->count() === 3 && $j === 2) ? 'col-span-2' : '';
+                    $rows = ($side->count() === 1) ? 'row-span-2' : '';
+                @endphp
+                <button type="button" @click="open = true; current = {{ $j + 1 }}" aria-label="Open photo {{ $j + 2 }} of {{ $totalImages }}"
+                        class="relative hidden sm:block overflow-hidden group {{ $span }} {{ $rows }}">
+                    <img src="{{ $image->url }}" alt="{{ $altFor($image, $j + 1) }}" loading="lazy" decoding="async"
+                         class="w-full h-full object-cover group-hover:scale-[1.04] transition-transform duration-500">
+                    @if($loop->last && $extraCount > 0)
+                        <span class="absolute inset-0 bg-black/50 flex items-center justify-center text-white text-lg font-bold">+{{ $extraCount }} more</span>
+                    @endif
+                </button>
+            @endforeach
+
+            @if(! empty($galleryBadges))
+                <div class="absolute top-3 left-3 flex flex-wrap gap-2 pointer-events-none">
+                    @foreach($galleryBadges as $badge)
+                        <span class="inline-flex items-center gap-1.5 bg-white/95 text-slate-900 text-xs sm:text-sm font-semibold px-3 py-1.5 rounded-full shadow-sm">
+                            @if(! empty($badge['icon']))
+                                <span class="material-symbols-outlined text-[16px]" style="font-variation-settings:'FILL' 1" aria-hidden="true">{{ $badge['icon'] }}</span>
+                            @endif
+                            {{ $badge['label'] }}
+                        </span>
+                    @endforeach
+                </div>
+            @endif
+
+            <button type="button" @click="open = true; current = 0"
+                    class="absolute bottom-3 right-3 inline-flex items-center gap-1.5 bg-white/95 hover:bg-white text-slate-900 text-xs sm:text-sm font-semibold px-3.5 py-2 rounded-lg shadow-md transition-colors">
+                <span class="material-symbols-outlined text-[18px]" aria-hidden="true">photo_library</span>
+                View all {{ $totalImages }} {{ Str::plural('photo', $totalImages) }}
+            </button>
+        </div>
     @elseif($totalImages === 1)
         <div class="aspect-[4/3] rounded-2xl overflow-hidden cursor-zoom-in" @click="open = true; current = 0">
             <img src="{{ $mainImage->url }}" alt="{{ $altFor($mainImage, 0) }}" fetchpriority="high" decoding="async" class="w-full h-full object-cover hover:scale-105 transition-transform duration-500">

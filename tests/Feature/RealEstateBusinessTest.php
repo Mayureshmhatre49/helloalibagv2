@@ -30,19 +30,18 @@ class RealEstateBusinessTest extends TestCase
         return $listing;
     }
 
-    public function test_business_page_shows_the_business_layout_with_photos_below_the_description(): void
+    public function test_business_page_shows_the_business_layout(): void
     {
         $listing = $this->listing('business');
 
-        $html = $this->get(route('listing.show', ['real-estate', $listing->slug]))
+        $this->get(route('listing.show', ['real-estate', $listing->slug]))
             ->assertOk()
             ->assertSee('About this business')
-            ->assertSee('Projects and work')
+            ->assertSee('Get a free quote')
+            ->assertSee('View all 1 photo')
+            ->assertSee('Real Estate Business')
             ->assertDontSee('Schedule a Visit')
-            ->assertDontSee('Price on request')
-            ->getContent();
-
-        $this->assertLessThan(strpos($html, 'Villa render'), strpos($html, 'About this business'), 'photos come after the description');
+            ->assertDontSee('Price on request');
     }
 
     public function test_property_for_sale_keeps_the_property_layout(): void
@@ -53,7 +52,9 @@ class RealEstateBusinessTest extends TestCase
             ->assertOk()
             ->assertSee('Schedule a Visit')
             ->assertSee('For Sale')
-            ->assertDontSee('Projects and work');
+            ->assertSee('Price on request')
+            ->assertSee('About this property')
+            ->assertDontSee('Get a free quote');
     }
 
     public function test_old_category_link_redirects_to_real_estate(): void

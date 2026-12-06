@@ -59,12 +59,6 @@
     if (!view()->exists($template)) {
         $template = 'listing.categories.stay'; // sensible fallback
     }
-    // A real estate business (developer, consultant, agent) rather than a property.
-    $reBusiness = $catSlug === 'real-estate'
-        && $listing->listingAttributes->where('attribute_key', 'listing_type')->first()?->attribute_value === 'business';
-    if ($reBusiness) {
-        $template = 'listing.categories.services';
-    }
 @endphp
 
 @include($template)
