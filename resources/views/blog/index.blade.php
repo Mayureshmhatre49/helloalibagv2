@@ -11,7 +11,7 @@
 @endphp
 <script type="application/ld+json">
 {!! json_encode([
-    '@context' => 'https://schema.org',
+    '@@context' => 'https://schema.org',
     '@type' => 'Blog',
     'name' => 'Hello Alibaug Blog',
     'description' => 'Alibaug travel guides, villa reviews, food recommendations and local insights.',

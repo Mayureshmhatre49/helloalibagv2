@@ -1,7 +1,7 @@
 {{-- resources/views/partials/schema/howto.blade.php --}}
 <script type="application/ld+json">
 {
-  "@context": "https://schema.org",
+  "@@context": "https://schema.org",
   "@type": "HowTo",
   "name": "How to take the ferry from Mumbai to Alibaug",
   "description": "Getting from Gateway of India to Mandwa Jetty and on to Alibaug by ferry.",

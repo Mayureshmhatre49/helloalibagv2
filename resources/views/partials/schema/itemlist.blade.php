@@ -2,7 +2,7 @@
 @if(isset($beaches) && count($beaches) > 0)
 <script type="application/ld+json">
 {!! json_encode([
-    '@context' => 'https://schema.org',
+    '@@context' => 'https://schema.org',
     '@type' => 'ItemList',
     'name' => 'Beaches in and around Alibaug',
     'numberOfItems' => count($beaches),

@@ -7,7 +7,7 @@
 {{-- CollectionPage + ItemList schema for the landing page. --}}
 <script type="application/ld+json">
 {
-    "@context": "https://schema.org",
+    "@@context": "https://schema.org",
     "@type": "CollectionPage",
     "name": @json($copy['h1']),
     "description": @json($copy['metaDescription']),
@@ -34,7 +34,7 @@
 {{-- FAQPage schema. --}}
 <script type="application/ld+json">
 {
-    "@context": "https://schema.org",
+    "@@context": "https://schema.org",
     "@type": "FAQPage",
     "mainEntity": [
         @foreach ($faqs as $faq)

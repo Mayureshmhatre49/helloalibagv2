@@ -6,7 +6,7 @@
 @push('styles')
 <script type="application/ld+json">
 {
-    "@context": "https://schema.org",
+    "@@context": "https://schema.org",
     "@type": "TravelAction",
     "name": "Travel from Mumbai to Alibaug",
     "fromLocation": { "@type": "Place", "name": "Mumbai", "address": { "@type": "PostalAddress", "addressRegion": "Maharashtra", "addressCountry": "IN" } },
@@ -375,7 +375,7 @@
 {{-- FAQ Schema --}}
 <script type="application/ld+json">
 {
-    "@context": "https://schema.org",
+    "@@context": "https://schema.org",
     "@type": "FAQPage",
     "mainEntity": [
         {"@type":"Question","name":"What is the fastest way to reach Alibaug from Mumbai?","acceptedAnswer":{"@type":"Answer","text":"The standard passenger ferries (PNP, Ajanta, Maldar, Apollo) from Gateway of India are the fastest, taking around 60 minutes by sea plus a 20–30 minute cab/auto to Alibaug town."}},

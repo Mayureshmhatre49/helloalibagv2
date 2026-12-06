@@ -10,7 +10,7 @@ use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\Client\Request;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Http;
-use phpseclib3\Crypt\RSA;
+use phpseclib4\Crypt\RSA;
 use Tests\TestCase;
 
 /** GA4 Data API and Search Console numbers on the admin Analytics page, with Google faked. */

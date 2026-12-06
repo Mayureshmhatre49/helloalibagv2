@@ -2,7 +2,7 @@
 @if(isset($crumbs) && count($crumbs) > 0)
 <script type="application/ld+json">
 {!! json_encode([
-    '@context' => 'https://schema.org',
+    '@@context' => 'https://schema.org',
     '@type' => 'BreadcrumbList',
     'itemListElement' => collect($crumbs)->values()->map(fn ($c, $i) => [
         '@type' => 'ListItem',

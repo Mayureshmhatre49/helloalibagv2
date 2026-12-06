@@ -72,7 +72,8 @@ class Trip extends Model
         if (!$this->start_date || !$this->end_date) {
             return null;
         }
-        $days = $this->start_date->diffInDays($this->end_date) + 1;
+        // Carbon 3 returns a signed float; keep the old whole, positive count.
+        $days = (int) abs($this->start_date->diffInDays($this->end_date)) + 1;
         return $days . ' day' . ($days === 1 ? '' : 's');
     }
 
