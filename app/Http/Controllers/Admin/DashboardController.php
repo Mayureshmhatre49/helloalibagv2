@@ -104,7 +104,17 @@ class DashboardController extends Controller
             'series' => $inquiryCounts
         ];
 
-        return view('admin.dashboard', compact(
+        // Claude API spend (credit is shared with other sites; see config/services.php).
+        $budget = app(\App\Services\Ai\AiBudget::class);
+        $aiSpend = [
+            'enabled' => filled(config('services.anthropic.key')),
+            'today' => $budget->spentTodayUsd(),
+            'month' => $budget->spentThisMonthUsd(),
+            'month_calls' => \App\Models\AiUsage::where('created_at', '>=', now()->startOfMonth())->count(),
+            'cap' => $budget->dailyCapUsd(),
+        ];
+
+        return view('admin.dashboard', compact('aiSpend',
             'totalListings', 'pendingListings', 'approvedListings', 'premiumListings',
             'totalUsers', 'totalOwners', 'pendingReviews', 'recentListings', 'activityFeed',
             'totalInquiries', 'openTickets', 'totalViews', 'growthChartData', 'inquiryChartData'
