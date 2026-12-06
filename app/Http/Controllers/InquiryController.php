@@ -25,7 +25,7 @@ class InquiryController extends Controller
             'message' => 'required|string|min:10|max:2000',
             'check_in' => 'nullable|date|after_or_equal:today',
             'check_out' => 'nullable|date|after:check_in',
-            'guests' => 'nullable|integer|min:1|max:50',
+            'guests' => 'nullable|integer|min:1|max:5000',
             'cf-turnstile-response' => [\Illuminate\Validation\Rule::requiredIf(fn () => filled(config('services.turnstile.secret_key'))), new \App\Rules\Captcha()],
         ]);
 

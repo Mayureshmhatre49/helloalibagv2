@@ -88,8 +88,8 @@ class InstagramEmbedTest extends TestCase
         $this->setPosts('https://www.instagram.com/p/DTIWu7KjYrW/');
 
         $this->get(route('listing.show', ['eat', $this->listing->slug]))->assertOk()
-            ->assertSee('flex flex-col lg:flex-row gap-8 lg:items-start', false)
-            ->assertDontSee('lg:flex-row gap-8 items-start', false);
+            ->assertSee('flex flex-col lg:flex-row gap-10 lg:items-start', false)
+            ->assertDontSee('lg:flex-row gap-10 items-start', false);
     }
 
     public function test_csp_allows_instagram_frames(): void

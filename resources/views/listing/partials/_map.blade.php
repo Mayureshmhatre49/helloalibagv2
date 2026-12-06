@@ -1,5 +1,5 @@
 <div class="bg-white rounded-2xl border border-slate-100 shadow-sm p-6">
-    <h2 class="text-xl font-bold text-slate-900 mb-1">Location</h2>
+    <h2 class="text-xl font-bold text-slate-900 mb-1">{{ $mapHeading ?? 'Location' }}</h2>
     @if($listing->address || $listing->area)
         <p class="text-sm text-slate-500 mb-4 flex items-center gap-1">
             <span class="material-symbols-outlined text-[15px] text-primary" aria-hidden="true">location_on</span>
