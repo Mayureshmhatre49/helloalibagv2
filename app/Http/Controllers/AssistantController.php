@@ -52,7 +52,10 @@ class AssistantController extends Controller
 
         $page = $this->cleanPath($data['page'] ?? null);
         try {
-            $reply = $assistant->reply($messages, $page);
+            // Starter questions are answered without the page, so one answer serves every page.
+            $reply = $assistant->cachedAnswer($messages, fn () => $assistant->reply(
+                $messages, count($messages) === 1 && in_array($messages[0]['content'], SiteAssistant::SUGGESTIONS, true) ? null : $page,
+            ));
         } catch (AssistantUnavailable) {
             return response()->json(['error' => 'The assistant is busy right now. Please try again in a minute.'], 503);
         }

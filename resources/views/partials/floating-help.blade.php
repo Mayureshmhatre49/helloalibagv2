@@ -39,20 +39,24 @@
 
     @if($showAi)
     {{-- Chat panel: a bottom sheet on phones, a card on larger screens. --}}
+    {{-- On phones, tapping the dimmed page above the sheet closes it. --}}
+    <div x-show="open" x-cloak style="display:none" x-transition.opacity.duration.150ms
+         @click="toggle()" aria-hidden="true" class="fixed inset-0 z-[10000] bg-black/30 sm:hidden"></div>
     <section x-show="open" x-cloak style="display:none"
              x-transition.opacity.duration.150ms
              @keydown.escape.window="open && toggle()"
              role="dialog" aria-modal="false" aria-labelledby="ha-ai-title"
-             class="fixed z-[90] inset-x-2 bottom-2 h-[78vh] sm:inset-x-auto sm:right-6 sm:bottom-6 sm:w-[24rem] sm:h-[34rem] max-h-[calc(100vh-1rem)] flex flex-col overflow-hidden rounded-2xl bg-white shadow-2xl ring-1 ring-black/10">
+             class="fixed z-[10001] inset-x-2 bottom-2 h-[78vh] sm:inset-x-auto sm:right-6 sm:bottom-6 sm:w-[24rem] sm:h-[34rem] max-h-[calc(100dvh-1rem)] sm:max-h-[calc(100dvh-3rem)] flex flex-col overflow-hidden rounded-2xl bg-white shadow-2xl ring-1 ring-black/10">
         <header class="flex items-start gap-3 bg-primary text-white px-4 py-3">
             <span class="material-symbols-outlined text-[22px] mt-0.5" aria-hidden="true">auto_awesome</span>
             <div class="flex-1 min-w-0">
                 <h2 id="ha-ai-title" class="font-bold text-sm leading-tight">Ask Hello Alibaug</h2>
                 <p class="text-[11px] text-white/80 leading-snug">AI assistant · answers can be wrong, so check details with the business</p>
             </div>
-            <button type="button" x-show="msgs.length" @click="clear()" class="text-white/80 hover:text-white text-[11px] font-semibold mt-0.5" aria-label="Start a new chat">New chat</button>
-            <button type="button" @click="toggle()" class="text-white/80 hover:text-white" aria-label="Close the assistant">
-                <span class="material-symbols-outlined text-[22px]" aria-hidden="true">close</span>
+            <button type="button" x-show="msgs.length" @click="clear()" class="shrink-0 rounded-full border border-white/40 px-2.5 py-1.5 text-[11px] font-semibold text-white hover:bg-white/15" aria-label="Start a new chat">New chat</button>
+            <button type="button" @click="toggle()" data-ai-close title="Close"
+                    class="shrink-0 -mr-1 inline-flex items-center justify-center w-9 h-9 rounded-full bg-white/20 text-white hover:bg-white/30 focus:outline-none focus-visible:ring-2 focus-visible:ring-white" aria-label="Close the assistant">
+                <span class="material-symbols-outlined text-[24px] leading-none font-bold" aria-hidden="true">close</span>
             </button>
         </header>
 
@@ -114,7 +118,7 @@ function haAssistant(cfg) {
     var track = function (action) { window.haTrack && window.haTrack('ai_assistant', { action: action, page_path: location.pathname }); };
     return {
         open: false, busy: false, input: '', error: '', msgs: [], chatId: null,
-        suggestions: ['Villas with a private pool', 'How do I get to Alibaug from Mumbai?', 'Where should we eat?'],
+        suggestions: @js(\App\Services\Ai\SiteAssistant::SUGGESTIONS),
         init: function () {
             try { this.msgs = JSON.parse(sessionStorage.getItem(STORE) || '[]'); } catch (e) { this.msgs = []; }
             this.chatId = sessionStorage.getItem(STORE + 'Id');

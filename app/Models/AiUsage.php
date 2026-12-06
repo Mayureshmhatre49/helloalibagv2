@@ -11,7 +11,7 @@ class AiUsage extends Model
 
     public const UPDATED_AT = null;
 
-    protected $fillable = ['feature', 'user_id', 'model', 'input_tokens', 'output_tokens', 'cost_usd', 'outcome'];
+    protected $fillable = ['feature', 'user_id', 'model', 'input_tokens', 'cache_write_tokens', 'cache_read_tokens', 'output_tokens', 'cost_usd', 'outcome'];
 
     protected $casts = [
         'cost_usd' => 'float',
