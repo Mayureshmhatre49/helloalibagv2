@@ -175,6 +175,46 @@ class SiteAssistantTest extends TestCase
         $this->assertNotNull(AiChat::find($new->id));
     }
 
+    public function test_starter_questions_are_answered_once_and_reused(): void
+    {
+        $q = SiteAssistant::SUGGESTIONS[2];
+
+        $this->ask([['role' => 'user', 'content' => $q]], ['page' => '/stay', 'chat' => self::CHAT])->assertOk()
+            ->assertJson(['reply' => 'Try [Paisley](/eat/paisley-experience).']);
+        $this->ask([['role' => 'user', 'content' => $q]], ['page' => '/eat'])->assertOk()
+            ->assertJson(['reply' => 'Try [Paisley](/eat/paisley-experience).']);
+
+        $this->assertCount(1, self::$received, 'second ask served without calling the API');
+        $this->assertNull(self::$received[0]['page'], 'starter answers are page-independent');
+        $this->assertSame(2, AiChat::firstOrFail()->message_count, 'reused answers are still logged');
+
+        // Typed questions and follow-ups always get a fresh answer.
+        $this->ask([['role' => 'user', 'content' => 'Where should we eat tonight?']])->assertOk();
+        $this->ask([
+            ['role' => 'user', 'content' => $q],
+            ['role' => 'assistant', 'content' => 'Paisley.'],
+            ['role' => 'user', 'content' => $q],
+        ])->assertOk();
+        $this->assertCount(3, self::$received);
+    }
+
+    public function test_starter_list_is_shown_in_the_widget(): void
+    {
+        $this->get('/contact')->assertOk()->assertSee(SiteAssistant::SUGGESTIONS[0]);
+    }
+
+    public function test_cached_input_is_priced_at_its_real_rate(): void
+    {
+        config(['services.anthropic.price_input_per_mtok' => 0.10, 'services.anthropic.price_output_per_mtok' => 0.50]);
+
+        $usd = app(AiBudget::class)->record(1000, 100, feature: 'site_assistant', cacheWriteTokens: 2000, cacheReadTokens: 10000);
+
+        // (1000 + 2000 x 1.25 + 10000 x 0.1) x $0.10/M + 100 x $0.50/M
+        $this->assertEqualsWithDelta(0.0005, $usd, 1e-9);
+        $row = AiUsage::latest('id')->firstOrFail();
+        $this->assertSame([1000, 2000, 10000], [$row->input_tokens, $row->cache_write_tokens, $row->cache_read_tokens]);
+    }
+
     public function test_redactor_keeps_ordinary_numbers(): void
     {
         $this->assertSame('[number removed]', Redactor::redact('9876543210'));

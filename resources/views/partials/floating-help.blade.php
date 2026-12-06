@@ -118,7 +118,7 @@ function haAssistant(cfg) {
     var track = function (action) { window.haTrack && window.haTrack('ai_assistant', { action: action, page_path: location.pathname }); };
     return {
         open: false, busy: false, input: '', error: '', msgs: [], chatId: null,
-        suggestions: ['Villas with a private pool', 'How do I get to Alibaug from Mumbai?', 'Where should we eat?'],
+        suggestions: @js(\App\Services\Ai\SiteAssistant::SUGGESTIONS),
         init: function () {
             try { this.msgs = JSON.parse(sessionStorage.getItem(STORE) || '[]'); } catch (e) { this.msgs = []; }
             this.chatId = sessionStorage.getItem(STORE + 'Id');
