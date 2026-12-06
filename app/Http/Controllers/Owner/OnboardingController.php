@@ -75,7 +75,9 @@ class OnboardingController extends Controller
 
         $areas = \App\Models\Area::where('is_active', true)->orderBy('name')->get();
 
-        return view('owner.onboarding.wizard', compact('category', 'amenities', 'areas'));
+        $aiWriter = app(\App\Contracts\ListingWriter::class)->isAvailable();
+
+        return view('owner.onboarding.wizard', compact('category', 'amenities', 'areas', 'aiWriter'));
     }
 
     public function submit(Request $request, \App\Services\ImageService $imageService)

@@ -170,6 +170,25 @@
                                 <p class="text-xs text-slate-500 mt-1">
                                     <span x-text="formData.description.length" :class="formData.description.length > 0 && formData.description.length < 20 ? 'text-red-500 font-bold' : ''"></span>/20 characters minimum. Write for your customer — what will excite them?
                                 </p>
+                                @if($aiWriter ?? false)
+                                <div class="mt-3 rounded-xl border border-primary/20 bg-primary/5 p-4">
+                                    <div class="flex flex-wrap items-center gap-3">
+                                        <button type="button" @click="aiPolish" :disabled="ai.loading || formData.description.trim().length < 20"
+                                            class="inline-flex items-center gap-2 rounded-lg bg-primary px-4 py-2 text-sm font-bold text-white shadow-sm hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-50">
+                                            <span class="material-symbols-outlined text-[18px]" :class="ai.loading && 'animate-spin'" x-text="ai.loading ? 'progress_activity' : 'auto_awesome'">auto_awesome</span>
+                                            <span x-text="ai.loading ? 'Writing your draft…' : 'Improve with AI'">Improve with AI</span>
+                                        </button>
+                                        <button type="button" x-show="ai.previous" style="display: none;" @click="aiUndo"
+                                            class="text-sm font-semibold text-slate-600 underline hover:text-slate-900">Undo</button>
+                                    </div>
+                                    <p class="text-xs text-slate-600 mt-2">
+                                        Type rough notes above (what you offer, what's special, what's nearby) and the assistant turns them into a clear description, plus the Google title and summary on the Search step.
+                                        It only uses what you wrote. <strong>Check every detail before you submit.</strong>
+                                    </p>
+                                    <p x-show="ai.message" style="display: none;" x-text="ai.message" role="status"
+                                        :class="ai.error ? 'text-red-600' : 'text-emerald-700'" class="text-xs font-semibold mt-2"></p>
+                                </div>
+                                @endif
                             </div>
 
                             <div class="bg-slate-50 p-6 rounded-2xl border border-slate-100">
@@ -543,6 +562,61 @@ document.addEventListener('alpine:init', () => {
             phone: '{{ auth()->user()->phone ?? "" }}',
             meta_title: '',
             meta_description: '',
+        },
+
+        ai: { loading: false, message: '', error: false, previous: null },
+
+        async aiPolish() {
+            if (this.ai.loading) return;
+            this.ai.loading = true;
+            this.ai.message = '';
+            this.ai.error = false;
+            try {
+                const res = await fetch('{{ route('owner.onboarding.ai-write') }}', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'Accept': 'application/json',
+                        'X-CSRF-TOKEN': document.querySelector('meta[name="csrf-token"]').content,
+                    },
+                    body: JSON.stringify({
+                        category_id: {{ $category->id }},
+                        title: this.formData.title || null,
+                        area_id: this.formData.area_id || null,
+                        price: this.formData.price || null,
+                        notes: this.formData.description,
+                    }),
+                });
+                const json = await res.json().catch(() => ({}));
+                if (!res.ok || !json.draft) {
+                    const firstError = json.errors ? Object.values(json.errors)[0][0] : null;
+                    this.ai.error = true;
+                    this.ai.message = firstError || json.message || 'Something went wrong. Please try again, or write it yourself.';
+                    return;
+                }
+                this.ai.previous = {
+                    description: this.formData.description,
+                    meta_title: this.formData.meta_title,
+                    meta_description: this.formData.meta_description,
+                };
+                this.formData.description = json.draft.description;
+                this.formData.meta_title = json.draft.meta_title;
+                this.formData.meta_description = json.draft.meta_description;
+                this.ai.message = 'Draft added. Read it through and fix anything that is not right. Undo brings back your notes.';
+            } catch (e) {
+                this.ai.error = true;
+                this.ai.message = 'Could not reach the assistant. Check your connection and try again.';
+            } finally {
+                this.ai.loading = false;
+            }
+        },
+
+        aiUndo() {
+            if (!this.ai.previous) return;
+            Object.assign(this.formData, this.ai.previous);
+            this.ai.previous = null;
+            this.ai.error = false;
+            this.ai.message = 'Your original notes are back.';
         },
 
         get areaDisplayName() {

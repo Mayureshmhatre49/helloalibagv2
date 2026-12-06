@@ -21,6 +21,8 @@ class AppServiceProvider extends ServiceProvider
         // Singleton so the map_api_settings row is fetched once per request,
         // no matter how many places (controllers, nav partials) check it.
         $this->app->singleton(MapApiService::class);
+
+        $this->app->bind(\App\Contracts\ListingWriter::class, \App\Services\Ai\ClaudeListingWriter::class);
     }
 
     /**
