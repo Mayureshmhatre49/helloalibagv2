@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Services\Ai\AssistantUnavailable;
+use App\Services\Ai\ChatLog;
 use App\Services\Ai\SiteAssistant;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
@@ -10,13 +11,14 @@ use Illuminate\Support\Facades\Cache;
 
 /**
  * "Ask AI" chat endpoint. The browser keeps the conversation and sends the
- * recent turns each time; nothing is stored here except token counts.
+ * recent turns each time. Each question and answer is also saved
+ * anonymously (ChatLog) to improve the site; token counts go to ai_usage.
  */
 class AssistantController extends Controller
 {
     private const MAX_TURNS = 12;
 
-    public function chat(Request $request, SiteAssistant $assistant): JsonResponse
+    public function chat(Request $request, SiteAssistant $assistant, ChatLog $log): JsonResponse
     {
         if (! $assistant->isAvailable()) {
             return response()->json(['error' => 'The assistant is switched off right now.'], 503);
@@ -27,6 +29,7 @@ class AssistantController extends Controller
             'messages.*.role' => ['required', 'in:user,assistant'],
             'messages.*.content' => ['required', 'string', 'max:2000'],
             'page' => ['nullable', 'string', 'max:300'],
+            'chat' => ['nullable', 'uuid'],
         ]);
 
         $messages = $this->normalise($data['messages']);
@@ -47,11 +50,15 @@ class AssistantController extends Controller
             return response()->json(['error' => 'The assistant is resting for today. Our team is happy to help on WhatsApp.'], 503);
         }
 
+        $page = $this->cleanPath($data['page'] ?? null);
         try {
-            $reply = $assistant->reply($messages, $this->cleanPath($data['page'] ?? null));
+            $reply = $assistant->reply($messages, $page);
         } catch (AssistantUnavailable) {
             return response()->json(['error' => 'The assistant is busy right now. Please try again in a minute.'], 503);
         }
+
+        // Anonymous copy of this question and answer, to improve the site.
+        $log->record($data['chat'] ?? null, end($messages)['content'], $reply, $page);
 
         return response()->json(['reply' => $reply]);
     }

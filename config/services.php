@@ -90,6 +90,9 @@ return [
             'enabled' => (bool) env('AI_SITE_ASSISTANT', true),
             'daily_budget_usd' => (float) env('AI_SITE_ASSISTANT_DAILY_USD', 0.30),
             'per_visitor_daily' => (int) env('AI_SITE_ASSISTANT_PER_VISITOR_DAILY', 40),
+            // Keep chats (anonymous, personal details blanked) to improve the site.
+            'store_chats' => (bool) env('AI_SITE_ASSISTANT_STORE_CHATS', true),
+            'keep_chats_days' => (int) env('AI_SITE_ASSISTANT_KEEP_DAYS', 180),
         ],
     ],
 

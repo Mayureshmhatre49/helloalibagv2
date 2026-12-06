@@ -97,7 +97,7 @@
                 </button>
             </div>
             <p class="mt-2 text-[11px] text-slate-500 leading-snug">
-                Your questions go to our AI provider to answer them; we don't keep the chat.
+                Your questions go to our AI provider to answer them. We keep chats without your details to improve the site, so please don't share personal information.
                 @if(\App\Support\SiteChat::enabled())
                     Prefer a person? <a href="{{ $chatUrl }}" target="_blank" rel="noopener" data-site-chat class="font-semibold text-[#128C7E] underline">Chat on WhatsApp</a>
                 @endif
@@ -113,16 +113,18 @@ function haAssistant(cfg) {
     var STORE = 'haAiChat';
     var track = function (action) { window.haTrack && window.haTrack('ai_assistant', { action: action, page_path: location.pathname }); };
     return {
-        open: false, busy: false, input: '', error: '', msgs: [],
+        open: false, busy: false, input: '', error: '', msgs: [], chatId: null,
         suggestions: ['Villas with a private pool', 'How do I get to Alibaug from Mumbai?', 'Where should we eat?'],
         init: function () {
             try { this.msgs = JSON.parse(sessionStorage.getItem(STORE) || '[]'); } catch (e) { this.msgs = []; }
+            this.chatId = sessionStorage.getItem(STORE + 'Id');
             if (sessionStorage.getItem(STORE + 'Open') === '1') { this.open = true; this.scroll(); }
         },
         save: function () {
             try {
                 sessionStorage.setItem(STORE, JSON.stringify(this.msgs.slice(-20)));
                 sessionStorage.setItem(STORE + 'Open', this.open ? '1' : '0');
+                if (this.chatId) sessionStorage.setItem(STORE + 'Id', this.chatId); else sessionStorage.removeItem(STORE + 'Id');
             } catch (e) {}
         },
         toggle: function () {
@@ -130,20 +132,26 @@ function haAssistant(cfg) {
             this.save();
             if (this.open) { track('open'); var self = this; this.$nextTick(function () { self.$refs.q && self.$refs.q.focus(); }); this.scroll(); }
         },
-        clear: function () { this.msgs = []; this.error = ''; this.save(); },
+        clear: function () { this.msgs = []; this.error = ''; this.chatId = null; this.save(); },
+        // Random id that only groups the turns of one chat; it says nothing about the visitor.
+        newId: function () {
+            if (window.crypto && crypto.randomUUID) return crypto.randomUUID();
+            return 'xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx'.replace(/[xy]/g, function (c) { var r = Math.random() * 16 | 0; return (c === 'x' ? r : (r & 3 | 8)).toString(16); });
+        },
         scroll: function () { var self = this; this.$nextTick(function () { var b = self.$refs.log; if (b) b.scrollTop = b.scrollHeight; }); },
         ask: function (text) {
             text = (typeof text === 'string' ? text : this.input).trim();
             if (!text || this.busy) return;
             if (text.length > 500) { this.error = 'Please keep it under 500 characters.'; return; }
             this.error = ''; this.input = '';
+            if (!this.chatId) this.chatId = this.newId();
             this.msgs.push({ role: 'user', content: text });
             this.save(); this.busy = true; this.scroll(); track('ask');
             var self = this;
             fetch(cfg.url, {
                 method: 'POST', credentials: 'same-origin',
                 headers: { 'Content-Type': 'application/json', 'Accept': 'application/json', 'X-CSRF-TOKEN': cfg.token },
-                body: JSON.stringify({ messages: this.msgs.slice(-12), page: location.pathname })
+                body: JSON.stringify({ messages: this.msgs.slice(-12), page: location.pathname, chat: this.chatId })
             }).then(function (r) {
                 return r.json().catch(function () { return {}; }).then(function (d) {
                     if (r.ok && d.reply) { self.msgs.push({ role: 'assistant', content: d.reply }); self.save(); return; }

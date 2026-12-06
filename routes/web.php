@@ -163,6 +163,8 @@ Route::middleware(['auth', 'role:admin'])->name('')->group(function () {
 Route::middleware(['auth', 'role:admin', '2fa'])->prefix(config('admin.prefix'))->name('admin.')->group(function () {
     Route::get('/', [AdminDashboardController::class, 'index'])->name('dashboard');
     Route::get('/analytics', [\App\Http\Controllers\Admin\AnalyticsController::class, 'index'])->name('analytics');
+    Route::get('/ai-chats', [\App\Http\Controllers\Admin\AiChatController::class, 'index'])->name('ai-chats.index');
+    Route::delete('/ai-chats/{chat}', [\App\Http\Controllers\Admin\AiChatController::class, 'destroy'])->name('ai-chats.destroy');
     Route::get('/listings', [AdminListingController::class, 'index'])->name('listings.index');
 
     // CSV Bulk Import — must be before {listing} wildcard routes

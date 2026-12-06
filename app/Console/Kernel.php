@@ -13,6 +13,8 @@ class Kernel extends ConsoleKernel
     protected function schedule(Schedule $schedule): void
     {
         $schedule->command('sitemap:generate')->dailyAt('02:00');
+        // Deletes "Ask AI" chats older than AI_SITE_ASSISTANT_KEEP_DAYS.
+        $schedule->command('model:prune', ['--model' => [\App\Models\AiChat::class]])->dailyAt('03:30');
         $schedule->command('classifieds:expire')->dailyAt('03:00');
 
         // Backfill coordinates for listings submitted since the last run, so new

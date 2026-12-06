@@ -13,7 +13,7 @@ use Illuminate\Support\Str;
  * "Ask AI" chat for visitors. Answers questions about visiting Alibaug and
  * recommends only businesses actually listed on Hello Alibaug: the current
  * listings are put into the system prompt, so it never needs to guess.
- * Conversations are not stored; only token counts go to the ai_usage ledger.
+ * Chats are saved anonymously by ChatLog; token counts go to ai_usage.
  */
 class SiteAssistant
 {
