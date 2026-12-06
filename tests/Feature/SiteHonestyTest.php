@@ -93,4 +93,20 @@ class SiteHonestyTest extends TestCase
             ->assertSee('Verified by Hello Alibaug on 7 Aug 2026')
             ->assertSee('Details last updated');
     }
+
+    public function test_collections_use_real_listing_photos_and_skip_empty_categories(): void
+    {
+        $stay = $this->listing('stay');
+        \App\Models\ListingImage::create(['listing_id' => $stay->id, 'path' => 'listings/1/pool.jpg', 'alt_text' => 'Pool at Sea Breeze', 'is_primary' => true, 'image_type' => 'gallery']);
+        Category::firstOrCreate(['slug' => 'eat'], ['name' => 'Eat', 'is_active' => true]);
+
+        $this->get(route('home'))->assertOk()
+            ->assertSee('Villas &amp; Stays', false)
+            ->assertSee('Pool at Sea Breeze')
+            ->assertSee('1 place')
+            ->assertDontSee('Restaurants &amp; Cafés', false)
+            ->assertDontSee('Beachfront Villas')
+            ->assertDontSee('Coastal Dream Homes')
+            ->assertDontSee('photo-1571003123894');
+    }
 }

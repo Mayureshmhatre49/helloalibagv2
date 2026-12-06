@@ -101,6 +101,9 @@ fi
 "$PHP" artisan view:cache
 # route:cache fails if any route uses a closure — fall back to clearing it.
 "$PHP" artisan route:cache || "$PHP" artisan route:clear
+# Rebuild sitemap.xml. It otherwise only regenerates after a change made through
+# the website, so listings changed by scripts or migrations left it stale.
+"$PHP" artisan sitemap:generate || echo "    WARNING: sitemap generation failed — sitemap.xml may be out of date"
 
 echo "==> [7/7] Maintenance mode OFF"
 "$PHP" artisan up
