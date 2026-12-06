@@ -16,6 +16,23 @@ class Category extends Model
     /** Cache key for the active-category list shared by the header and footer nav. */
     public const NAV_CACHE_KEY = 'nav.categories.active';
 
+    /**
+     * Paid categories: listing is settled offline, and a listing only goes live
+     * once an admin records the payment. Everything else (Eat, Explore,
+     * Services and shops) is free to list.
+     */
+    public const PAID_SLUGS = ['stay', 'events', 'real-estate'];
+
+    public static function isPaidSlug(?string $slug): bool
+    {
+        return in_array($slug, self::PAID_SLUGS, true);
+    }
+
+    public function isPaid(): bool
+    {
+        return self::isPaidSlug($this->slug);
+    }
+
     protected $fillable = [
         'name', 'slug', 'icon', 'description', 'sort_order', 'is_active',
     ];

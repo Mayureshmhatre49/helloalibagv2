@@ -62,7 +62,7 @@ class SiteHonestyTest extends TestCase
         $this->get(route('home'))->assertOk()
             ->assertDontSee('Always free to list')
             ->assertDontSee('No commission')
-            ->assertSee('Free to list while we grow');
+            ->assertSee('Stays, event venues and real estate are paid listings.');
     }
 
     public function test_enquiry_needs_consent_and_records_it(): void

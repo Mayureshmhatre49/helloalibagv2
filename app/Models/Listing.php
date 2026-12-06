@@ -186,14 +186,14 @@ class Listing extends Model implements Auditable
     }
 
     /**
-     * Approved AND, for real-estate, actually payable — i.e. safe to expose
+     * Approved AND, for paid categories, actually paid — i.e. safe to expose
      * to external consumers (the public API). Must stay in sync with
      * requiresOfflinePayment()/offlinePaymentReceived() below.
      */
     public function scopePubliclyVisible($query)
     {
         return $query->approved()->where(function ($q) {
-            $q->whereHas('category', fn ($c) => $c->where('slug', '!=', 'real-estate'))
+            $q->whereHas('category', fn ($c) => $c->whereNotIn('slug', Category::PAID_SLUGS))
                 ->orWhereNotNull('payment_received_at');
         });
     }
@@ -408,12 +408,12 @@ class Listing extends Model implements Auditable
     }
 
     /**
-     * Real Estate is a paid category settled offline, so a listing in it may
-     * not go live until an admin has recorded that payment was collected.
+     * Stay, Events and Real Estate are paid categories settled offline, so a
+     * listing in one may not go live until an admin has recorded the payment.
      */
     public function requiresOfflinePayment(): bool
     {
-        return $this->category?->slug === 'real-estate';
+        return Category::isPaidSlug($this->category?->slug);
     }
 
     public function offlinePaymentReceived(): bool

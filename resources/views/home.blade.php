@@ -136,8 +136,8 @@
                 <span class="material-symbols-outlined text-amber-500 text-[18px]" style="font-variation-settings:'FILL' 1">add_business</span>
             </div>
             <div>
-                <p class="text-sm font-bold text-slate-900 leading-none">Free to List</p>
-                <p class="text-[11px] text-slate-500 mt-0.5">No upfront cost</p>
+                <p class="text-sm font-bold text-slate-900 leading-none">Free for Local Businesses</p>
+                <p class="text-[11px] text-slate-500 mt-0.5">Eateries, shops &amp; services</p>
             </div>
         </div>
         <div class="flex items-center gap-2.5">
@@ -594,19 +594,19 @@ $catConfig = [
         </div>
         <h2 class="text-2xl sm:text-4xl font-serif font-bold text-slate-900 mb-4">Own a piece of paradise?</h2>
         <p class="text-sm sm:text-lg text-slate-600 mb-8 max-w-xl mx-auto leading-relaxed">
-            Join a small, hand-picked guide to Alibaug's best stays, restaurants and local businesses. Get your own page and enquiries sent straight to you — free while we grow.
+            Join a small, hand-picked guide to Alibaug's best stays, restaurants and local businesses. Get your own page and enquiries sent straight to you.
         </p>
         <div class="flex flex-col sm:flex-row items-center justify-center gap-3">
             <a href="{{ auth()->guest() ? route('subscription.plans') : ((auth()->user()->isOwner() || auth()->user()->isAdmin()) ? route('owner.dashboard') : route('subscription.plans')) }}"
                class="bg-primary hover:bg-primary/90 text-white px-8 py-3.5 rounded-full font-bold transition-all shadow-xl shadow-primary/25 w-full sm:w-auto text-center text-sm sm:text-base">
-                List Your Business — Free
+                List Your Business
             </a>
             <a href="{{ route('page.about') }}"
                class="bg-slate-100 hover:bg-slate-200 text-slate-800 px-8 py-3.5 rounded-full font-bold transition-all w-full sm:w-auto text-center text-sm sm:text-base">
                 Learn More
             </a>
         </div>
-        <p class="text-xs text-slate-500 mt-4">Free to list while we grow. No credit card needed.</p>
+        <p class="text-xs text-slate-500 mt-4">Free for restaurants, cafés, shops, services and experiences. Stays, event venues and real estate are paid listings.</p>
     </div>
 </section>
 

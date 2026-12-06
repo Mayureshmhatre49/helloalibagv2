@@ -1,7 +1,7 @@
 @extends('layouts.app')
 
 @section('title', 'Pricing — List Your Business in Alibaug')
-@section('meta_description', 'Simple, transparent pricing for business owners in Alibaug. List your stay, restaurant, service or event free during our founding member offer — no credit card required.')
+@section('meta_description', 'List your restaurant, café, shop, service or experience in Alibaug free while we grow, no credit card required. Stays, event venues and real estate are paid listings.')
 
 @push('styles')
 <style>
@@ -60,8 +60,8 @@
             'a' => 'Just your business name, a short description, your area in Alibaug and a few photos. You don\'t need a website, GST number or any technical setup.',
         ],
         [
-            'q' => 'I want to list a property under Real Estate.',
-            'a' => 'Real Estate is a separate paid category handled offline — and it does not use up your free listing slot. Submit the listing any time and our team will contact you to arrange payment before it goes live.',
+            'q' => 'I want to list a stay, event venue or property.',
+            'a' => 'Stay, Events and Real Estate are paid categories handled offline, and they do not use up your free listing slot. Submit the listing any time and our team will contact you to arrange payment before it goes live. The free plan is for restaurants, cafés, shops, services and experiences.',
         ],
         [
             'q' => 'Can I edit my listing after it\'s published?',
@@ -94,8 +94,8 @@
         </h1>
 
         <p class="text-blue-100/85 text-base sm:text-lg leading-relaxed max-w-2xl mx-auto mb-9">
-            Start free while we grow. No credit card needed, and you will always
-            see the price before you choose a paid plan.
+            Restaurants, cafés, shops, services and experiences list free while we grow.
+            Stays, event venues and real estate are paid listings. No credit card needed.
         </p>
 
         {{-- Real platform stats --}}
@@ -398,8 +398,8 @@
         <div class="mt-8 bg-amber-50 border border-amber-200/80 rounded-xl px-5 py-4 flex gap-3">
             <span class="material-symbols-outlined text-amber-600 text-[20px] shrink-0" aria-hidden="true">real_estate_agent</span>
             <p class="text-[13px] text-amber-900 leading-relaxed">
-                <strong class="font-bold">Listing under Real Estate?</strong>
-                It's a separate paid category with offline payment — and it doesn't use up your free listing slot.
+                <strong class="font-bold">Listing a stay, event venue or property?</strong>
+                Stay, Events and Real Estate are paid categories with offline payment, and they don't use up your free listing slot.
                 Submit any time and our team will contact you to arrange payment before it goes live.
             </p>
         </div>

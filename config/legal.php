@@ -24,6 +24,6 @@ return [
     // date is stored with every enquiry as the version the sender agreed to.
     // Change it whenever the wording changes.
     'privacy_updated' => '2026-12-06',
-    'terms_updated' => '2026-08-02',
+    'terms_updated' => '2026-12-07',
 
 ];
