@@ -57,6 +57,13 @@
             </div>
         </div>
         <div class="space-y-4">
+            @if(\App\Support\SiteChat::enabled())
+            <a href="{{ \App\Support\SiteChat::url() }}" target="_blank" rel="noopener" data-site-chat class="block bg-white rounded-2xl border border-border-light p-5 hover:border-[#25D366] transition-colors">
+                <span class="material-symbols-outlined text-[#25D366] text-2xl mb-2 block" aria-hidden="true">chat</span>
+                <h3 class="font-bold text-text-main text-sm mb-1">WhatsApp</h3>
+                <p class="text-sm text-text-secondary">{{ \App\Support\SiteChat::display() }} · usually the quickest way to reach us</p>
+            </a>
+            @endif
             <div class="bg-white rounded-2xl border border-border-light p-5">
                 <span class="material-symbols-outlined text-primary text-2xl mb-2 block" aria-hidden="true">mail</span>
                 <h3 class="font-bold text-text-main text-sm mb-1">Email</h3>
