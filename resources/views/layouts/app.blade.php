@@ -39,6 +39,12 @@
     <meta property="og:type" content="@yield('og_type', 'website')">
     <meta property="og:url" content="@yield('canonical', url()->current())">
     <meta property="og:image" content="@yield('og_image', asset('images/og-default.jpg'))">
+    @sectionMissing('og_image')
+    <meta property="og:image:type" content="image/jpeg">
+    <meta property="og:image:width" content="1200">
+    <meta property="og:image:height" content="630">
+    <meta property="og:image:alt" content="Hello Alibaug: beach at sunset with the sea fort">
+    @endif
     <meta property="og:locale" content="en_IN">
 
     <meta name="twitter:card" content="summary_large_image">
