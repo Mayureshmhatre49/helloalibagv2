@@ -1,4 +1,4 @@
-<x-guest-layout>
+<x-guest-layout title="Log in">
     <div class="mb-8 p-1 opacity-0 translate-y-4 animate-[slideUpFade_0.6s_ease-out_forwards]">
         <h1 class="text-3xl font-serif font-bold text-slate-900 mb-2 tracking-tight">Welcome back</h1>
         <p class="text-slate-500 text-base font-medium">Sign in to your <span class="text-slate-900 font-bold">Hello Alibaug</span> account</p>

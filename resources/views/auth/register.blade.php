@@ -1,4 +1,4 @@
-<x-guest-layout>
+<x-guest-layout title="Create your account">
     @php
         $prefillOwner = old('account_type', $accountType ?? null) === 'owner';
         $prefillPlan = old('plan', $plan ?? null);

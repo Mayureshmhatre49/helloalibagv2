@@ -1,4 +1,4 @@
-<x-guest-layout>
+<x-guest-layout title="Set up two-factor authentication">
     <div class="mb-8">
         <h1 class="text-3xl font-serif font-bold text-slate-900 mb-2 tracking-tight">Set Up Two-Factor Authentication</h1>
         <p class="text-slate-500 text-base font-medium">Scan the QR code with your authenticator app (e.g. Google Authenticator, Authy), then enter the 6-digit code to confirm.</p>

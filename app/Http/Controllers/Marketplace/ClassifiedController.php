@@ -56,7 +56,10 @@ class ClassifiedController extends Controller
         $categories = ClassifiedCategory::active()->orderBy('sort_order')->withCount('activeClassifieds')->get();
         $areas = Area::where('is_active', true)->orderBy('name')->get();
 
-        return view('marketplace.index', compact('classifieds', 'categories', 'areas', 'filters', 'activeCategory'));
+        // An empty page is a soft 404 to Google; index it once it has items.
+        $robots = $classifieds->total() > 0 ? 'index, follow' : 'noindex, follow';
+
+        return view('marketplace.index', compact('classifieds', 'categories', 'areas', 'filters', 'activeCategory', 'robots'));
     }
 
     public function show(Classified $classified)
