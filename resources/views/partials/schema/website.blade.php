@@ -19,7 +19,8 @@
         "name": "Alibaug, Raigad District, Maharashtra, India"
       },
       "sameAs": [
-        "https://www.instagram.com/helloalibaug/"
+        "https://www.instagram.com/helloalibaug/",
+        "https://www.facebook.com/profile.php?id=61596934786917"
       ]
     },
     {
