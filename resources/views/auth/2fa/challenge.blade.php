@@ -1,4 +1,4 @@
-<x-guest-layout>
+<x-guest-layout title="Two-factor authentication">
     <div class="mb-8">
         <h1 class="text-3xl font-serif font-bold text-slate-900 mb-2 tracking-tight">Two-Factor Authentication</h1>
         <p class="text-slate-500 text-base font-medium">Enter the 6-digit code from your authenticator app to continue.</p>

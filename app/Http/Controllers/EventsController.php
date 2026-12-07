@@ -57,7 +57,10 @@ class EventsController extends Controller
 
         $weekendLabel = $this->weekendLabel();
 
-        return view('events.calendar', compact('events', 'grouped', 'filter', 'counts', 'weekendLabel'));
+        // An empty calendar is a soft 404 to Google; index it once it has events.
+        $robots = $events->total() > 0 ? 'index, follow' : 'noindex, follow';
+
+        return view('events.calendar', compact('events', 'grouped', 'filter', 'counts', 'weekendLabel', 'robots'));
     }
 
     /**
