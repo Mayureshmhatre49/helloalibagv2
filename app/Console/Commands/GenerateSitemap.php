@@ -47,6 +47,14 @@ class GenerateSitemap extends Command
                 ->setChangeFrequency(Url::CHANGE_FREQUENCY_WEEKLY));
         }
 
+        // About, contact, plans, legal pages and the blog index. Blog posts,
+        // categories and tags are in sitemap-blog.xml.
+        foreach (['blog.index', 'page.about', 'page.contact', 'subscription.plans', 'page.privacy', 'page.terms'] as $name) {
+            $sitemap->add(Url::create(route($name))
+                ->setPriority($name === 'blog.index' ? 0.7 : 0.4)
+                ->setChangeFrequency($name === 'blog.index' ? Url::CHANGE_FREQUENCY_WEEKLY : Url::CHANGE_FREQUENCY_MONTHLY));
+        }
+
         // Categories (only those with at least one approved listing)
         Category::where('is_active', true)
             ->whereHas('listings', fn ($q) => $q->approved())

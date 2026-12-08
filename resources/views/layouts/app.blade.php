@@ -446,6 +446,8 @@
                         <li><a href="{{ route('page.how-to-reach') }}" class="hover:text-primary transition-colors">How to Reach</a></li>
                         <li><a href="{{ route('page.ferry-schedule') }}" class="hover:text-primary transition-colors">Ferry Timings</a></li>
                         <li><a href="{{ route('page.beaches') }}" class="hover:text-primary transition-colors">Beaches Guide</a></li>
+                        <li><a href="{{ route('page.local-markets') }}" class="hover:text-primary transition-colors">Local Markets</a></li>
+                        <li><a href="{{ route('page.emergency') }}" class="hover:text-primary transition-colors">Emergency Contacts</a></li>
                         <li><a href="{{ auth()->guest() ? route('subscription.plans') : ((auth()->user()->isOwner() || auth()->user()->isAdmin()) ? route('owner.dashboard') : route('subscription.plans')) }}" class="hover:text-primary transition-colors">List Your Business</a></li>
                     </ul>
                 </div>

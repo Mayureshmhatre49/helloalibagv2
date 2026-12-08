@@ -5,6 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="csrf-token" content="{{ csrf_token() }}">
     <title>{{ $title ? $title . ' | ' : '' }}{{ config('app.name', 'Hello Alibaug') }}</title>
+    <meta name="description" content="Log in or create a Hello Alibaug account to save places, send enquiries and manage your business listing in Alibaug.">
     {{-- Account pages have nothing to offer in search results. --}}
     <meta name="robots" content="noindex, follow">
 

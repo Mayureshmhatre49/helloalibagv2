@@ -1,6 +1,6 @@
 @extends('layouts.app')
 @section('title', $area->name . ', Alibaug — Stays, Dining & Experiences')
-@section('meta_description', 'Explore ' . $area->name . ' in Alibaug — find stays, restaurants, experiences and real estate in ' . $area->name . '. Verified local listings with photos and prices on Hello Alibaug.')
+@section('meta_description', 'Stays, restaurants, things to do and real estate in ' . $area->name . ', Alibaug. Browse local listings with photos, prices and contact details.')
 @section('jsonld')
 @include('partials.schema.breadcrumbs', ['crumbs' => [
     ['label' => 'Home', 'url' => route('home')],

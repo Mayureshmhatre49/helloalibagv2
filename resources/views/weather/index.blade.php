@@ -1,7 +1,7 @@
 @extends('layouts.app')
 
-@section('title', 'Alibaug Weather Forecast — 7-Day Forecast & Best Time to Visit')
-@section('meta_description', 'Live Alibaug weather and 7-day forecast. Current temperature, rain probability, sunrise/sunset, UV index, plus a month-by-month guide on the best time to visit Alibaug.')
+@section('title', 'Alibaug Weather — 7-Day Forecast & Best Time to Visit')
+@section('meta_description', 'Live Alibaug weather and 7-day forecast: temperature, rain chance, UV index, sunrise and sunset, plus a month-by-month guide to the best time to visit.')
 
 @push('styles')
 <script type="application/ld+json">

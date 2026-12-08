@@ -325,6 +325,24 @@ Route::get('/aliblog/{slug}', function (string $slug) {
 Route::get('/aliblog', fn () => redirect()->route('blog.index', [], 301));
 Route::get('/alibaug-travel-guide', fn () => redirect()->route('blog.show', 'complete-alibaug-travel-guide', 301));
 Route::get('/ferry-timings', fn () => redirect()->route('page.ferry-schedule', [], 301));
+// Addresses from the old site that crawlers still request and that have a clear
+// equivalent. Old pages with no equivalent are left to return 404.
+foreach ([
+    'ferry' => '/ferry-schedule',
+    'Ferry' => '/ferry-schedule',
+    'contact-us' => '/contact',
+    'category/blog' => '/blog',
+    'feed' => '/blog/feed',
+    'listing-category/hotels' => '/stay',
+    'stay/casa-frangipani' => '/stay/casa-frangipani-alibaug-6-bedroom-private-pool-villa-with-lawn-bbq',
+    'blog/kihim-awas-beach-guide' => '/blog/kihim-awas-beach-guide-peaceful-coastal-escape',
+    'places-to-visit-in-alibaug' => '/blog/complete-alibaug-travel-guide',
+    'alibaug-travel-guides-itineraries' => '/blog/complete-alibaug-travel-guide',
+    'alibaug-food-culture' => '/blog/ultimate-alibaug-foodie-guide-best-restaurants-cafes',
+    'alibaug-real-estate-boom-why-investors-and-celebrities-are-rushing-in' => '/blog/why-alibaug-is-maharashtras-hottest-second-home-market',
+] as $old => $new) {
+    Route::permanentRedirect($old, $new);
+}
 
 // Public Blog Routes
 Route::get('/blog/feed', [\App\Http\Controllers\BlogController::class, 'feed'])->name('blog.feed');

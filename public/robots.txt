@@ -7,6 +7,9 @@ Disallow: /profile
 Disallow: /my-bookings
 Disallow: /notifications
 Disallow: /wishlist
+Disallow: /auth/
+Disallow: /claim/
+Disallow: /listings/
 
 Sitemap: https://helloalibaug.com/sitemap.xml
 Sitemap: https://helloalibaug.com/sitemap-blog.xml

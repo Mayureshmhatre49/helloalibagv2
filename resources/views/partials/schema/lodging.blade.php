@@ -17,9 +17,23 @@
   "description": {!! json_encode(\Illuminate\Support\Str::limit(strip_tags($listing->description), 200), $jsonLdFlags) !!},
   "url": "{{ route('listing.show', [$listing->category->slug, $listing->slug]) }}",
   "image": {!! json_encode($images, JSON_UNESCAPED_SLASHES | JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT) !!},
-  "telephone": "{{ $listing->phone ?? '+91-9209479178' }}",
-  "priceRange": "₹₹₹₹",
-  "currenciesAccepted": "INR",
+  @if($listing->phone)
+  "telephone": {!! json_encode($listing->phone, $jsonLdFlags) !!},
+  @endif
+  @if($listing->price > 0)
+  "priceRange": "From ₹{{ number_format($listing->price) }} per night",
+  "makesOffer": {
+    "@type": "Offer",
+    "priceSpecification": {
+      "@type": "UnitPriceSpecification",
+      "price": {{ (int) $listing->price }},
+      "priceCurrency": "INR",
+      "unitCode": "DAY",
+      "referenceQuantity": { "@type": "QuantitativeValue", "value": 1, "unitCode": "DAY" }
+    },
+    "availability": "https://schema.org/InStock"
+  },
+  @endif
   "address": {
     "@type": "PostalAddress",
     "streetAddress": {!! json_encode($listing->address ?? '', $jsonLdFlags) !!},
@@ -38,17 +52,6 @@
   @if($bedrooms)
   "numberOfRooms": {{ (int) $bedrooms }},
   @endif
-  "makesOffer": {
-    "@type": "Offer",
-    "priceSpecification": {
-      "@type": "UnitPriceSpecification",
-      "price": {{ (int) $listing->price }},
-      "priceCurrency": "INR",
-      "unitCode": "DAY",
-      "referenceQuantity": { "@type": "QuantitativeValue", "value": 1, "unitCode": "DAY" }
-    },
-    "availability": "https://schema.org/InStock"
-  },
-  "isPartOf": { "@id": "https://helloalibaug.com/#organization" }
+  "currenciesAccepted": "INR"
 }
 </script>

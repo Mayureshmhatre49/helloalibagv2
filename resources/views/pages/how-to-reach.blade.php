@@ -1,7 +1,17 @@
 @extends('layouts.app')
 
 @section('title', 'How to Reach Alibaug from Mumbai — Ferry, Road, Train Guide 2026')
-@section('meta_description', 'Complete 2026 guide on how to reach Alibaug from Mumbai, Pune, Thane, and Navi Mumbai. Ferry timings, ticket prices, road distance, RoRo car ferry, train route, and travel tips.')
+@section('meta_description', 'How to reach Alibaug from Mumbai, Pune, Thane and Navi Mumbai: ferries, the RoRo car ferry, driving, trains and buses, with travel times and costs.')
+
+@section('jsonld')
+@include('partials.schema.guide-page', [
+    'headline' => 'How to Reach Alibaug from Mumbai',
+    'description' => 'How to reach Alibaug from Mumbai, Pune, Thane and Navi Mumbai: ferries, the RoRo car ferry, driving, trains and buses, with travel times and costs.',
+    'url' => route('page.how-to-reach'),
+    'published' => '2026-03-25',
+    'modified' => '2026-08-02',
+])
+@endsection
 
 @push('styles')
 <script type="application/ld+json">
@@ -38,6 +48,7 @@
                 <p class="text-white/85 text-lg md:text-xl font-medium max-w-2xl leading-relaxed">
                     Four ways from Mumbai, three from Pune. Compare ferry vs road, find timings, and choose the fastest route — updated for 2026.
                 </p>
+                <p class="text-white/80 text-sm mt-3">Last updated <time datetime="2026-08-02">2 August 2026</time></p>
             </div>
 
             {{-- Quick stats card --}}

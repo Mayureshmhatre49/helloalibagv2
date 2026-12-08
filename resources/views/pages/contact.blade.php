@@ -1,5 +1,6 @@
 @extends('layouts.app')
 @section('title', 'Contact Us — Hello Alibaug')
+@section('meta_description', 'Contact the Hello Alibaug team by form, email or WhatsApp with questions about visiting Alibaug, a listing, or adding your own business to the guide.')
 
 @section('content')
 <div class="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 py-12">

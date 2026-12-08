@@ -1,7 +1,7 @@
 @extends('layouts.app')
 
 @section('title', 'Pricing — List Your Business in Alibaug')
-@section('meta_description', 'List your restaurant, café, shop, service or experience in Alibaug free while we grow, no credit card required. Stays, event venues and real estate are paid listings.')
+@section('meta_description', 'List your restaurant, café, shop, service or experience in Alibaug free while we grow. Stays, event venues and real estate are paid listings.')
 
 @push('styles')
 <style>
