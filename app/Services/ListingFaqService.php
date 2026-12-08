@@ -18,13 +18,13 @@ class ListingFaqService
     private const array DISTANCE_FROM_MANDWA_KM = [
         'mandwa' => 1,
         'kihim' => 7,
+        'dhokawade' => 4,
         'sasawane' => 5,
         'awas' => 12,
         'zirad' => 10,
         'versoli' => 14,
         'alibaug-town' => 17,
         'nagaon' => 22,
-        'dhokawade' => 25,
         'kashid' => 38,
     ];
 
@@ -220,7 +220,7 @@ class ListingFaqService
         $out = [];
 
         if ($distance !== null) {
-            $time = $distance <= 5 ? '10–15 minutes' : ($distance <= 15 ? '20–30 minutes' : ($distance <= 25 ? '40–55 minutes' : 'roughly 1 hour'));
+            $time = $distance <= 5 ? '10–15 minutes' : ($distance <= 15 ? '20–30 minutes' : ($distance <= 25 ? '40–55 minutes' : '1 hour'));
             $out[] = [
                 'q' => "How far is {$title} from the Mandwa ferry jetty?",
                 'a' => "It is in {$area->name}, about {$distance} km from Mandwa jetty — roughly {$time} by car or auto, depending on traffic.",

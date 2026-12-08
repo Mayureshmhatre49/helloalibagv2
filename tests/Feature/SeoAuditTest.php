@@ -84,6 +84,13 @@ class SeoAuditTest extends TestCase
         $this->assertSame(['Farm To Table'], $this->schema($this->get('/eat/test-place')->getContent())['Restaurant']['servesCuisine']);
     }
 
+    public function test_dhokawade_is_shown_as_close_to_mandwa_jetty(): void
+    {
+        $this->listing('stay');
+        $this->get('/stay/test-place')->assertOk()
+            ->assertSee('about 4 km from Mandwa jetty')->assertSee('10–15 minutes')->assertDontSee('25 km');
+    }
+
     public function test_guide_pages_have_article_schema_with_dates(): void
     {
         foreach (['/how-to-reach', '/beaches'] as $path) {
