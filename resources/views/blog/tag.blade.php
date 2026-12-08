@@ -1,9 +1,10 @@
 @extends('layouts.app')
 
 @section('title', '#' . $tag->name . ' — Alibaug Blog')
-@section('meta_description', 'Read articles, guides, and stories tagged with #' . $tag->name . ' in Alibaug.')
+@section('meta_description', 'Alibaug guides and stories about ' . $tag->name . ': local tips, places to go and practical advice for planning your trip, from the Hello Alibaug blog.')
 @section('canonical', route('blog.tag', $tag->slug))
-@if($posts->total() == 0)
+{{-- A page with one or two posts adds nothing the posts don't; same rule as the blog sitemap. --}}
+@if($posts->total() < \App\Http\Controllers\BlogController::MIN_INDEXABLE_POSTS)
     @section('robots', 'noindex, follow')
 @endif
 

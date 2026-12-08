@@ -5,6 +5,9 @@
             <span class="material-symbols-outlined text-[15px] text-primary" aria-hidden="true">location_on</span>
             {{ implode(', ', array_filter([$listing->address, $listing->area?->name, 'Alibaug'])) }}
         </p>
+        @if($listing->area?->is_active)
+            <a href="{{ route('area.show', $listing->area) }}" class="inline-block text-sm font-semibold text-primary hover:underline mb-4">More places in {{ $listing->area->name }}</a>
+        @endif
     @else
         <p class="text-sm text-slate-500 mb-4">Alibaug, Maharashtra</p>
     @endif

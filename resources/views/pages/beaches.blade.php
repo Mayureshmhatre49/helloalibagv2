@@ -3,6 +3,13 @@
 @section('meta_description', 'Every beach around Alibaug — Kihim, Varsoli, Nagaon, Awas, Kashid, Mandwa and more: which suit water sports, which are quiet, and where it\'s safe to swim.')
 
 @section('jsonld')
+@include('partials.schema.guide-page', [
+    'headline' => 'Alibaug Beaches Guide',
+    'description' => 'Every beach around Alibaug: which suit water sports, which are quiet, and where it is safe to swim.',
+    'url' => route('page.beaches'),
+    'published' => '2026-08-02',
+    'modified' => '2026-08-02',
+])
 @include('partials.schema.itemlist', ['beaches' => [
     ['name' => 'Alibaug Beach', 'description' => 'Kolaba Fort walk at low tide; busy; limited water sports.'],
     ['name' => 'Varsoli Beach', 'description' => 'Quiet walks, cleaner sand, ~2 km north of Alibaug town.'],
@@ -237,7 +244,7 @@
             </div>
         </div>
 
-        <p class="text-xs text-slate-500 mt-6 text-center">Distances are approximate and conditions change with the season and tide. Confirm locally before setting out, especially during the monsoon.</p>
+        <p class="text-xs text-slate-500 mt-6 text-center">Last updated <time datetime="2026-08-02">2 August 2026</time>. Distances are approximate and conditions change with the season and tide. Confirm locally before setting out, especially during the monsoon.</p>
     </div>
 </main>
 @endsection

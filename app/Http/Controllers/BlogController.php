@@ -9,6 +9,9 @@ use Illuminate\Http\Request;
 
 class BlogController extends Controller
 {
+    /** Tag and category pages with fewer published posts are noindex and left out of the sitemap. */
+    public const MIN_INDEXABLE_POSTS = 3;
+
     public function index()
     {
         $query = BlogPost::with(['author', 'category'])

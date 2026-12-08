@@ -1,9 +1,10 @@
 @extends('layouts.app')
 
 @section('title', $category->name . ' — Alibaug Blog')
-@section('meta_description', 'Discover curated stories, guides, and insights about ' . $category->name . ' in Alibaug.')
+@section('meta_description', $category->name . ' on the Hello Alibaug blog: local guides, tips and practical advice for visiting, staying in or settling in Alibaug.')
 @section('canonical', route('blog.category', $category->slug))
-@if($posts->total() == 0)
+{{-- A page with one or two posts adds nothing the posts don't; same rule as the blog sitemap. --}}
+@if($posts->total() < \App\Http\Controllers\BlogController::MIN_INDEXABLE_POSTS)
     @section('robots', 'noindex, follow')
 @endif
 

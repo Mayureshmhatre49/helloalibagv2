@@ -8,4 +8,11 @@
         <priority>0.8</priority>
     </url>
 @endforeach
+@foreach($archives as $url)
+    <url>
+        <loc>{{ $url }}</loc>
+        <changefreq>weekly</changefreq>
+        <priority>0.5</priority>
+    </url>
+@endforeach
 </urlset>

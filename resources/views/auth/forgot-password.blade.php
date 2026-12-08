@@ -1,6 +1,7 @@
 <x-guest-layout title="Forgot password">
+    <h1 class="text-3xl font-serif font-bold text-slate-900 mb-2 tracking-tight">Forgot your password?</h1>
     <div class="mb-4 text-sm text-gray-600">
-        {{ __('Forgot your password? No problem. Just let us know your email address and we will email you a password reset link that will allow you to choose a new one.') }}
+        {{ __('No problem. Just let us know your email address and we will email you a password reset link that will allow you to choose a new one.') }}
     </div>
 
     <!-- Session Status -->

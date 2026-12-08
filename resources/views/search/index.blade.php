@@ -1,5 +1,6 @@
 @extends('layouts.app')
 @section('title', 'Search Listings')
+@section('meta_description', 'Search villas, restaurants, events, services and real estate in Alibaug, and filter by area, category and price on Hello Alibaug.')
 {{-- Search-result pages are thin/duplicate and query variations are infinite —
      don't index them, but do follow the links to real listings. --}}
 @section('robots', 'noindex, follow')
@@ -8,6 +9,7 @@
 <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
     {{-- Search Header --}}
     <div class="mb-8">
+        <h1 class="text-2xl font-serif font-bold text-text-main mb-4">Search Alibaug</h1>
         <form action="{{ route('search') }}" method="GET" class="max-w-3xl" id="searchForm">
             <div class="flex bg-white rounded-xl border border-border-light overflow-hidden shadow-sm">
                 <div class="flex-1 relative">

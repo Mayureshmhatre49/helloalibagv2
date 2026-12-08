@@ -2,7 +2,8 @@
 @php
     $jsonLdFlags = JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE | JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT;
     $cuisine = $listing->listingAttributes->where('attribute_key', 'cuisine')->first()?->attribute_value;
-    $cuisines = $cuisine ? array_map('trim', explode(',', $cuisine)) : ['Konkani', 'Seafood'];
+    // Stored as codes ("farm_to_table"); left out entirely when the owner set none.
+    $cuisines = collect(explode(',', (string) $cuisine))->map(fn ($c) => ucwords(str_replace('_', ' ', trim($c))))->filter()->values()->all();
     $primaryImage = $listing->getPrimaryImageUrl();
 @endphp
 <script type="application/ld+json">
@@ -12,15 +13,15 @@
   "name": {!! json_encode($listing->title, $jsonLdFlags) !!},
   "url": "{{ route('listing.show', [$listing->category->slug, $listing->slug]) }}",
   "image": "{{ $primaryImage ?: asset('images/og-default.jpg') }}",
+  @if($cuisines)
   "servesCuisine": {!! json_encode($cuisines, JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE | JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT) !!},
+  @endif
+  @if($listing->price > 0)
   "priceRange": "₹{{ number_format($listing->price) }} for two",
-  "address": {
-    "@type": "PostalAddress",
-    "streetAddress": {!! json_encode($listing->address ?? '', $jsonLdFlags) !!},
-    "addressLocality": {!! json_encode($listing->area->name ?? 'Alibaug', $jsonLdFlags) !!},
-    "addressRegion": "Maharashtra",
-    "addressCountry": "IN"
-  },
+  @endif
+  @if($listing->phone)
+  "telephone": {!! json_encode($listing->phone, $jsonLdFlags) !!},
+  @endif
   @if($listing->latitude && $listing->longitude)
   "geo": {
     "@type": "GeoCoordinates",
@@ -28,6 +29,12 @@
     "longitude": {{ $listing->longitude }}
   },
   @endif
-  "acceptsReservations": "True"
+  "address": {
+    "@type": "PostalAddress",
+    "streetAddress": {!! json_encode($listing->address ?? '', $jsonLdFlags) !!},
+    "addressLocality": {!! json_encode($listing->area->name ?? 'Alibaug', $jsonLdFlags) !!},
+    "addressRegion": "Maharashtra",
+    "addressCountry": "IN"
+  }
 }
 </script>
