@@ -17,15 +17,15 @@ class ListingFaqService
     // Used to give "how far from Mumbai ferry" answers some specificity.
     private const array DISTANCE_FROM_MANDWA_KM = [
         'mandwa' => 1,
-        'kihim' => 7,
+        'kihim' => 12,
         'dhokawade' => 4,
-        'sasawane' => 5,
-        'awas' => 12,
+        'sasawane' => 4,
+        'awas' => 7,
         'zirad' => 10,
-        'versoli' => 14,
-        'alibaug-town' => 17,
-        'nagaon' => 22,
-        'kashid' => 38,
+        'versoli' => 18,
+        'alibaug-town' => 19,
+        'nagaon' => 26,
+        'kashid' => 50,
     ];
 
     private const array CUISINE_LABELS = [
@@ -220,7 +220,7 @@ class ListingFaqService
         $out = [];
 
         if ($distance !== null) {
-            $time = $distance <= 5 ? '10–15 minutes' : ($distance <= 15 ? '20–30 minutes' : ($distance <= 25 ? '40–55 minutes' : '1 hour'));
+            $time = $distance <= 5 ? '10–15 minutes' : ($distance <= 20 ? '20–30 minutes' : ($distance <= 30 ? '40–55 minutes' : '1 to 1.5 hours'));
             $out[] = [
                 'q' => "How far is {$title} from the Mandwa ferry jetty?",
                 'a' => "It is in {$area->name}, about {$distance} km from Mandwa jetty — roughly {$time} by car or auto, depending on traffic.",
