@@ -143,7 +143,7 @@
                                     $seoColor = $listing->getSeoColor();
                                     $seoLabel = $listing->getSeoLabel();
                                 @endphp
-                                <div class="flex flex-col items-center gap-0.5">
+                                <div class="flex flex-col items-center gap-0.5" title="{{ $listing->getSeoMissing() }}">
                                     <span class="inline-flex items-center px-2 py-0.5 rounded-md text-xs font-bold {{ $seoColor }}">
                                         {{ $seoScore }}%
                                     </span>
