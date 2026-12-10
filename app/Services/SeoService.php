@@ -23,6 +23,23 @@ class SeoService
     }
 
     /**
+     * Canonical address for the current page: $url (or the current address
+     * without its query string), plus "?page=N" on page 2 onwards, so each
+     * page of a paginated list is indexed as itself rather than as page 1.
+     */
+    public static function canonicalUrl(?string $url = null): string
+    {
+        $url = $url ?: url()->current();
+        $page = request()->query('page');
+
+        if (is_scalar($page) && ctype_digit((string) $page) && (int) $page > 1) {
+            $url .= (str_contains($url, '?') ? '&' : '?') . 'page=' . (int) $page;
+        }
+
+        return $url;
+    }
+
+    /**
      * Shorten to at most $limit characters without cutting a word in half or
      * ending on a dangling connector ("… Villa with", "… Lawn &", "… |").
      */

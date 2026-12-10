@@ -2,6 +2,7 @@
 
 @section('title', $copy['metaTitle'])
 @section('meta_description', $copy['metaDescription'])
+@section('canonical', \App\Services\SeoService::canonicalUrl($canonical))
 
 @push('styles')
 {{-- CollectionPage + ItemList schema for the landing page. --}}
@@ -11,7 +12,7 @@
     "@type": "CollectionPage",
     "name": @json($copy['h1']),
     "description": @json($copy['metaDescription']),
-    "url": "{{ url('/' . $ctx['slug']) }}",
+    "url": @json($canonical),
     "isPartOf": { "@type": "WebSite", "name": "Hello Alibaug", "url": "{{ url('/') }}" }
     @if ($listings->total() > 0)
     , "mainEntity": {
@@ -114,6 +115,7 @@
             </p>
         </div>
 
+        <h2 class="sr-only">All {{ strtolower($ctx['noun']) }}</h2>
         <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
             @foreach ($listings as $listing)
                 <x-listing-card :listing="$listing" />

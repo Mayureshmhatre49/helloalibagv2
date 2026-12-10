@@ -26,7 +26,30 @@ class LandingController extends Controller
         $related = $this->service->relatedLinks($ctx);
 
         $robots = $listings->total() >= self::MIN_INDEXABLE_LISTINGS ? 'index, follow' : 'noindex, follow';
+        $canonical = self::canonicalFor($ctx);
 
-        return view('landing.show', compact('ctx', 'listings', 'copy', 'faqs', 'related', 'robots'));
+        return view('landing.show', compact('ctx', 'listings', 'copy', 'faqs', 'related', 'robots', 'canonical'));
+    }
+
+    /**
+     * The one address search engines should index for this landing page.
+     *
+     * - "/eat-in-alibaug" lists exactly what the "/eat" category page lists, so
+     *   it points at the category page rather than competing with it.
+     * - Aliases ("/restaurants-in-mandwa", "/villas-in-kihim") render the same
+     *   page as "/eat-in-mandwa" and "/stay-in-kihim", so they point at that.
+     *   Price ranges keep the "villas" form the sitemap uses.
+     */
+    public static function canonicalFor(array $ctx): string
+    {
+        $category = $ctx['category'];
+        if ($ctx['area'] === null && $ctx['bucket_key'] === null) {
+            return route('category.show', $category);
+        }
+
+        $noun = $ctx['bucket_key'] && $category->slug === 'stay' ? 'villas' : $category->slug;
+        $slug = ($ctx['bucket_key'] ? $ctx['bucket_key'] . '-' : '') . $noun . '-in-' . ($ctx['area']->slug ?? 'alibaug');
+
+        return url('/' . $slug);
     }
 }

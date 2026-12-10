@@ -116,6 +116,11 @@ class GenerateSitemap extends Command
             if (! $ctx || $landing->listings($ctx, 1)->total() < \App\Http\Controllers\LandingController::MIN_INDEXABLE_LISTINGS) {
                 return;
             }
+            // Leave out pages that name another address as canonical
+            // ("/eat-in-alibaug" points at the "/eat" category page).
+            if (\App\Http\Controllers\LandingController::canonicalFor($ctx) !== url('/' . $slug)) {
+                return;
+            }
             $sitemap->add(Url::create(url('/' . $slug))
                 ->setPriority($priority)
                 ->setChangeFrequency(Url::CHANGE_FREQUENCY_WEEKLY));

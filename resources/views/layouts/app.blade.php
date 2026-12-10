@@ -26,7 +26,7 @@
     <meta name="description" content="{{ $metaDescription }}">
     @hasSection('keywords')<meta name="keywords" content="@yield('keywords')">@endif
     <meta name="robots" content="@yield('robots', $robots ?? 'index, follow')">
-    <link rel="canonical" href="@yield('canonical', url()->current())">
+    <link rel="canonical" href="@yield('canonical', \App\Services\SeoService::canonicalUrl())">
 
     {{-- Favicon --}}
     <link rel="icon" type="image/x-icon" href="{{ asset('favicon.ico') }}">
@@ -37,7 +37,7 @@
     <meta property="og:title" content="{{ $ogTitle }}">
     <meta property="og:description" content="{{ $ogDescription }}">
     <meta property="og:type" content="@yield('og_type', 'website')">
-    <meta property="og:url" content="@yield('canonical', url()->current())">
+    <meta property="og:url" content="@yield('canonical', \App\Services\SeoService::canonicalUrl())">
     <meta property="og:image" content="@yield('og_image', asset('images/og-default.jpg'))">
     @sectionMissing('og_image')
     <meta property="og:image:type" content="image/jpeg">
@@ -438,7 +438,7 @@
 
                 {{-- Quick Links --}}
                 <div>
-                    <h4 class="font-bold text-sm mb-4 uppercase tracking-wider text-slate-300">Quick Links</h4>
+                    <h2 class="font-bold text-sm mb-4 uppercase tracking-wider text-slate-300">Quick Links</h2>
                     <ul class="space-y-2.5 text-sm text-slate-400">
                         <li><a href="{{ route('page.about') }}" class="hover:text-primary transition-colors">About Us</a></li>
                         <li><a href="{{ route('page.contact') }}" class="hover:text-primary transition-colors">Contact</a></li>
@@ -465,7 +465,7 @@
 
                 {{-- Categories / Explore --}}
                 <div>
-                    <h4 class="font-bold text-sm mb-4 uppercase tracking-wider text-slate-300">Explore</h4>
+                    <h2 class="font-bold text-sm mb-4 uppercase tracking-wider text-slate-300">Explore</h2>
                     <ul class="space-y-2.5 text-sm text-slate-400">
                         @if(isset($navCategories) && $navCategories->count() > 0)
                             @foreach($navCategories as $cat)
@@ -483,7 +483,7 @@
 
                 {{-- Legal --}}
                 <div>
-                    <h4 class="font-bold text-sm mb-4 uppercase tracking-wider text-slate-300">Legal</h4>
+                    <h2 class="font-bold text-sm mb-4 uppercase tracking-wider text-slate-300">Legal</h2>
                     <ul class="space-y-2.5 text-sm text-slate-400">
                         <li><a href="{{ route('page.privacy') }}" class="hover:text-primary transition-colors">Privacy Policy</a></li>
                         <li><a href="{{ route('page.terms') }}" class="hover:text-primary transition-colors">Terms of Service</a></li>

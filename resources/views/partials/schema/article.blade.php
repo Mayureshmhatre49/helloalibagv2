@@ -9,7 +9,7 @@
   "@type": "Article",
   "headline": {!! json_encode($post->title, $jsonLdFlags) !!},
   "description": {!! json_encode(\Illuminate\Support\Str::limit(strip_tags($post->meta_description ?: ($post->excerpt ?: $post->content)), 200), $jsonLdFlags) !!},
-  "image": "{{ $ogImageUrl ?? $post->getFeaturedImageUrl() }}",
+  "image": {!! json_encode($ogImageUrl ?? $post->getFeaturedImageUrl(), $jsonLdFlags) !!},
   "datePublished": "{{ $post->published_at ? $post->published_at->toIso8601String() : $post->created_at->toIso8601String() }}",
   "dateModified": "{{ $post->updated_at ? $post->updated_at->toIso8601String() : $post->created_at->toIso8601String() }}",
   "author": {

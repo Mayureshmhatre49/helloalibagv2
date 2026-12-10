@@ -1,6 +1,12 @@
 @extends('layouts.app')
 @section('title', 'Local Markets & Bazaars in Alibaug — Hello Alibaug')
-@section('meta_desc', 'Weekly market schedule for Alibaug — find local fresh produce markets, fish markets, flea markets, and organic farm stands with timings and locations.')
+@section('meta_description', 'Weekly market schedule for Alibaug — find local fresh produce markets, fish markets, flea markets, and organic farm stands with timings and locations.')
+@section('jsonld')
+@include('partials.schema.breadcrumbs', ['crumbs' => [
+    ['label' => 'Home', 'url' => route('home')],
+    ['label' => 'Local Markets', 'url' => route('page.local-markets')],
+]])
+@endsection
 
 @section('content')
 <main class="bg-slate-50 min-h-screen">

@@ -1,6 +1,12 @@
 @extends('layouts.app')
-@section('title', 'Contact Us — Hello Alibaug')
+@section('title', 'Contact Hello Alibaug: Visits, Listings & Support')
 @section('meta_description', 'Contact the Hello Alibaug team by form, email or WhatsApp with questions about visiting Alibaug, a listing, or adding your own business to the guide.')
+@section('jsonld')
+@include('partials.schema.breadcrumbs', ['crumbs' => [
+    ['label' => 'Home', 'url' => route('home')],
+    ['label' => 'Contact Us', 'url' => route('page.contact')],
+]])
+@endsection
 
 @section('content')
 <div class="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
@@ -61,18 +67,18 @@
             @if(\App\Support\SiteChat::enabled())
             <a href="{{ \App\Support\SiteChat::url() }}" target="_blank" rel="noopener" data-site-chat class="block bg-white rounded-2xl border border-border-light p-5 hover:border-[#25D366] transition-colors">
                 <span class="material-symbols-outlined text-[#25D366] text-2xl mb-2 block" aria-hidden="true">chat</span>
-                <h3 class="font-bold text-text-main text-sm mb-1">WhatsApp</h3>
+                <h2 class="font-bold text-text-main text-sm mb-1">WhatsApp</h2>
                 <p class="text-sm text-text-secondary">{{ \App\Support\SiteChat::display() }} · usually the quickest way to reach us</p>
             </a>
             @endif
             <div class="bg-white rounded-2xl border border-border-light p-5">
                 <span class="material-symbols-outlined text-primary text-2xl mb-2 block" aria-hidden="true">mail</span>
-                <h3 class="font-bold text-text-main text-sm mb-1">Email</h3>
+                <h2 class="font-bold text-text-main text-sm mb-1">Email</h2>
                 <p class="text-sm text-text-secondary">hello@helloalibaug.com</p>
             </div>
             <div class="bg-white rounded-2xl border border-border-light p-5">
                 <span class="material-symbols-outlined text-primary text-2xl mb-2 block" aria-hidden="true">location_on</span>
-                <h3 class="font-bold text-text-main text-sm mb-1">Address</h3>
+                <h2 class="font-bold text-text-main text-sm mb-1">Address</h2>
                 <p class="text-sm text-text-secondary">Alibaug, Raigad, Maharashtra 402201</p>
             </div>
         </div>
