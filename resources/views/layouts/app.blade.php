@@ -239,6 +239,11 @@
                                             <span class="material-symbols-outlined text-[18px]" aria-hidden="true">add_business</span> List Your Business
                                         </a>
                                     @endif
+                                    @if(auth()->user()->isAdmin())
+                                        <a href="{{ route('admin.dashboard') }}" class="flex items-center gap-2.5 px-4 py-2.5 text-sm font-medium text-slate-700 hover:bg-primary/5 hover:text-primary transition-colors">
+                                            <span class="material-symbols-outlined text-[18px] opacity-70" aria-hidden="true">admin_panel_settings</span> Admin panel
+                                        </a>
+                                    @endif
                                     <a href="{{ route('trips.index') }}" class="flex items-center gap-2.5 px-4 py-2.5 text-sm font-medium text-slate-700 hover:bg-slate-50 transition-colors">
                                         <span class="material-symbols-outlined text-[18px] text-slate-400" aria-hidden="true">luggage</span> My Trips
                                     </a>
@@ -374,6 +379,12 @@
                         </a>
                     @endguest
                     @auth
+                        @if(auth()->user()->isAdmin())
+                            <a href="{{ route('admin.dashboard') }}" class="flex items-center gap-3 px-3 py-3 text-sm font-bold text-slate-700 hover:bg-slate-50 rounded-xl transition-colors">
+                                <span class="material-symbols-outlined text-[20px] text-slate-400" aria-hidden="true">admin_panel_settings</span>
+                                Admin panel
+                            </a>
+                        @endif
                         <a href="{{ auth()->user()->isOwner() || auth()->user()->isAdmin() ? route('owner.onboarding.start') : route('subscription.plans') }}" class="flex items-center gap-3 px-3 py-3 text-sm font-bold text-primary bg-primary/5 rounded-xl transition-colors">
                             <span class="material-symbols-outlined text-[20px]" aria-hidden="true">add_business</span>
                             List Your Business
