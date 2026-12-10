@@ -1,7 +1,7 @@
 @extends('layouts.app')
 {{-- Admin-entered SEO (seoMeta) overrides the auto-generated defaults. --}}
-@section('title', $listing->seoMeta?->meta_title ?: ($listing->title . ' — ' . $listing->category->name . ' in Alibaug'))
-@section('meta_description', $listing->seoMeta?->meta_description ?: Str::limit(strip_tags($listing->description ?: ($listing->title . ' — ' . $listing->category->name . ' in ' . ($listing->area?->name ?? 'Alibaug') . ', Maharashtra. View photos, price, location and contact details on Hello Alibaug.')), 157, '...', true))
+@section('title', $listing->seoTitle())
+@section('meta_description', $listing->seoDescription())
 @section('og_image', $listing->seoMeta?->og_image ?: ($listing->getPrimaryImageUrl() ?: asset('images/og-default.jpg')))
 @section('canonical', $listing->seoMeta?->canonical_url ?: url()->current())
 @section('og_type', 'website')

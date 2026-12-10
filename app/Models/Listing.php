@@ -475,23 +475,56 @@ class Listing extends Model implements Auditable
         return 'text-red-600 bg-red-50';
     }
 
+    /** The <title> the public page uses: the admin override, else one built from the listing. */
+    public function seoTitle(): string
+    {
+        return $this->seoMeta?->meta_title
+            ?: ($this->title . ' — ' . ($this->category?->name ?? 'Listing') . ' in Alibaug');
+    }
+
+    /** The meta description the public page uses: the admin override, else the listing's own text. */
+    public function seoDescription(): string
+    {
+        return $this->seoMeta?->meta_description
+            ?: \Illuminate\Support\Str::limit(strip_tags($this->description ?: ($this->title . ' — ' . ($this->category?->name ?? 'Listing') . ' in ' . ($this->area?->name ?? 'Alibaug') . ', Maharashtra. View photos, price, location and contact details on Hello Alibaug.')), 157, '...', true);
+    }
+
     /**
-     * SEO Score (0–100)
-     * meta_title(+30), meta_description(+30), og_image(+20), canonical_url(+10), meta_keywords(+10)
+     * What search engines get from the public page, as checks worth points.
+     * Each: [label, points earned, points possible].
      */
+    public function getSeoChecks(): array
+    {
+        $titleLen = mb_strlen($this->seoTitle());
+        $hasOwnDesc = filled($this->seoMeta?->meta_description) || filled(trim(strip_tags((string) $this->description)));
+        $descLen = mb_strlen($this->seoDescription());
+        $words = str_word_count(strip_tags((string) $this->description));
+        $images = $this->relationLoaded('images') ? $this->images->count() : $this->images()->count();
+        $hasImage = filled($this->seoMeta?->og_image) || $images > 0;
+
+        return [
+            ['Page title 30–65 characters', $titleLen >= 30 && $titleLen <= 65 ? 20 : 10, 20],
+            ['Description written for this listing', $hasOwnDesc ? ($descLen >= 120 ? 20 : 12) : 0, 20],
+            ['Own photo for search and social previews', $hasImage ? 15 : 0, 15],
+            ['At least 3 photos', $images >= 3 ? 10 : ($images > 0 ? 5 : 0), 10],
+            ['Description of 150+ words', $words >= 150 ? 15 : ($words >= 60 ? 8 : 0), 15],
+            ['Area and map location', ($this->area_id && $this->latitude && $this->longitude) ? 10 : ($this->area_id ? 5 : 0), 10],
+            ['Phone number (shown to Google as contact info)', filled($this->phone) ? 10 : 0, 10],
+        ];
+    }
+
+    /** SEO score (0–100) of the public listing page; see getSeoChecks(). */
     public function getSeoScore(): int
     {
-        $seo = $this->seoMeta;
-        if (!$seo) return 0;
+        return (int) array_sum(array_column($this->getSeoChecks(), 1));
+    }
 
-        $score = 0;
-        if (!empty($seo->meta_title)) $score += 30;
-        if (!empty($seo->meta_description)) $score += 30;
-        if (!empty($seo->og_image)) $score += 20;
-        if (!empty($seo->canonical_url)) $score += 10;
-        if (!empty($seo->meta_keywords)) $score += 10;
+    /** Short list of what would raise the score, for the admin tooltip. */
+    public function getSeoMissing(): string
+    {
+        $missing = array_filter($this->getSeoChecks(), fn ($c) => $c[1] < $c[2]);
 
-        return $score;
+        return $missing ? 'To improve: ' . implode('; ', array_column($missing, 0)) : 'All checks pass';
     }
 
     public function getSeoLabel(): string
