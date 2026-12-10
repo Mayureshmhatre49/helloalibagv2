@@ -116,6 +116,18 @@ class ListingInviteTest extends TestCase
         $this->assertStringContainsString('sends clients straight to you', $svc);
     }
 
+    public function test_invite_mentions_the_ten_day_limit_only_when_instagram_posts_are_shown(): void
+    {
+        $without = (new ListingClaimInvite($this->listing->invites()->create(['email' => 'a@b.in'])))->render();
+        $this->assertStringNotContainsString('within 10 days', $without);
+
+        $this->listing->listingAttributes()->create([
+            'attribute_key' => 'instagram_posts', 'attribute_value' => 'https://www.instagram.com/p/ABCDE12345/',
+        ]);
+        $with = (new ListingClaimInvite($this->listing->fresh()->invites()->create(['email' => 'e@f.in'])))->render();
+        $this->assertStringContainsString('claimed within 10 days', $with);
+    }
+
     public function test_invite_needs_confirmation_and_a_configured_mailbox(): void
     {
         $this->actingAs($this->admin)
