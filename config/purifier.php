@@ -48,7 +48,7 @@ return [
         ],
         'custom_definition' => [
             'id'  => 'html5-definitions',
-            'rev' => 1,
+            'rev' => 2,
             'debug' => false,
             'elements' => [
                 // http://developers.whatwg.org/sections.html
@@ -106,6 +106,7 @@ return [
         ],
         'custom_attributes' => [
             ['a', 'target', 'Enum#_blank,_self,_target,_top'],
+            ['img', 'loading', 'Enum#lazy,eager'],
         ],
         'custom_elements' => [
             ['u', 'Inline', 'Inline', 'Common'],
