@@ -8,14 +8,14 @@
     'description' => 'Every beach around Alibaug: which suit water sports, which are quiet, and where it is safe to swim.',
     'url' => route('page.beaches'),
     'published' => '2026-08-02',
-    'modified' => '2026-08-02',
+    'modified' => '2026-12-10',
 ])
 @include('partials.schema.itemlist', ['beaches' => [
     ['name' => 'Alibaug Beach', 'description' => 'Kolaba Fort walk at low tide; busy; limited water sports.'],
-    ['name' => 'Varsoli Beach', 'description' => 'Quiet walks, cleaner sand, ~2 km north of Alibaug town.'],
+    ['name' => 'Varsoli Beach', 'description' => 'Quiet walks, cleaner sand, ~3 km north of Alibaug town.'],
+    ['name' => 'Kihim Beach', 'description' => 'Shaded groves, coastal flora, shallow shore.'],
     ['name' => 'Awas Beach', 'description' => 'Long empty stretches, casuarina groves.'],
     ['name' => 'Sasawane Beach', 'description' => 'Calm shallows, casuarina shade, Karmarkar sculpture museum.'],
-    ['name' => 'Kihim Beach', 'description' => 'Shaded groves, coastal flora, shallow shore.'],
     ['name' => 'Mandwa Beach', 'description' => 'Ferry port, jet ski, banana rides, Mumbai views.'],
     ['name' => 'Akshi Beach', 'description' => 'Flat firm sand, wading, shorebirds.'],
     ['name' => 'Nagaon Beach', 'description' => 'Main water sports hub — parasailing, jet ski, banana rides.'],
@@ -65,16 +65,16 @@
                         @php
                             $beaches = [
                                 ['Alibaug Beach', '0 km', 'Kolaba Fort walk at low tide, sunset', 'Limited', 'Busy'],
-                                ['Varsoli Beach', '~2 km N', 'Quiet walks, cleaner sand', 'No', 'Quiet'],
-                                ['Awas Beach', '~7 km N', 'Long empty stretches, birdlife', 'No', 'Very quiet'],
-                                ['Sasawane Beach', '~9 km N', 'Calm shallows, casuarina shade', 'No', 'Very quiet'],
-                                ['Kihim Beach', '~11 km N', 'Butterflies, wildflowers, shaded groves', 'Limited', 'Moderate'],
+                                ['Varsoli Beach', '~3 km N', 'Quiet walks, cleaner sand', 'No', 'Quiet'],
+                                ['Kihim Beach', '~12 km N', 'Butterflies, wildflowers, shaded groves', 'Limited', 'Moderate'],
+                                ['Awas Beach', '~17 km N', 'Long empty stretches, birdlife', 'No', 'Very quiet'],
+                                ['Sasawane Beach', '~18 km N', 'Calm shallows, casuarina shade', 'No', 'Very quiet'],
                                 ['Mandwa Beach', '~20 km N', 'Mumbai skyline views, ferry arrivals', 'Limited', 'Moderate'],
-                                ['Akshi Beach', '~5 km S', 'Long walks, suru tree cover', 'No', 'Quiet'],
-                                ['Nagaon Beach', '~9 km S', 'Water sports, beach shacks, food', 'Yes — main hub', 'Very busy'],
+                                ['Akshi Beach', '~7 km S', 'Long walks, suru tree cover', 'No', 'Quiet'],
+                                ['Nagaon Beach', '~11 km S', 'Water sports, beach shacks, food', 'Yes — main hub', 'Very busy'],
                                 ['Revdanda Beach', '~17 km S', 'Fort ruins, coconut groves', 'No', 'Quiet'],
-                                ['Korlai Beach', '~22 km S', 'Lighthouse, Portuguese fort', 'No', 'Very quiet'],
-                                ['Kashid Beach', '~30 km S', 'White sand, clearest water, day trip', 'Yes', 'Busy on weekends'],
+                                ['Korlai Beach', '~24 km S', 'Lighthouse, Portuguese fort', 'No', 'Very quiet'],
+                                ['Kashid Beach', '~32 km S', 'White sand, clearest water, day trip', 'Yes', 'Busy on weekends'],
                             ];
                         @endphp
                         @foreach($beaches as [$name, $dist, $bestFor, $sports, $crowd])
@@ -124,10 +124,10 @@
         <div class="grid gap-4 mb-12">
             @php
                 $north = [
-                    ['Varsoli Beach', '~2 km', 'The closest escape from the main beach and noticeably cleaner. A long, straight stretch backed by casuarina trees, with a naval station at one end. Popular with early-morning walkers and joggers rather than day-trippers.', 'Sunrise walks, a swim close to town, quiet evenings.'],
-                    ['Awas Beach', '~7 km', 'One of the emptiest beaches in the area — wide, flat and often deserted on weekdays. Wading birds are common in the shallows. There is very little infrastructure, so bring what you need.', 'Solitude, photography, birdwatching.'],
-                    ['Sasawane Beach', '~9 km', 'A small, calm beach with shallow water and shade from casuarina groves. Its size keeps crowds away even in season, and it works well for families with young children who just want to paddle.', 'Families, shade, calm shallow water.'],
-                    ['Kihim Beach', '~11 km', 'Known for the butterflies and wildflowers that ornithologist Salim Ali wrote about, best seen just after the monsoon. Shaded groves run right down to the sand, and there are more places to stay and eat here than at the quieter northern beaches.', 'Nature walks, post-monsoon greenery, a full day out.'],
+                    ['Varsoli Beach', '~3 km', 'The closest escape from the main beach and noticeably cleaner. A long, straight stretch backed by casuarina trees, with a naval station at one end. Popular with early-morning walkers and joggers rather than day-trippers.', 'Sunrise walks, a swim close to town, quiet evenings.'],
+                    ['Kihim Beach', '~12 km', 'Known for the butterflies and wildflowers that ornithologist Salim Ali wrote about, best seen just after the monsoon. Shaded groves run right down to the sand, and there are more places to stay and eat here than at the quieter northern beaches.', 'Nature walks, post-monsoon greenery, a full day out.'],
+                    ['Awas Beach', '~17 km', 'One of the emptiest beaches in the area — wide, flat and often deserted on weekdays. Wading birds are common in the shallows. There is very little infrastructure, so bring what you need.', 'Solitude, photography, birdwatching.'],
+                    ['Sasawane Beach', '~18 km', 'A small, calm beach with shallow water and shade from casuarina groves. Its size keeps crowds away even in season, and it works well for families with young children who just want to paddle.', 'Families, shade, calm shallow water.'],
                     ['Mandwa Beach', '~20 km', 'Where most visitors from Mumbai first touch land — the jetty here receives the ferries. On a clear day you can see the Mumbai skyline across the water. The beach itself is pleasant but functional rather than scenic.', 'Skyline views, first or last stop around a ferry.'],
                 ];
             @endphp
@@ -148,11 +148,11 @@
         <div class="grid gap-4 mb-12">
             @php
                 $south = [
-                    ['Akshi Beach', '~5 km', 'A long, quiet beach lined with suru trees, popular with people who want to walk for an hour without meeting anyone. The sand is firm enough to cycle on in places.', 'Long walks, cycling, quiet mornings.'],
-                    ['Nagaon Beach', '~9 km', 'The busiest beach in the area and the centre of the water sports trade. Expect parasailing, jet skis, banana boats and bumper rides, along with a line of shacks selling Konkani seafood. Lively rather than peaceful — come here for activity, not quiet.', 'Water sports, food, groups and families.'],
+                    ['Akshi Beach', '~7 km', 'A long, quiet beach lined with suru trees, popular with people who want to walk for an hour without meeting anyone. The sand is firm enough to cycle on in places.', 'Long walks, cycling, quiet mornings.'],
+                    ['Nagaon Beach', '~11 km', 'The busiest beach in the area and the centre of the water sports trade. Expect parasailing, jet skis, banana boats and bumper rides, along with a line of shacks selling Konkani seafood. Lively rather than peaceful — come here for activity, not quiet.', 'Water sports, food, groups and families.'],
                     ['Revdanda Beach', '~17 km', 'Backed by coconut groves, with the ruins of a 16th-century Portuguese fort at one end that you can walk through. Fewer visitors than Nagaon and a better sense of history.', 'Fort ruins, photography, a half-day trip.'],
-                    ['Korlai Beach', '~22 km', 'Beneath Korlai Fort and its lighthouse, with a small fishing village nearby where a Portuguese-influenced creole is still spoken. Rocky in stretches and rarely crowded.', 'Fort and lighthouse, local history, seclusion.'],
-                    ['Kashid Beach', '~30 km', 'The most scenic beach in the region and worth the drive — white sand and noticeably bluer water than the beaches nearer town, framed by hills. Weekends get genuinely crowded; weekdays are far better. Water sports operate here in season.', 'A full day trip, the best swimming water, water sports.'],
+                    ['Korlai Beach', '~24 km', 'Beneath Korlai Fort and its lighthouse, with a small fishing village nearby where a Portuguese-influenced creole is still spoken. Rocky in stretches and rarely crowded.', 'Fort and lighthouse, local history, seclusion.'],
+                    ['Kashid Beach', '~32 km', 'The most scenic beach in the region and worth the drive — white sand and noticeably bluer water than the beaches nearer town, framed by hills. Weekends get genuinely crowded; weekdays are far better. Water sports operate here in season.', 'A full day trip, the best swimming water, water sports.'],
                 ];
             @endphp
             @foreach($south as [$name, $dist, $desc, $bestFor])
