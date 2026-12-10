@@ -19,6 +19,10 @@ The page sends {{ $wording['people'] }} straight to you: your phone number, addr
 Claim your listing
 </x-mail::button>
 
+@if ($listing->instagramEmbeds())
+If the listing isn't claimed within 10 days, we'll take your Instagram posts off the page and keep just the basic details.
+
+@endif
 It takes about two minutes. We'll give you a quick call on the number on the listing to confirm.
 
 We put the details together from public sources, so if anything is wrong just reply to this email and we'll fix it.
