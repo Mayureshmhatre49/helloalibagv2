@@ -2,7 +2,7 @@
 
 @section('title', 'Alibaug Travel Blog & Local Guides')
 @section('meta_description', 'Explore Alibaug through our curated travel guides, villa reviews, food recommendations, and local insights. Plan your perfect coastal getaway.')
-@section('canonical', route('blog.index'))
+@section('canonical', \App\Services\SeoService::canonicalUrl(route('blog.index')))
 
 {{-- Blog schema: tells Google this is the site's blog and which posts it lists. --}}
 @section('jsonld')

@@ -1,6 +1,12 @@
 @extends('layouts.app')
 @section('title', 'Emergency Contacts in Alibaug — Hello Alibaug')
-@section('meta_desc', 'Essential emergency contact numbers for Alibaug — Police, Hospital, Coast Guard, Fire Brigade, Ferry Emergency, and more. Save this page!')
+@section('meta_description', 'Essential emergency contact numbers for Alibaug — Police, Hospital, Coast Guard, Fire Brigade, Ferry Emergency, and more. Save this page!')
+@section('jsonld')
+@include('partials.schema.breadcrumbs', ['crumbs' => [
+    ['label' => 'Home', 'url' => route('home')],
+    ['label' => 'Emergency Contacts', 'url' => route('page.emergency')],
+]])
+@endsection
 
 @section('content')
 <main class="bg-slate-50 min-h-screen">

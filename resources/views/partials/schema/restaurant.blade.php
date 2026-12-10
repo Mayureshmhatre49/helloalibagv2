@@ -10,7 +10,11 @@
 {
   "@@context": "https://schema.org",
   "@type": "Restaurant",
+  "@id": "{{ route('listing.show', [$listing->category->slug, $listing->slug]) }}#restaurant",
   "name": {!! json_encode($listing->title, $jsonLdFlags) !!},
+  @if(trim(strip_tags((string) $listing->description)) !== '')
+  "description": {!! json_encode(\Illuminate\Support\Str::limit(trim(strip_tags($listing->description)), 200), $jsonLdFlags) !!},
+  @endif
   "url": "{{ route('listing.show', [$listing->category->slug, $listing->slug]) }}",
   "image": "{{ $primaryImage ?: asset('images/og-default.jpg') }}",
   @if($cuisines)

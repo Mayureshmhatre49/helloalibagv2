@@ -2,6 +2,12 @@
 
 @section('title', 'Alibaug Weather — 7-Day Forecast & Best Time to Visit')
 @section('meta_description', 'Live Alibaug weather and 7-day forecast: temperature, rain chance, UV index, sunrise and sunset, plus a month-by-month guide to the best time to visit.')
+@section('jsonld')
+@include('partials.schema.breadcrumbs', ['crumbs' => [
+    ['label' => 'Home', 'url' => route('home')],
+    ['label' => 'Alibaug Weather', 'url' => route('weather.index')],
+]])
+@endsection
 
 @push('styles')
 <script type="application/ld+json">

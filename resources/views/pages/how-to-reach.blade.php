@@ -11,6 +11,10 @@
     'published' => '2026-03-25',
     'modified' => '2026-08-02',
 ])
+@include('partials.schema.breadcrumbs', ['crumbs' => [
+    ['label' => 'Home', 'url' => route('home')],
+    ['label' => 'How to Reach Alibaug', 'url' => route('page.how-to-reach')],
+]])
 @endsection
 
 @push('styles')

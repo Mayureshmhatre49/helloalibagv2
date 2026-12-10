@@ -41,7 +41,7 @@
 
                     {{-- Sort --}}
                     <div class="bg-white rounded-2xl border border-border-light p-4">
-                        <h3 class="text-sm font-bold text-text-main mb-3">Sort By</h3>
+                        <h2 class="text-sm font-bold text-text-main mb-3">Sort By</h2>
                         <select name="sort" onchange="this.form.submit()" class="w-full border border-border-light rounded-xl px-3 py-2.5 text-sm focus:ring-2 focus:ring-primary/20 focus:border-primary outline-none bg-white">
                             <option value="newest" {{ ($filters['sort'] ?? '') == 'newest' ? 'selected' : '' }}>Newest First</option>
                             <option value="price_asc" {{ ($filters['sort'] ?? '') == 'price_asc' ? 'selected' : '' }}>Price: Low to High</option>
@@ -52,7 +52,7 @@
 
                     {{-- Category --}}
                     <div class="bg-white rounded-2xl border border-border-light p-4">
-                        <h3 class="text-sm font-bold text-text-main mb-3">Category</h3>
+                        <h2 class="text-sm font-bold text-text-main mb-3">Category</h2>
                         <div class="space-y-2">
                             @foreach($categories as $cat)
                                 <label class="flex items-center gap-2 text-sm text-text-secondary cursor-pointer hover:text-text-main">
@@ -67,7 +67,7 @@
 
                     {{-- Area --}}
                     <div class="bg-white rounded-2xl border border-border-light p-4">
-                        <h3 class="text-sm font-bold text-text-main mb-3">Area</h3>
+                        <h2 class="text-sm font-bold text-text-main mb-3">Area</h2>
                         <select name="area_id" onchange="this.form.submit()" class="w-full border border-border-light rounded-xl px-3 py-2.5 text-sm focus:ring-2 focus:ring-primary/20 focus:border-primary outline-none bg-white">
                             <option value="">All Areas</option>
                             @foreach($areas as $area)
@@ -78,7 +78,7 @@
 
                     {{-- Price Range --}}
                     <div class="bg-white rounded-2xl border border-border-light p-4">
-                        <h3 class="text-sm font-bold text-text-main mb-3">Price Range</h3>
+                        <h2 class="text-sm font-bold text-text-main mb-3">Price Range</h2>
                         <div class="grid grid-cols-2 gap-2">
                             <input type="number" name="min_price" value="{{ $filters['min_price'] ?? '' }}" placeholder="Min ₹"
                                    class="w-full border border-border-light rounded-xl px-3 py-2.5 text-sm focus:ring-2 focus:ring-primary/20 focus:border-primary outline-none">
@@ -90,7 +90,7 @@
 
                     {{-- Trust filter --}}
                     <div class="bg-white rounded-2xl border border-border-light p-4">
-                        <h3 class="text-sm font-bold text-text-main mb-3">Trust</h3>
+                        <h2 class="text-sm font-bold text-text-main mb-3">Trust</h2>
                         <label class="flex items-start gap-2.5 cursor-pointer group">
                             <input type="checkbox" name="verified_only" value="1"
                                    {{ !empty($filters['verified_only']) ? 'checked' : '' }}
@@ -108,7 +108,7 @@
 
                     {{-- Amenities --}}
                     <div class="bg-white rounded-2xl border border-border-light p-4">
-                        <h3 class="text-sm font-bold text-text-main mb-3">Amenities</h3>
+                        <h2 class="text-sm font-bold text-text-main mb-3">Amenities</h2>
                         <div class="space-y-2 max-h-48 overflow-y-auto">
                             @foreach($amenities as $amenity)
                                 <label class="flex items-center gap-2 text-sm text-text-secondary cursor-pointer hover:text-text-main">
@@ -125,7 +125,7 @@
                     {{-- Best For tags --}}
                     @if($tags->isNotEmpty())
                     <div class="bg-white rounded-2xl border border-border-light p-4">
-                        <h3 class="text-sm font-bold text-text-main mb-3">Best For</h3>
+                        <h2 class="text-sm font-bold text-text-main mb-3">Best For</h2>
                         <div class="space-y-2 max-h-48 overflow-y-auto">
                             @foreach($tags as $tag)
                                 <label class="flex items-center gap-2 text-sm text-text-secondary cursor-pointer hover:text-text-main">
@@ -186,6 +186,7 @@
             </div>
 
             @if($results->count() > 0)
+                <h2 class="sr-only">Search results</h2>
                 <div class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-6">
                     @foreach($results as $listing)
                         @include('components.listing-card', ['listing' => $listing])

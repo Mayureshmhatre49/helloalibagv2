@@ -15,6 +15,13 @@
     @include('partials.schema.lodging', ['listing' => $listing])
 @elseif($listing->category->slug === 'eat')
     @include('partials.schema.restaurant', ['listing' => $listing])
+@elseif(in_array($listing->category->slug, ['explore', 'services', 'events'], true)
+    || ($listing->category->slug === 'real-estate' && $listing->listingAttributes->firstWhere('attribute_key', 'listing_type')?->attribute_value === 'business'))
+    {{-- A property for sale or rent is not a business, so it gets no business data. --}}
+    @include('partials.schema.local-business', [
+        'listing' => $listing,
+        'type' => $listing->category->slug === 'events' ? 'EventVenue' : 'LocalBusiness',
+    ])
 @endif
 
 @if($listing->listingFaqs && $listing->listingFaqs->count() > 0)

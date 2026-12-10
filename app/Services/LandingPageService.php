@@ -216,8 +216,9 @@ class LandingPageService
         $intro = "Browse {$countPhrase} of {$noun}{$bucketPhrase} in {$areaName}{$areaPhrase}. "
             . "Every listing is reviewed, verified and ready to inquire — no middlemen.";
 
-        // Layout already prepends "Hello Alibaug —" so we don't repeat the brand here.
-        $metaTitle = trim("{$bucketPrefix}" . ucfirst($noun) . " in {$areaName}");
+        // The layout adds the brand. Area pages also name Alibaug, so searchers
+        // see where Zirad or Kihim is, and the title isn't too short to rank.
+        $metaTitle = trim("{$bucketPrefix}" . ucfirst($noun) . " in {$areaName}" . ($area ? ', Alibaug' : ''));
         $metaDescription = $listingCount > 0
             ? "Discover {$countPhrase} of {$noun} in {$areaName}{$bucketPhrase}. Compare options, see real reviews and inquire directly with the host."
             : "Looking for {$noun} in {$areaName}? Curated picks are coming soon. Browse nearby areas or sign up for updates.";

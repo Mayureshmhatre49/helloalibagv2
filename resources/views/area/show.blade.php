@@ -6,6 +6,12 @@
     ['label' => 'Home', 'url' => route('home')],
     ['label' => $area->name . ', Alibaug', 'url' => route('area.show', $area->slug)],
 ]])
+@include('partials.schema.collection', [
+    'name' => $area->name . ', Alibaug',
+    'description' => 'Stays, restaurants, things to do and real estate in ' . $area->name . ', Alibaug.',
+    'url' => route('area.show', $area->slug),
+    'items' => $results->map(fn ($l) => ['name' => $l->title, 'url' => route('listing.show', [$l->category->slug, $l->slug])])->all(),
+])
 @endsection
 
 @section('content')
@@ -49,7 +55,7 @@
 
                     {{-- Sort --}}
                     <div class="bg-white rounded-2xl border border-border-light p-4">
-                        <h3 class="text-sm font-bold text-text-main mb-3">Sort By</h3>
+                        <h2 class="text-sm font-bold text-text-main mb-3">Sort By</h2>
                         <select name="sort" onchange="this.form.submit()" class="w-full border border-border-light rounded-xl px-3 py-2.5 text-sm focus:ring-2 focus:ring-primary/20 focus:border-primary outline-none bg-white">
                             <option value="newest" {{ ($filters['sort'] ?? '') == 'newest' ? 'selected' : '' }}>Newest First</option>
                             <option value="price_asc" {{ ($filters['sort'] ?? '') == 'price_asc' ? 'selected' : '' }}>Price: Low to High</option>
@@ -60,7 +66,7 @@
 
                     {{-- Category --}}
                     <div class="bg-white rounded-2xl border border-border-light p-4">
-                        <h3 class="text-sm font-bold text-text-main mb-3">Category</h3>
+                        <h2 class="text-sm font-bold text-text-main mb-3">Category</h2>
                         <div class="space-y-2">
                             @foreach($categories as $cat)
                                 <label class="flex items-center gap-2 text-sm text-text-secondary cursor-pointer hover:text-text-main">
@@ -78,7 +84,7 @@
 
                     {{-- Price Range --}}
                     <div class="bg-white rounded-2xl border border-border-light p-4">
-                        <h3 class="text-sm font-bold text-text-main mb-3">Price Range</h3>
+                        <h2 class="text-sm font-bold text-text-main mb-3">Price Range</h2>
                         <div class="grid grid-cols-2 gap-2">
                             <input type="number" name="min_price" value="{{ $filters['min_price'] ?? '' }}" placeholder="Min ₹"
                                    class="w-full border border-border-light rounded-xl px-3 py-2.5 text-sm focus:ring-2 focus:ring-primary/20 focus:border-primary outline-none">
@@ -90,7 +96,7 @@
 
                     {{-- Amenities --}}
                     <div class="bg-white rounded-2xl border border-border-light p-4">
-                        <h3 class="text-sm font-bold text-text-main mb-3">Amenities</h3>
+                        <h2 class="text-sm font-bold text-text-main mb-3">Amenities</h2>
                         <div class="space-y-2 max-h-48 overflow-y-auto">
                             @foreach($amenities as $amenity)
                                 <label class="flex items-center gap-2 text-sm text-text-secondary cursor-pointer hover:text-text-main">
@@ -126,6 +132,7 @@
             </div>
 
             @if($results->count() > 0)
+                <h2 class="sr-only">Listings in {{ $area->name }}</h2>
                 <div class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-6">
                     @foreach($results as $listing)
                         @include('components.listing-card', ['listing' => $listing])

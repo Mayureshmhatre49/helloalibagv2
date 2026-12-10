@@ -241,10 +241,10 @@
         <article id="articleContent" class="max-w-[720px] mx-auto px-4 sm:px-6 lg:px-8 pt-10 sm:pt-14 pb-10">
             @if(isset($toc) && count($toc) > 0)
                 <div class="mb-10 p-6 sm:p-8 bg-slate-50 dark:bg-slate-800 border border-slate-100 dark:border-slate-700 rounded-2xl shadow-sm">
-                    <h3 class="font-display font-bold text-lg text-charcoal dark:text-white mb-4 flex items-center gap-2 border-b border-slate-200 dark:border-slate-700 pb-3">
+                    <h2 class="font-display font-bold text-lg text-charcoal dark:text-white mb-4 flex items-center gap-2 border-b border-slate-200 dark:border-slate-700 pb-3">
                         <span class="material-symbols-outlined text-[20px] text-primary">format_list_bulleted</span>
                         Table of Contents
-                    </h3>
+                    </h2>
                     <ul class="space-y-2.5 text-sm">
                         @foreach($toc as $item)
                             <li class="{{ $item['level'] == 3 ? 'ml-5 pl-3 border-l-2 border-slate-200 dark:border-slate-700' : 'font-medium' }}">
@@ -271,7 +271,7 @@
 
             {{-- Was this helpful? --}}
             <div class="mt-12 mb-8 py-8 border-t border-slate-200 dark:border-slate-800 text-center" id="reactionContainer">
-                <h4 class="font-display font-bold text-lg text-charcoal dark:text-white mb-4">Was this article helpful?</h4>
+                <h2 class="font-display font-bold text-lg text-charcoal dark:text-white mb-4">Was this article helpful?</h2>
                 <div class="flex items-center justify-center gap-4">
                     <button onclick="submitReaction('upvote', '{{ route('blog.vote', $post->id) }}')" id="btn-upvote"
                             class="flex items-center gap-2 px-6 py-2.5 rounded-full border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-600 dark:text-slate-300 hover:border-primary hover:text-primary transition-all text-sm font-semibold shadow-sm">
@@ -334,10 +334,10 @@
     @if($post->relatedListings->count() > 0)
     <section class="max-w-[720px] mx-auto px-4 sm:px-6 lg:px-8 pb-12">
         <div class="border-t border-slate-200 dark:border-slate-800 pt-8">
-            <h3 class="text-lg font-bold font-display text-charcoal dark:text-white mb-4 flex items-center gap-2">
+            <h2 class="text-lg font-bold font-display text-charcoal dark:text-white mb-4 flex items-center gap-2">
                 <span class="material-symbols-outlined text-primary text-[20px]">location_on</span>
                 Places Mentioned
-            </h3>
+            </h2>
             <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
                 @foreach($post->relatedListings as $listing)
                 <a href="{{ route('listing.show', [$listing->category->slug, $listing->slug]) }}"
@@ -348,7 +348,7 @@
                         @endif
                     </div>
                     <div class="flex flex-col justify-center min-w-0">
-                        <h4 class="font-semibold text-charcoal dark:text-white text-sm leading-snug group-hover:text-primary transition-colors truncate">{{ $listing->title }}</h4>
+                        <h3 class="font-semibold text-charcoal dark:text-white text-sm leading-snug group-hover:text-primary transition-colors truncate">{{ $listing->title }}</h3>
                         <p class="text-xs text-slate-500 dark:text-slate-500 mt-0.5">{{ $listing->location->name ?? 'Alibaug' }}</p>
                         <span class="text-primary font-bold text-sm mt-1">₹{{ number_format($listing->price) }}@if($listing->category->slug === 'stay')<span class="text-slate-500 dark:text-slate-500 font-normal text-xs"> / night</span>@endif</span>
                     </div>

@@ -1,7 +1,13 @@
 @extends('layouts.app')
 
-@section('title', 'Alibaug Travel & Lifestyle Guide - Hello Alibaug')
+@section('title', 'About Hello Alibaug: Your Local Alibaug Guide')
 @section('meta_description', 'Hello Alibaug is a trusted hyperlocal platform and an Alibaug Travel Guide created to help people discover, live, and invest in Alibaug with confidence.')
+@section('jsonld')
+@include('partials.schema.breadcrumbs', ['crumbs' => [
+    ['label' => 'Home', 'url' => route('home')],
+    ['label' => 'About Us', 'url' => route('page.about')],
+]])
+@endsection
 
 @section('content')
 <main class="bg-slate-50 min-h-screen">

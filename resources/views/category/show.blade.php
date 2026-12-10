@@ -1,17 +1,29 @@
 @extends('layouts.app')
-@section('title', $category->name . ' in Alibaug')
-@section('meta_description', 'Discover the best ' . strtolower($category->name) . ' in Alibaug — browse verified listings with photos, prices, reviews and exact locations on Hello Alibaug.')
+@php
+    // Category names are short ("Eat", "Stay"), so the title says what people search for.
+    $categoryTitle = [
+        'stay' => 'Villas & Stays in Alibaug',
+        'eat' => 'Restaurants & Cafes in Alibaug',
+        'explore' => 'Things to Do in Alibaug',
+        'events' => 'Events & Venues in Alibaug',
+        'services' => 'Local Services in Alibaug',
+        'real-estate' => 'Real Estate & Property in Alibaug',
+    ][$category->slug] ?? ($category->name . ' in Alibaug');
+    $categoryDescription = 'Discover the best ' . strtolower($category->name) . ' in Alibaug — browse verified listings with photos, prices, reviews and exact locations on Hello Alibaug.';
+@endphp
+@section('title', $categoryTitle)
+@section('meta_description', $categoryDescription)
 @section('jsonld')
-<script type="application/ld+json">
-{
-  "@@context": "https://schema.org",
-  "@type": "BreadcrumbList",
-  "itemListElement": [
-    { "@type": "ListItem", "position": 1, "name": "Home", "item": "{{ route('home') }}" },
-    { "@type": "ListItem", "position": 2, "name": "{{ addslashes($category->name) }}", "item": "{{ url()->current() }}" }
-  ]
-}
-</script>
+@include('partials.schema.breadcrumbs', ['crumbs' => [
+    ['label' => 'Home', 'url' => route('home')],
+    ['label' => $category->name, 'url' => route('category.show', $category)],
+]])
+@include('partials.schema.collection', [
+    'name' => $category->name . ' in Alibaug',
+    'description' => $categoryDescription,
+    'url' => route('category.show', $category),
+    'items' => $listings->map(fn ($l) => ['name' => $l->title, 'url' => route('listing.show', [$category->slug, $l->slug])])->all(),
+])
 @endsection
 
 @section('content')
@@ -91,6 +103,7 @@
         <div class="flex-1">
             @if($listings->count() > 0)
                 <p class="text-sm text-text-secondary mb-4">{{ $listings->total() }} {{ \Illuminate\Support\Str::plural('listing', $listings->total()) }} found</p>
+                <h2 class="sr-only">{{ $category->name }} listings in Alibaug</h2>
                 <div class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-6">
                     @foreach($listings as $listing)
                         @include('components.listing-card', ['listing' => $listing])

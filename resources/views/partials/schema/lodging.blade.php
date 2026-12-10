@@ -39,7 +39,6 @@
     "streetAddress": {!! json_encode($listing->address ?? '', $jsonLdFlags) !!},
     "addressLocality": {!! json_encode($listing->area->name ?? 'Alibaug', $jsonLdFlags) !!},
     "addressRegion": "Maharashtra",
-    "postalCode": "402201",
     "addressCountry": "IN"
   },
   @if($listing->latitude && $listing->longitude)
