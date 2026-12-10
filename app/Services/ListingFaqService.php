@@ -21,7 +21,7 @@ class ListingFaqService
         'dhokawade' => 4,
         'sasawane' => 4,
         'awas' => 7,
-        'zirad' => 10,
+        'zirad' => 7,
         'versoli' => 18,
         'alibaug-town' => 19,
         'nagaon' => 26,
